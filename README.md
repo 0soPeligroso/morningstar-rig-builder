@@ -25,5 +25,6 @@ Follow BEGINNER-GUIDE.md. Short version:
 - references/mc6pro-format.md: what's proven about the MC6 Pro file
 - scripts/mcbackup.py: inspect, verify, check, sheet, sim, preview, diff, rehash. Python standard library only, no network.
 - scripts/viewer.html: the simulator page (same as the web viewer). `sim` and `preview` copy it with your backup built in.
+- references/aux-switches.md: the aux switch library the viewer draws, and the rule for adding models.
 
 MIT license. See LICENSE.

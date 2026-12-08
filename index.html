@@ -93,6 +93,21 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 .pdcap .lab.on{text-shadow:0 0 8px currentColor}
 #capArc .lab:nth-child(1){grid-column:2}#capArc .lab:nth-child(2){grid-column:3}#capArc .lab:nth-child(3){grid-column:4}
 #capFs .lab:nth-child(1){grid-column:1;justify-self:start;text-align:left}#capFs .lab:nth-child(2){grid-column:3}#capFs .lab:nth-child(3){grid-column:5;justify-self:end;text-align:right}
+[hidden]{display:none!important}#auxInfo{margin-bottom:8px}.auxhead{font-weight:700;margin-bottom:10px}.auxq{display:grid;gap:4px;margin:0 0 10px}.auxq label{margin:0;font-weight:600;font-size:14px}.auxq select{max-width:100%}.auxq input{width:6em}.auxpick select,.auxpick input{font-size:14px;padding:6px}
+.auxbox{display:grid;gap:10px 14px;justify-items:center;background:linear-gradient(180deg,#1f2023,#161719);border:1px solid #2c2e32;border-radius:6px;padding:14px 12px;margin-top:-6px}
+.auxbox .knob .key{display:none}.auxbox .num{font:600 12px Arial,Helvetica,sans-serif;color:#c9cdd2}
+.auxbox .lab{font-family:var(--f-display);font-weight:600;font-size:13px;line-height:1.1;text-align:center;min-height:2.3em}.auxbox .lab small{display:block;font-family:system-ui,sans-serif;font-size:10.5px;color:var(--dim);font-weight:500}
+.auxbox .lab.on{text-shadow:0 0 8px currentColor}
+.auxtitle{font:700 15px system-ui,sans-serif;color:var(--accent);margin:2px 0 6px}
+.auxmock{display:grid;gap:12px 14px;justify-items:center;align-items:center;background:linear-gradient(180deg,#232427,#151618);border:1px solid #2c2e32;border-radius:6px;padding:14px 12px;margin:6px auto 0}
+.auxmock.box{max-width:240px}.auxmock.bar{max-width:100%;padding:8px 12px}.auxmock.u{max-width:100%}
+.auxmock .knob{width:46px;height:46px}.auxmock .knob .key{display:none}.auxmock .holdbar{width:40px}
+.auxmock .num{font:600 11px Arial,Helvetica,sans-serif;color:#c9cdd2}
+.auxmock .lab{font-family:var(--f-display);font-weight:600;font-size:12.5px;line-height:1.1;text-align:center;min-height:2.2em}.auxmock .lab small{display:block;font-family:system-ui,sans-serif;font-size:10px;color:var(--dim);font-weight:500}
+.auxmock .lab.on{text-shadow:0 0 8px currentColor}
+.ctlhole{align-self:stretch;justify-self:stretch;border:1px dashed #555;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--dimmer);font-size:12px}
+.auxside{display:flex;align-items:stretch;justify-content:center;gap:8px;margin-top:6px}.auxside.right{flex-direction:row-reverse}.auxside .auxmock{margin:0}
+.ctlstub{writing-mode:vertical-rl;border:1px dashed #555;border-radius:6px;color:var(--dimmer);font-size:12px;display:flex;align-items:center;justify-content:center;padding:6px}
 /* generic aux row */
 .auxrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;background:#18191b;border:1px solid #2c2e32;border-radius:8px;padding:12px}
 .auxrow .sw .lab{font-family:var(--f-display);font-size:13px;text-align:center}
@@ -182,6 +197,15 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <div class="col">
 <div id="ctrl"></div>
 <div id="aux"></div>
+<section class="panel auxpick" id="auxpick">
+<div class="auxhead">Do you have an aux switch to help control your Morningstar controller? Do you see your model below?</div>
+<div class="auxq"><label for="auxModel">Which aux switch do you have?</label><select id="auxModel"></select></div>
+<div class="auxq" id="auxSideWrap" hidden><label for="auxSide">Which side of the controller is it mounted on?</label><select id="auxSide"><option value="left">Left side</option><option value="right">Right side</option></select></div>
+<div class="auxq" id="auxConnWrap" hidden><label for="auxConn">How does it connect?</label><select id="auxConn"><option value="ladder">Resistor ladder (one cable, Omniport 1)</option><option value="trs">TRS aux (1 to 3 switches per Omniport)</option></select></div>
+<div class="auxq" id="auxCountWrap" hidden><label for="auxCount">How many buttons does it have?</label><input type="number" id="auxCount" min="1" max="16" value="6"></div>
+<div class="help" id="auxInfo"></div>
+<div class="help">Not listed? Use the generic template for now. If you share a link to the maker's page for it, their manual, and a photo or two, we'll work on adding a more accurate drawing: <a href="https://docs.google.com/forms/d/1lMvJhEHPVT6o1NZSSGnLmDWzHCMmXwJB0htVnoOyLwU/viewform" target="_blank" rel="noopener">request your aux switch</a> (no account or email needed, links only).</div>
+</section>
 <div id="enter" class="help"></div>
 <section class="exps" id="exps"></section>
 <div class="help" id="keyhelp"></div>
@@ -420,7 +444,7 @@ const SIM = (() => {
     "Toggle Preset flips the switch's own position. Engage Preset runs another switch's messages without flipping that switch (verified on Nate's MC6 Pro).",
     "Bank up and bank down use your model's two-switch combos. On the MC6 Pro they wrap: bank 1 down goes to bank 128 (verified).",
     "Expression: Select Exp messages pick which expression message slots move with the pedal. Slot masks above slot 6 and the 'on first move' message are not verified.",
-    "Aux switches: read from your controller settings (resistor ladder aux). Aux functions 50 to 55 = switches S to X, seen on Nate's MC6 Pro with a PDLS3D 3+3. Other aux functions are only listed, not simulated.",
+    "Aux switches: pick your model or the generic template. Resistor ladder aux settings are read from your controller settings: aux functions 50 to 55 run switches S to X (seen on Nate's MC6 Pro). Other aux functions and TRS aux switches are shown, not simulated.",
     "Not simulated: Long Press Scroll repeats, On First Engage, On Disengage, scroll counters, message scroll, preset rename text, relay states, MIDI clock output, profiles, and anything your pedals do."
   ];
   return {DTAP_MS, A, RULES};
@@ -577,7 +601,7 @@ const UI = (() => {
         clearTimeout(wait); wait = null; second = true;
         startHold(() => run(ctx.bi, ctx.i, A.ldt, ctx)); return;
       }
-      const i = getIdx(); if (i === null || !preset(b, i)) { ctx = null; return; }
+      const i = getIdx(); if (i === null || !preset(b, i)) { ctx = null; if (/^AUX|^PD|^ARC/.test(letter)) note(`${letter}: nothing to simulate (see its label)`); return; }
       ctx = {bi: b, i, pos: pos2(b, i) ? 1 : 0, ran: false, jump: null}; second = false;
       lastPressed = {bi: b, i}; flash(b, i);
       const dt = hasDt(b, i);
@@ -646,42 +670,136 @@ const UI = (() => {
       });
     }
     $("cmbDn").textContent = `${M.bank_down} · bank ▼`; $("cmbUp").textContent = `${M.bank_up} · bank ▲`;
-    buildAux();
-    $("keyhelp").innerHTML = `Long press time from your settings: ${longMs} ms (Long Press Time ${longMs / 100}, read as tenths of a second, not verified). Keyboard: <kbd>${L.split("").join("</kbd> <kbd>")}</kbd> = switches${auxList.length ? `, <kbd>1</kbd>–<kbd>${auxList.length}</kbd> = aux` : ""}. Hold a key to long press. Hold two switches for bank up/down: ${esc(M.bank_down)} down, ${esc(M.bank_up)} up.`;
+    readAux(); loadAuxSel(); buildAuxPicker(); buildAux(); updKeyHelp();
   }
 
-  /* ---------- aux switches from controller settings ---------- */
-  let auxList = [];
+  /* ---------- aux switches: library models + generic template ---------- */
+  // Library of third-party aux switches. Add a model only with the maker's page, photos and an owner who confirmed the button order.
+  const AUX_LIBRARY = [
+    {id: "pdls3d-3p3", name: "PDLS3D 3+3 (3 footswitches, 3 arcade buttons)", title: "PDLS3D 3+3 Button Aux Footswitch (+ Arcade Buttons)", ctl: "MC6 Pro", buttons: 6, layout: "pdls3p3",
+     maker: "PdLS 3D", url: "https://pdls3d.myshopify.com/products/morningstar-mc6-pro-profile-matching-aux-switch-with-switchplate?variant=46617937445186",
+     conn: "ladder", note: "Maker's 'MC6 Pro front DLX' option. Resistor ladder on Omniport 1 (TS cable) or TRS on two Omniports.",
+     order: "Footswitches left to right = aux 1–3, arcade buttons left to right = aux 4–6 (confirmed on Nate's MC6 Pro, resistor ladder).", confirmed: true},
+    {id: "pn-mc4pro-frontaux3-hybrid", mock: {shape: "bar", cols: 3, cells: [[0,0],[0,1],[0,2]], where: "Mounts in front of the controller."}, name: "Pedalnetics MC4 Pro FrontAux3 Hybrid (3 switches)", ctl: "MC4 Pro", buttons: 3, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc4-pro-frontaux3-hybrid-mc4-pro-frontaux3-hybrid/",
+     conn: null, note: "The maker's page doesn't list the wiring. Pick how yours connects.", order: "", confirmed: false},
+    {id: "pn-mc6pro-sideaux3", mock: {shape: "box", cols: 2, cells: [[0,1],[1,0],[2,1]], where: "Mounts beside the controller (left or right). Staggered, from the maker's front photo."}, name: "Pedalnetics MC6 Pro SideAux 3", ctl: "MC6 Pro", buttons: 3, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc6-pro-sideaux-3-mc6-pro-sideaux-3/",
+     conn: null, note: "Maker lists Diode or Morningstar Resistor Ladder wiring. Pick how yours connects.", order: "", confirmed: false},
+    {id: "pn-mc6pro-flat-frontaux4", mock: {shape: "bar", cols: 4, cells: [[0,0],[0,1],[0,2],[0,3]], where: "Mounts in front of the controller."}, name: "Pedalnetics MC6 Pro Flat FrontAux 4", ctl: "MC6 Pro", buttons: 4, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc6-pro-flat-frontaux-4-mc6-pro-flat-frontaux-4/",
+     conn: null, note: "Maker lists Diode or Morningstar Resistor Ladder wiring. Pick how yours connects.", order: "", confirmed: false},
+    {id: "pn-mc6pro-sideaux6", mock: {shape: "box", cols: 2, cells: [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]], where: "Mounts beside the controller (left or right)."}, name: "Pedalnetics MC6 Pro SideAux 6", ctl: "MC6 Pro", buttons: 6, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc6-pro-sideaux-6-mc6-pro-sideaux-6/",
+     conn: null, note: "Maker lists Diode or Morningstar Resistor Ladder wiring. Pick how yours connects.", order: "", confirmed: false},
+    {id: "pn-mc6pro-uaux8", mock: {shape: "u", cols: 6, cells: [[0,0],[1,0],[2,1],[2,2],[2,3],[2,4],[1,5],[0,5]], where: "Wraps around the MC6 Pro: 2 switches each side, 4 along the front."}, name: "Pedalnetics MC6 Pro CommandCenter Compact U-Aux 8", ctl: "MC6 Pro", buttons: 8, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc6-pro-commandcenter-compact-u-aux-8/",
+     conn: "ladder", note: "Resistor ladder on one Omniport, with an expansion jack for up to 8 more switches.", order: "", confirmed: false},
+    {id: "pn-mc8pro-sideaux3", mock: {shape: "box", cols: 2, cells: [[0,1],[1,0],[2,1]], where: "Mounts beside the controller (left or right). Same layout as the MC6 Pro SideAux 3 (per Nate)."}, name: "Pedalnetics MC8 Pro SideAux 3", ctl: "MC8 Pro", buttons: 3, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc8-pro-sideaux-3/",
+     conn: "ladder", note: "Resistor ladder, one TS cable to Omniport 1.", order: "", confirmed: false},
+    {id: "pn-mc8pro-sideaux4", mock: {shape: "box", cols: 2, cells: [[0,0],[0,1],[1,0],[1,1]], where: "Mounts beside the controller (left or right). 2 rows of 2, from the maker's CAD drawing (the lighter block in that drawing is the optional relay-access spacer)."}, name: "Pedalnetics MC8 Pro SideAux 4", ctl: "MC8 Pro", buttons: 4, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc8-pro-sideaux-4/",
+     conn: "ladder", note: "Resistor ladder, one TS cable to Omniport 1.", order: "", confirmed: false},
+    {id: "pn-mc8pro-sideaux6", mock: {shape: "box", cols: 2, cells: [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]], where: "Mounts beside the controller (left or right). 2 rows of 3, from the maker's CAD drawing (the lighter block in that drawing is the optional relay-access spacer)."}, name: "Pedalnetics MC8 Pro SideAux 6", ctl: "MC8 Pro", buttons: 6, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc8-pro-sideaux-6/",
+     conn: "ladder", note: "Resistor ladder, one TS cable to Omniport 1.", order: "", confirmed: false},
+    {id: "pn-mc8pro-sideaux8", mock: {shape: "box", cols: 2, cells: [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]], where: "Mounts beside the controller (left or right)."}, name: "Pedalnetics MC8 Pro SideAux 8", ctl: "MC8 Pro", buttons: 8, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc8-pro-sideaux-8/",
+     conn: "ladder", note: "Resistor ladder, one TS cable to Omniport 1.", order: "", confirmed: false},
+    {id: "pn-mc8pro-angled-frontaux4", mock: {shape: "bar", cols: 4, cells: [[0,0],[0,1],[0,2],[0,3]], where: "Angled bar along the front of the MC8 Pro."}, name: "Pedalnetics MC8 Pro Angled FrontAux 4", ctl: "MC8 Pro", buttons: 4, layout: "mock", maker: "Pedalnetics", url: "https://pedalnetics.com/product/mc8-pro-angled-frontaux-4-mc8-pro-angled-frontaux-4/",
+     conn: "ladder", note: "Resistor ladder (maker: 'our series of Resistor Ladder switches').", order: "", confirmed: false},
+  ];
+  let auxCfg = [], auxSel = {model: null, conn: "ladder", count: 0}, auxDrawn = [];
   function readAux() {
-    auxList = [];
+    auxCfg = [];
     try {
       for (const x of D.data.controller_settings.data.resistor_ladder_aux.data) {
         const s = x.data; if (!s.triggerValue && !s.f1) continue;
-        auxList.push({n: s.switchNumber, f1: s.f1, idx: s.f1 >= 50 && s.f1 <= 55 ? s.f1 - 32 : null});
+        auxCfg.push({n: s.switchNumber, f1: s.f1, idx: s.f1 >= 50 && s.f1 <= 55 ? s.f1 - 32 : null});
       }
-    } catch (e) { auxList = []; }
+    } catch (e) { auxCfg = []; }
+  }
+  const auxEntry = k => auxSel.conn === "ladder" ? auxCfg.find(a => a.n === k) || null : null;
+  const auxIdx = k => { const e = auxEntry(k); return e && e.idx !== null ? e.idx : null; };
+  function auxLabel(k) {
+    if (auxSel.conn === "trs") return `Aux ${k + 1}<small>TRS aux: not simulated yet</small>`;
+    const e = auxEntry(k);
+    if (!e) return `Aux ${k + 1}<small>not set up in your controller settings</small>`;
+    if (e.idx === null) return `Aux ${k + 1}<small>function ${e.f1}, not simulated</small>`;
+    const s = shown(b, e.idx); if (!s || !used(s.p)) return `—<small>switch ${C.SWITCHES[e.idx]} empty</small>`;
+    return `${esc(disp(s.p.shortName || C.SWITCHES[e.idx]))}<small>switch ${C.SWITCHES[e.idx]}</small>`;
+  }
+  function loadAuxSel() {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem("msAux") || "null"); } catch (e) {}
+    const maxN = auxCfg.length ? Math.max(...auxCfg.map(a => a.n)) + 1 : 0;
+    auxSel = saved && saved.model ? saved : {model: maxN ? "generic" : "none", conn: "ladder", count: Math.min(16, Math.max(1, maxN || 6))};
+  }
+  function saveAuxSel() { try { localStorage.setItem("msAux", JSON.stringify(auxSel)); } catch (e) {} }
+  function buildAuxPicker() {
+    const mine = AUX_LIBRARY.filter(m => m.ctl === M.name);
+    if (!mine.some(m => m.id === auxSel.model) && AUX_LIBRARY.some(m => m.id === auxSel.model)) auxSel.model = "generic";
+    $("auxModel").innerHTML = `<option value="none">No aux switch</option>` + mine.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join("") + `<option value="generic">My model isn't listed (generic)</option>`;
+    $("auxModel").value = auxSel.model; $("auxConn").value = auxSel.conn; $("auxCount").value = auxSel.count;
   }
   function buildAux() {
-    readAux(); const host = $("aux"); host.innerHTML = "";
-    if (!auxList.length) return;
-    const pd = auxList.length === 6 && auxList.every((a, k) => a.n === k && a.idx !== null);
-    if (pd) {
-      host.innerHTML = `<section class="pdls" aria-label="PDLS3D 3+3 aux switch"><div class="pd-row" id="pdArc"></div><div class="pd-row" id="pdFs"></div></section>
-        <div class="pdcap"><div class="t">Aux switches, drawn as Nate's PDLS3D 3+3. Footswitches = aux 1–3, arcade buttons = aux 4–6 (as on his unit). Yours may differ.</div>
-        <div class="pdcap-row" id="capArc"></div><div class="pdcap-row" id="capFs"></div></div>`;
-      [0, 1, 2].forEach(k => makeSw($("pdArc"), "arc", "ARC" + (k + 1), () => auxList[3 + k].idx, String(4 + k)));
-      [0, 1, 2].forEach(k => makeSw($("pdFs"), "fs", "PD" + (k + 1), () => auxList[k].idx, String(1 + k)));
-      [3, 4, 5].forEach(() => $("capArc").insertAdjacentHTML("beforeend", `<div class="lab"></div>`));
-      [0, 1, 2].forEach(() => $("capFs").insertAdjacentHTML("beforeend", `<div class="lab"></div>`));
-    } else {
-      host.innerHTML = `<div class="pdcap"><div class="t">Aux switches (from your controller settings)</div></div><div class="auxrow" id="auxrow"></div>`;
-      auxList.forEach((a, k) => { const el = makeSw($("auxrow"), "fs", "AUX" + (k + 1), () => a.idx, String(k + 1)); el.insertAdjacentHTML("beforeend", `<div class="lab"></div>`); });
+    const host = $("aux"); host.innerHTML = ""; auxDrawn = [];
+    const lib = AUX_LIBRARY.find(m => m.id === auxSel.model);
+    const isGen = auxSel.model === "generic";
+    $("auxConnWrap").hidden = !(isGen || (lib && !lib.conn)); $("auxCountWrap").hidden = !isGen;
+    let info = "";
+
+    $("auxSideWrap").hidden = !(lib && lib.mock && lib.mock.shape === "box"); $("auxSide").value = auxSel.side || "right";
+    if (lib) { if (lib.conn) auxSel.conn = lib.conn; auxSel.count = lib.buttons; $("auxConn").value = auxSel.conn;
+      info = `${esc(lib.maker)}. ${esc(lib.note)} ${esc(lib.order)} <a href="${lib.url}" target="_blank" rel="noopener">Maker's page</a>.` + (lib.mock ? ` Numbered here ${lib.mock.shape === "u" ? "around the U: left side back to front, front left to right, right side front to back" : lib.mock.shape === "box" ? "back to front, and in each row the switch nearest the controller first, so the numbers move when you switch sides" : "left to right"}. AUX 1 on screen = aux switch 1 in your controller settings.${auxSel.conn === "ladder" ? " With a resistor ladder, you set that order yourself when you calibrate: press the switch you want as AUX 1 and enter its value as aux switch 1, then AUX 2, and so on (Morningstar\'s calibration guide)." : " Then press each one with the Editor\'s MIDI Monitor open to check."}` : "") +
+        (auxSel.conn === "trs" ? " TRS aux switches are set per Omniport. This page doesn't decode those yet, so the buttons show the layout only." : ""); }
+    else if (auxSel.model === "generic") info = auxSel.conn === "ladder"
+      ? "Generic template. Button 1 = aux switch 1 in your controller settings, and so on. With a resistor ladder you pick that order when you calibrate (press a switch, enter its value as aux switch 1, then the next). Confirm each one with the Editor's MIDI Monitor."
+      : "Generic template. TRS aux switches are set per Omniport in your controller settings. This page doesn't decode those yet, so these buttons show the layout only.";
+    const n = auxSel.model === "none" ? 0 : auxSel.count;
+    const extra = auxSel.conn === "ladder" ? auxCfg.filter(a => a.n >= n) : [];
+    if (extra.length) info += ` Also set up in your controller settings but not drawn: ${extra.map(a => `aux ${a.n + 1}`).join(", ")}.`;
+    if (auxSel.model === "none" && auxCfg.length) info = `Your controller settings have ${auxCfg.length} aux switch(es) set up. Pick your model or the generic template to see them.`;
+    $("auxInfo").innerHTML = info;
+    if (!n) return;
+    if (lib && lib.layout === "pdls3p3") {
+      host.innerHTML = `<section class="pdls" aria-label="${esc(lib.name)}"><div class="pd-row" id="pdArc"></div><div class="pd-row" id="pdFs"></div></section>
+        <div class="pdcap"><div class="pdcap-row" id="capArc"></div><div class="pdcap-row" id="capFs"></div></div>`;
+      host.insertAdjacentHTML("afterbegin", `<div class="auxtitle">You're looking at: ${esc(lib.title || lib.name)}</div>`);
+      [0, 1, 2].forEach(k => makeSw($("pdArc"), "arc", "ARC" + (k + 1), () => auxIdx(3 + k), String(4 + k)));
+      [0, 1, 2].forEach(k => makeSw($("pdFs"), "fs", "PD" + (k + 1), () => auxIdx(k), String(1 + k)));
+      [3, 4, 5].forEach(k => { $("capArc").insertAdjacentHTML("beforeend", `<div class="lab"></div>`); auxDrawn.push({k, el: $("capArc").lastChild}); });
+      [0, 1, 2].forEach(k => { $("capFs").insertAdjacentHTML("beforeend", `<div class="lab"></div>`); auxDrawn.push({k, el: $("capFs").lastChild}); });
+      return;
+    }
+    if (lib && lib.mock) {
+      const mk = lib.mock, rows = Math.max(...mk.cells.map(c => c[0])) + 1, side = auxSel.side || "right";
+      // Side units: the maker's photos show right-side mounting. Left side = mirror image. Numbering: back to front, nearest the controller first.
+      let cells = mk.cells.map(([r, c]) => [r, mk.shape === "box" && side === "left" ? mk.cols - 1 - c : c]);
+      if (mk.shape === "box") cells = cells.sort((a, b2) => a[0] - b2[0] || (side === "right" ? a[1] - b2[1] : b2[1] - a[1])); // in each row, the switch nearest the controller first
+      host.innerHTML = `<div class="auxtitle">You're looking at: ${esc(lib.name)}${mk.shape === "box" ? `, mounted on the ${side} side` : ""}</div><div class="help small">Mockup drawn from the maker's product photos, top view, not to scale. ${esc(mk.where)}</div><div class="auxside ${mk.shape === "box" ? side : ""}"><div class="auxmock ${mk.shape}" id="auxbox"></div>${mk.shape === "box" ? `<div class="ctlstub">${esc(lib.ctl)}</div>` : ""}</div>`;
+      const box = $("auxbox"); box.style.gridTemplateColumns = `repeat(${mk.cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},auto)`;
+      if (mk.shape === "u") box.insertAdjacentHTML("beforeend", `<div class="ctlhole" style="grid-row:1 / span 2;grid-column:2 / span 4">${esc(lib.ctl)} sits here</div>`);
+      cells.forEach(([r, c], k) => {
+        const el = makeSw(box, "fs", "AUX" + (k + 1), () => auxIdx(k), k < 9 ? String(k + 1) : null);
+        el.style.gridRow = r + 1; el.style.gridColumn = c + 1;
+        el.insertAdjacentHTML("afterbegin", `<div class="num">AUX ${k + 1}</div>`); el.insertAdjacentHTML("beforeend", `<div class="lab"></div>`);
+        auxDrawn.push({k, el: el.querySelector(".lab")});
+      });
+      return;
+    }
+    host.innerHTML = `<div class="pdcap"><div class="t">${lib ? esc(lib.name) + " (plain layout)" : `Aux switch, generic template (${n} button${n > 1 ? "s" : ""})`}</div></div><div class="auxbox" id="auxbox"></div>`;
+    $("auxbox").style.gridTemplateColumns = `repeat(${Math.min(n, 6)},minmax(0,1fr))`;
+    for (let k = 0; k < n; k++) {
+      const el = makeSw($("auxbox"), "fs", "AUX" + (k + 1), () => auxIdx(k), k < 9 ? String(k + 1) : null);
+      el.insertAdjacentHTML("afterbegin", `<div class="num">${k + 1}</div>`); el.insertAdjacentHTML("beforeend", `<div class="lab"></div>`);
+      auxDrawn.push({k, el: el.querySelector(".lab")});
     }
   }
-  function auxLabel(a) {
-    if (a.idx === null) return `<span class="dim">function ${a.f1}<small>not simulated</small></span>`;
-    const s = shown(b, a.idx); if (!s || !used(s.p)) return `—<small>${C.SWITCHES[a.idx]} empty</small>`;
-    return `${esc(disp(s.p.shortName || C.SWITCHES[a.idx]))}<small>switch ${C.SWITCHES[a.idx]}</small>`;
+  function drawAuxLabels() {
+    for (const {k, el} of auxDrawn) { el.innerHTML = auxLabel(k); const i = auxIdx(k), s = i !== null && shown(b, i);
+      el.style.color = s && used(s.p) ? C.colorCss(s.st || s.tx) : ""; el.classList.toggle("on", !!(s && s.on)); }
+  }
+  function auxChanged() {
+    auxSel.model = $("auxModel").value; auxSel.conn = $("auxConn").value; auxSel.side = $("auxSide").value;
+    auxSel.count = Math.max(1, Math.min(16, Math.round(+$("auxCount").value) || 1)); saveAuxSel();
+    Object.keys(keymap).filter(k => /^[0-9]$/.test(k)).forEach(k => delete keymap[k]);
+    buildAux(); updKeyHelp(); draw();
+  }
+  function updKeyHelp() {
+    const L = C.SWITCHES.slice(0, M.per_page), nAux = auxDrawn.length;
+    $("keyhelp").innerHTML = `Long press time from your settings: ${longMs} ms (Long Press Time ${longMs / 100}, read as tenths of a second, not verified). Keyboard: <kbd>${L.split("").join("</kbd> <kbd>")}</kbd> = switches${nAux ? `, <kbd>1</kbd>–<kbd>${Math.min(nAux, 9)}</kbd> = aux` : ""}. Hold a key to long press. Hold two switches for bank up/down: ${esc(M.bank_down)} down, ${esc(M.bank_up)} up.`;
   }
 
   /* ---------- expression ---------- */
@@ -748,13 +866,7 @@ const UI = (() => {
       });
       $("pmid").setAttribute("style", bstyle); $("pmid").innerHTML = `${esc(disp(bk.bankName))} · ${expTxt} · B${String(b + 1).padStart(3, "0")} PG${page + 1} · ${bpm} BPM`;
     }
-    const labs = document.querySelectorAll("#capFs .lab, #capArc .lab, #auxrow .lab");
-    if (labs.length) {
-      const order = $("capFs") ? [0, 1, 2, 3, 4, 5] : auxList.map((_, k) => k);
-      const nodes = $("capFs") ? [...$("capFs").children, ...$("capArc").children] : [...labs];
-      order.forEach((k, j) => { const a = auxList[k], el = nodes[j]; if (!el || !a) return; el.innerHTML = auxLabel(a);
-        const s = a.idx !== null && shown(b, a.idx); el.style.color = s && used(s.p) ? C.colorCss(s.st || s.tx) : ""; el.classList.toggle("on", !!(s && s.on)); });
-    }
+    drawAuxLabels();
     for (const k of expInputs()) {
       const t = $("ext" + k); if (!t) continue;
       const sl = expSlots(k); t.innerHTML = sl.length ? sl.map(x => `slot ${x.j + 1}: ${esc(expDesc(x.m))}`).join("<br>") : "nothing assigned in this bank";
@@ -858,6 +970,7 @@ const UI = (() => {
     $("btnPower").onclick = () => start(D);
     $("btnClear").onclick = () => { $("log").innerHTML = ""; };
     $("sheetbank").onchange = drawSheet;
+    ["auxModel", "auxConn", "auxCount", "auxSide"].forEach(id => $(id).addEventListener("change", () => { if (D) auxChanged(); }));
     $("colGrid").addEventListener("change", e => { const s = e.target; if (selSlot === null) return; const k = `${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`;
       colorStore[k] = colorStore[k] || {}; colorStore[k][s.dataset.p] = colorStore[k][s.dataset.p] || {}; colorStore[k][s.dataset.p][s.dataset.k] = +s.value; saveColors(); draw(); });
     $("colReset").onclick = () => { if (selSlot === null) return; delete colorStore[`${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`]; saveColors(); draw(); };

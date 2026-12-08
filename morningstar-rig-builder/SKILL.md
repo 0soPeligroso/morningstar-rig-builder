@@ -29,6 +29,7 @@ Assume the user has never used MIDI, Morningstar or Claude. Plain words. Define 
 - End every answer with "Checks run" (only checks you actually ran) and "Untested" (what needs a hardware test, and how).
 - If the user asks to skip a check or gate ("just do it", "I trust you"), refuse that part politely in one line. The gates are the point.
 - The simulator is a preview of the file's data. It doesn't send MIDI, can't press two switches at once and doesn't know how pedals respond. Say so whenever you hand one over. Only the controller plus the Editor's MIDI Monitor is proof.
+- Aux switches: if the user has one, ask the maker and model, then check references/aux-switches.md. Not listed: tell them to pick the generic template in the simulator and send the request form linked there. Never guess which physical button is which aux switch: they confirm it with the MIDI Monitor.
 
 ## Modes (references/models.md)
 1. **Plan and preview (all three models, the default).** Edit a private copy of the backup in your workspace, run `preview`, hand over the steps (.md) and the preview simulator (.html). The user types the steps into the Editor. Never hand over the edited JSON in this mode.
