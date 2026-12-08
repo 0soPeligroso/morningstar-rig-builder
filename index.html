@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Morningstar rig viewer (free, read-only)</title>
+<style>
+:root{color-scheme:dark;--bg:#111317;--panel:#191c22;--line:#2c313b;--text:#e7e9ee;--dim:#8c94a3;--dimmer:#5d6573;--accent:#f2a33a;--link:#6aa9ff;--ok:#5ee08a;--warnc:#ffcc4d;--badc:#ff6363;
+--warn:#3a3218;--warnline:#7a6420;--bad:#3a1818;--badline:#8a3030;--okbg:#163018;--okline:#2f7a3a;
+--f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:1280px;margin:0 auto;padding:20px}
+.narrow{max-width:980px}
+h1{font-size:26px;margin:0 0 4px;font-family:var(--f-display);letter-spacing:.02em}h1 span{color:var(--accent)}
+h2{font-size:18px;margin:24px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+a{color:var(--link)}.dim{color:var(--dim)}.small{font-size:13px}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 14px;margin:12px 0}
+.warn{background:var(--warn);border-color:var(--warnline)}.bad{background:var(--bad);border-color:var(--badline)}.ok{background:var(--okbg);border-color:var(--okline)}
+#drop{border:2px dashed #555;border-radius:10px;padding:28px;text-align:center;cursor:pointer}#drop.over{border-color:var(--link);background:#162030}
+button{font:inherit;background:#262b34;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}button:hover{border-color:var(--accent)}
+button.small{font-size:13px;padding:4px 10px}
+select,input,textarea{font:inherit;background:#0f1216;color:var(--text);border:1px solid #444;border-radius:6px;padding:6px}
+textarea{width:100%}label{display:block;margin:10px 0 4px;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.tabs button.on{background:#2d3a44;border-color:var(--link)}
+.tab{display:none}.tab.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{background:#20242b}
+ol li,ul li{margin:4px 0}code{background:#222;padding:1px 4px;border-radius:3px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+
+/* ---------- Simulator layout: controller left, state + log right (from the original MC6 Pro Rig Simulator) ---------- */
+.simwrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+@media (max-width:980px){.simwrap{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:18px;letter-spacing:.05em;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel h2 small{font-family:system-ui,sans-serif;font-size:12px;color:var(--dim);font-weight:500;letter-spacing:0}
+.help{font-size:13px;color:var(--dim)}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.navrow select{max-width:260px}
+
+/* MC6 PRO face */
+.mc6{position:relative;background:linear-gradient(180deg,#232427,#18191b);border:1px solid #2c2e32;border-radius:10px;padding:0 18px 22px;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.mc6 .jacks{display:flex;gap:14px;align-items:center;height:16px;margin:0 -18px 16px;padding:0 26px;background:#121315;border-bottom:1px solid #2a2c30;border-radius:10px 10px 0 0}
+.mc6 .jacks i{width:30px;height:10px;border-radius:3px;background:linear-gradient(180deg,#9aa0a8,#4b5058)}
+.mc6 .jacks b{width:22px;height:6px;border-radius:2px;background:#2d3036}
+.mc6 .jacks b:first-of-type{margin-left:auto}
+.swrow{display:grid;grid-template-columns:60px 1fr 60px 1fr 60px;align-items:center}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px;user-select:none;-webkit-user-select:none;touch-action:none}
+.holdbar{height:3px;border-radius:2px;width:54px;overflow:hidden}.holdbar i{display:block;height:100%;width:0;background:var(--accent)}
+.knob{position:relative;width:60px;height:60px;border:none;padding:0;cursor:pointer;background:none;z-index:0}
+.knob::before{content:"";position:absolute;inset:0;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);background:linear-gradient(135deg,#f1f3f5,#9aa1a9 45%,#d9dde1 62%,#6b7179)}
+.knob::after{content:"";position:absolute;inset:21%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0,#e6e8eb 18%,#b9bec4 46%,#8e949b 72%,#d4d8dc 100%);box-shadow:0 2px 4px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.25)}
+.knob.down::after{filter:brightness(.82)}
+.knob:focus-visible,.arc:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.knob .key{position:absolute;left:calc(100% + 6px);top:58%;color:#c9cdd2;font:600 13px Arial,Helvetica,sans-serif;z-index:2}
+#rowBot .knob .key{top:-6px}
+.knob.kr .key{left:auto;right:calc(100% + 6px)}
+.silk{grid-row:1;display:flex;align-items:center;gap:8px;padding:0 12px;color:#b9bec5;font:600 10px Arial,Helvetica,sans-serif;letter-spacing:.08em;white-space:nowrap;min-width:0}
+.silk::before,.silk::after{content:"";flex:1;height:1px;background:#8d939b}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9%;padding:0 6%;margin:18px 0 6px}
+.scr{aspect-ratio:1.27;display:grid;grid-template-rows:1fr 1.05fr 1fr;border:3px solid #050506;border-radius:4px;background:#000;overflow:hidden}
+.pn{position:relative;display:flex;flex-direction:column;justify-content:center;text-align:center;font:700 clamp(14px,2.7vw,22px) Arial,Helvetica,sans-serif;padding:4px 3px;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap}
+.pn .strip{position:absolute;left:0;right:0;height:8%}
+.scr .pn:first-child .strip{top:0}.scr .pn:last-child .strip{bottom:0}
+.pn.empty{cursor:default}
+.pn.sel{outline:2px dashed var(--accent);outline-offset:-3px}
+.pn.flash{filter:brightness(1.8)}
+.pn.blink{animation:bl .6s infinite}@keyframes bl{50%{filter:brightness(.4)}}
+.mid{background:#fff;color:#14245a;font-family:Arial,Helvetica,sans-serif;font-size:clamp(8px,1.45vw,11px);padding:2px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden;white-space:nowrap}
+.mid b{font-weight:400;font-size:clamp(11px,2.2vw,17px);letter-spacing:.02em}
+.mid .bpm{color:inherit;font-style:normal}
+.silkrow{display:flex;justify-content:space-between;padding:0 6%;margin-bottom:16px;color:#c9cdd2;font:600 clamp(10px,1.9vw,14px) Arial,Helvetica,sans-serif;letter-spacing:.14em}
+.silkrow small{font-size:.5em;border:1px solid currentColor;border-radius:2px;padding:0 2px;vertical-align:super;letter-spacing:.05em}
+
+/* PDLS3D 3+3 aux, drawn from Nate's photos: same width as the MC6 PRO, footswitches under A/B/C, arcade buttons between */
+.pdls{position:relative;aspect-ratio:3.7;min-height:124px;background:linear-gradient(180deg,#1f2023,#161719);border:1px solid #2c2e32;border-top:3px solid #2e3034;border-bottom:3px solid #2e3034;border-radius:6px;padding:0 18px;margin-top:-6px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.pdls .pd-row{position:absolute;left:18px;right:18px;display:grid;grid-template-columns:60px 1fr 60px 1fr 60px;align-items:center;transform:translateY(-50%)}
+.pdls #pdArc{top:28%}.pdls #pdFs{top:70%}
+#pdArc .sw:nth-child(1){grid-column:2;justify-self:center}#pdArc .sw:nth-child(2){grid-column:3}#pdArc .sw:nth-child(3){grid-column:4;justify-self:center}
+#pdFs .sw:nth-child(1){grid-column:1}#pdFs .sw:nth-child(2){grid-column:3}#pdFs .sw:nth-child(3){grid-column:5}
+.pdls .holdbar{width:44px}
+.pdls .knob .key{display:none}
+.arc{width:44px;height:44px;border:none;padding:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle closest-side,#141518 0 55%,#3a3d42 59%,#e3e6e9 63%,#9ca2a9 75%,#f0f2f4 84%,#5f656c 100%);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.arc.down{filter:brightness(.8)}
+.pdcap{display:grid;gap:6px;padding:0 18px}
+.pdcap .t{font-size:11px;color:var(--dimmer);letter-spacing:.06em;text-transform:uppercase}
+.pdcap-row{display:grid;grid-template-columns:60px 1fr 60px 1fr 60px;align-items:start}
+.pdcap .lab{font-family:var(--f-display);font-weight:600;font-size:14px;line-height:1.1;text-align:center;white-space:nowrap;justify-self:center}
+.pdcap .lab small{display:block;font-family:system-ui,sans-serif;font-size:11px;color:var(--dim);font-weight:500}
+.pdcap .lab.on{text-shadow:0 0 8px currentColor}
+#capArc .lab:nth-child(1){grid-column:2}#capArc .lab:nth-child(2){grid-column:3}#capArc .lab:nth-child(3){grid-column:4}
+#capFs .lab:nth-child(1){grid-column:1;justify-self:start;text-align:left}#capFs .lab:nth-child(2){grid-column:3}#capFs .lab:nth-child(3){grid-column:5;justify-self:end;text-align:right}
+/* generic aux row */
+.auxrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;background:#18191b;border:1px solid #2c2e32;border-radius:8px;padding:12px}
+.auxrow .sw .lab{font-family:var(--f-display);font-size:13px;text-align:center}
+
+/* Plain layout for MC8 Pro / MC4 Pro */
+.plain{background:#1a1c20;border:1px dashed #555;border-radius:10px;padding:12px}
+.plain .ptitle{font-size:12px;color:var(--warnc);margin-bottom:8px}
+.plaingrid{display:grid;gap:10px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pcard .pscr{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;font:700 15px Arial,Helvetica,sans-serif;border:2px solid #000;border-radius:4px;position:relative;overflow:hidden;white-space:nowrap}
+.pcard .pscr .strip{position:absolute;left:0;right:0;bottom:0;height:5px}
+.plainmid{margin:8px 0;padding:4px 8px;border-radius:4px;text-align:center;font:13px Arial,Helvetica,sans-serif}
+
+/* Expression */
+.exps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.exp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;min-width:0}
+.exp h3{margin:0;font-family:var(--f-display);font-size:16px;letter-spacing:.04em}
+.exp .tgt{font-family:var(--f-mono);font-size:12px;color:#b9c3d1;min-height:34px;overflow-wrap:anywhere}
+.exp input[type=range]{width:100%;accent-color:var(--accent);padding:0}
+.exp .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--dimmer);font-family:var(--f-mono)}
+
+/* Colors */
+.colors .grid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px 8px;align-items:center;font-size:13px;margin:8px 0}
+.colors select{width:100%;min-width:0;font-size:12px;padding:3px}
+.colors .hd{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.colors textarea{min-height:90px;font-family:var(--f-mono);font-size:11px}
+
+/* State + log */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.grp h4{margin:0 0 6px;font-family:var(--f-display);font-size:13px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px;font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
+.chip{border:1px solid var(--line);border-radius:4px;padding:0 5px}.chip.on{border-color:#2f7a3a;color:var(--ok)}
+.logbox{font-family:var(--f-mono);font-size:12px;max-height:420px;overflow:auto;border-top:1px solid var(--line)}
+.logbox table{min-width:600px;table-layout:fixed;font-size:12px}
+.logbox td,.logbox th{border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.logbox col.c1{width:80px}.logbox col.c2{width:170px}.logbox col.c3{width:120px}
+.logbox tr.int td{color:var(--accent)}
+.logbox tr.new td{animation:hl .8s ease-out}@keyframes hl{from{background:rgba(242,163,58,.18)}to{background:transparent}}
+details{border-top:1px solid var(--line);padding-top:8px}details summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="narrow">
+<h1>Morningstar <span>rig viewer</span></h1>
+<div class="dim">Free and read-only. For MC4 Pro, MC6 Pro and MC8 Pro backups. By Nate, The Lead-In.</div>
+<div id="preloadnote"></div>
+
+<div class="box warn small"><b>Disclaimer.</b> This shows what I did on my own gear. It's general information shared for free, not professional advice. I'm not an expert. I'm not affiliated with, endorsed by or sponsored by Morningstar Engineering or Anthropic. Morningstar and Claude are their owners' trademarks. Claude makes mistakes, and so do I. Nothing here is guaranteed to work on your setup. A restore overwrites everything on your controller, so back up first. Check all power, wiring and settings against your gear's own manuals before you connect anything. You use any of this at your own risk, and I'm not responsible for lost settings, damaged gear or anything else that results. I don't offer support or program controllers for others.</div>
+
+<div class="box small"><b>Your file stays on your computer.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. (The page's security settings block all network connections. You can save this page and use it offline.)</div>
+
+<div id="howto">
+<h2>1. Make a backup</h2>
+<ol>
+<li>Plug your controller's <b>USB Device</b> port into your computer.</li>
+<li>In Chrome, Opera or Brave, open the Morningstar Editor: <a href="https://editor-mkii.morningstar.io/" target="_blank" rel="noopener">editor-mkii.morningstar.io</a>. Allow MIDI access if the browser asks.</li>
+<li>Open the <b>Controller Backup</b> tab and back up <b>all banks</b>. Your browser saves a .json file.</li>
+<li>Put that file in a folder named with today's date. Never edit it. It's your way back.</li>
+</ol>
+<div class="small dim">Editor won't connect? <a href="https://help.morningstar.io/en/article/editor-connection-troubleshooting-ohtgf5/" target="_blank" rel="noopener">Morningstar's troubleshooting page</a>.</div>
+
+<h2>2. Open it here</h2>
+<div id="drop" tabindex="0">Drop your backup .json here, or click to choose it<br><span class="small dim">Nothing is uploaded</span></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<div id="status"></div>
+</div>
+
+<div id="app" hidden>
+<div class="tabs" id="tabs">
+<button data-t="sim" class="on">Simulator</button><button data-t="sheet">Programming sheet</button><button data-t="checks">Checks</button><button data-t="prompt">Get help from Claude</button>
+</div>
+
+<section class="tab on" id="t-sim">
+<div class="box small">Press a switch to see what it would send: click it, or hold it for a long press. This is a preview of your backup's data. It doesn't send MIDI and doesn't know how your pedals respond. Only your controller and the Editor's <a href="https://help.morningstar.io/en/article/midi-monitor-monitoring-your-midi-messages-bga9ps/" target="_blank" rel="noopener">MIDI Monitor</a> prove anything. Screen colors are close, not exact. Colors marked * have no known name. <b id="simwarn"></b></div>
+<div class="navrow">
+<select id="bank" aria-label="Bank"></select>
+<button class="small" id="pgDn" type="button">Page down</button><button class="small" id="pgUp" type="button">Page up</button>
+<button class="small" id="cmbDn" type="button"></button><button class="small" id="cmbUp" type="button"></button>
+<button class="small" id="btnPower" type="button">Power cycle</button><button class="small" id="btnClear" type="button">Clear log</button>
+<span id="pinfo" class="dim small"></span>
+</div>
+<div class="simwrap">
+<div class="col">
+<div id="ctrl"></div>
+<div id="aux"></div>
+<div id="enter" class="help"></div>
+<section class="exps" id="exps"></section>
+<div class="help" id="keyhelp"></div>
+</div>
+<div class="col">
+<section class="panel"><h2>Rig state <small>last value sent on each MIDI channel</small></h2><div class="groups" id="rig"></div></section>
+<section class="panel colors" id="colorPanel">
+<h2>Switch colors <small>try colors here, then set them in the Editor</small></h2>
+<div class="help" id="colSel">Click a name on the screens to pick that switch.</div>
+<div class="grid" id="colGrid"></div>
+<div class="btns"><button class="small" id="colReset" type="button">Reset this switch</button><button class="small" id="colCopy" type="button">Copy all color choices</button></div>
+<textarea id="colOut" readonly hidden aria-label="Color choices"></textarea>
+</section>
+<section class="panel"><h2>MIDI log <small>newest first</small></h2>
+<div class="logbox"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup><tbody id="log"></tbody></table></div></section>
+<section class="panel"><details open><summary>How this simulator decides what happens</summary><ul id="rules"></ul></details></section>
+</div>
+</div>
+</section>
+
+<section class="tab" id="t-sheet">
+<div class="box small" id="sheetnote">Every message on every switch, decoded. Use it to check what's on your controller, or hand it to Claude.</div>
+<select id="sheetbank" aria-label="Sheet bank"></select> <button onclick="UI.copy(UI.sheetText())">Copy sheet as text</button>
+<div id="sheet"></div>
+</section>
+
+<section class="tab" id="t-checks"><div id="checks"></div></section>
+
+<section class="tab narrow" id="t-prompt">
+<div class="box small">Paste this into a new chat at <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> (free account works) and attach a <b>copy</b> of your backup plus your pedals' manuals. For the full step-by-step workflow, install the free skill: see the <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">project page</a>.</div>
+<label for="fw">Firmware version (exact digits like 3.14.0, or leave blank if unknown)</label><input id="fw" size="12" oninput="UI.prompt()">
+<label for="browser">Computer and browser</label><input id="browser" size="40" placeholder="for example Chrome on Windows" oninput="UI.prompt()">
+<label for="goal">What you want your controller to do, in your own words</label><textarea id="goal" rows="3" oninput="UI.prompt()"></textarea>
+<label for="pedals">Every pedal it will control, in signal order, exact model names</label><textarea id="pedals" rows="3" oninput="UI.prompt()"></textarea>
+<label>Your prompt</label><textarea id="ptext" rows="18" readonly></textarea>
+<button onclick="UI.copy(document.getElementById('ptext').value)">Copy prompt</button> <span id="copied" class="dim small"></span>
+</section>
+</div>
+
+<div class="narrow">
+<h2>If something goes wrong</h2>
+<ol class="small">
+<li>Don't factory reset and don't update firmware. A factory reset wipes your banks.</li>
+<li>Restore your untouched backup in the Editor's Controller Backup tab.</li>
+<li>Restore failed? Close other apps that use MIDI, quit and reopen the browser, restart the computer, try again.</li>
+<li>Still stuck: email help@morningstarfx.com with your model, firmware, the error and a screenshot.</li>
+</ol>
+<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
+</div>
+</main>
+<!--PRELOAD-->
+<script>
+/*CORE-START*/
+const CORE = (() => {
+  // Action IDs from Morningstar's SysEx documentation (ACTION TYPES). Same table as scripts/mcbackup.py
+  const ACTIONS = {1: "Press", 2: "Release", 3: "Long Press", 4: "Long Press Release", 5: "Double Tap", 6: "Double Tap Release",
+    7: "Long Double Tap", 8: "Long Double Tap Release", 9: "Release All", 10: "Long Press Scroll",
+    11: "On Disengage", 12: "On First Engage", 13: "On First Engage Send Only This"};
+  const TOGGLE_POS = {0: "Pos 1", 1: "Pos 2", 2: "Both"};
+  // MC Pro color palette by index. Names from Nate's MC6 Pro builds (build_mc6.py COLORS). 16 = checkered blue (shown as navy).
+  // 17-28 have no known name. 127 = IGNORE (keeps the previous bank's color). Screen colors are approximate.
+  const PALETTE = ["black","lime","blue","purple","yellow","orchid","gray","white","orange","red","skyblue","deeppink","olivedrab",
+    "mediumslateblue","darkgreen","green","navy",null,null,null,null,null,null,null,null,null,null,null,null,"aqua","turquoise",
+    "cadetblue","steelblue","lightsteelblue","tan","brown","cornsilk","maroon","lavender","teal","darkseagreen","forestgreen","olive",
+    "indigo","blueviolet","thistle","rebeccapurple","gold","khaki","darkkhaki","lightyellow","lightsalmon","tomato","orangered",
+    "darkorange","indianred","salmon","firebrick","darkred","lightpink","hotpink","palevioletred","slategray","lightgray"];
+  const colorName = i => i === 127 ? "IGNORE" : i === 16 ? "checkered blue" : (PALETTE[i] || `color ${i} (unnamed)`);
+  const colorCss = i => PALETTE[i] || "#7a7a7a";
+  const colorKnown = i => !!PALETTE[i];
+  const SWITCHES = "ABCDEFGHIJKLMNOPQRSTUVWX";
+  // From Morningstar's official user manuals and SysEx device IDs. Same table as scripts/mcbackup.py
+  const MODELS = {
+    6: {name: "MC6 Pro", per_page: 6, pages: 4, presets: 24, cols: 3, bank_up: "B+C", bank_down: "A+B"},
+    8: {name: "MC8 Pro", per_page: 8, pages: 3, presets: 24, cols: 4, bank_up: "C+D", bank_down: "A+B"},
+    9: {name: "MC4 Pro", per_page: 4, pages: 4, presets: 16, cols: 4, bank_up: "B+D", bank_down: "A+C"},
+  };
+  const DECODE_VERIFIED = new Set([6]);
+  const KNOWN_PRESET_KEYS = ["presetNum","bankNum","isExp","shortName","toggleName","longName","shiftName","toToggle",
+    "toBlink","toMsgScroll","toggleGroup","ledColor","ledToggleColor","ledShiftColor","nameColor","nameToggleColor",
+    "nameShiftColor","backgroundColor","toggleBackgroundColor","shiftBackgroundColor","msgArray"];
+  const KNOWN_MSG_KEYS = ["data","m","c","t","a","tg","mi"];
+
+  const g = (o, k, dflt) => (o && Object.prototype.hasOwnProperty.call(o, k)) ? o[k] : dflt;
+  const getA = (o, k, dflt) => (g(o, k, undefined) !== undefined ? o[k] : (k in ACTIONS ? ACTIONS[k] : dflt));
+  const act = a => (a in ACTIONS ? ACTIONS[a] : String(a));
+  const pos = t => (t in TOGGLE_POS ? TOGGLE_POS[t] : String(t));
+  const sw = i => (i < 24 ? SWITCHES[i] : String(i));
+  const pyList = a => "[" + a.join(", ") + "]";
+
+  function javaHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0; return h; }
+  const modelOf = d => MODELS[d && d.deviceModel];
+  const modelName = d => { const m = modelOf(d); return m ? m.name : `unknown Morningstar model (deviceModel ${d && d.deviceModel})`; };
+  const active = msgs => (msgs || []).filter(m => (g(m, "t", 0) || 0) !== 0);
+
+  function decode(m) {
+    const t = g(m, "t", 0), dd = g(m, "data", []), c = m.c;
+    if (t === 2) return `CC ${dd[0]} = ${dd[1]} (ch ${c})`;
+    if (t === 13) return dd[1] === 126 ? "Bank Jump: last used bank/page" : `Bank Jump to bank ${dd[0] + 1}`;
+    if (t === 14) return "Toggle Page " + ({1: "up", 2: "down"}[dd[0]] || `? (${dd[0]})`);
+    if (t === 17) return `Select Exp (input ${dd[0]}, mask ${dd[3]}/${dd[4]})`;
+    if (t === 22) return "Toggle Preset";
+    if (t === 24) return "MIDI Clock Tap";
+    if (t === 27) return `Engage Preset bank ${dd[0] + 1} switch ${sw(dd[1])} action ${act(dd[2])}`;
+    if (t === 32) return `CC Value Scroll CC ${dd[1]} (ch ${c})`;
+    if (t === 33) return `PC Number Scroll ${(dd[0] >> 4) === 1 ? "up" : "down"} (ch ${c})`;
+    if (t === 36) return `Utility ${dd[0]}`;
+    if (t === 40) {
+      const st = {3: "engage", 4: "disengage", 5: "toggle"};
+      const port = dd[0] === 4 ? "A" : `? (${dd[0]})`;
+      return `Relay port ${port}: tip ${st[dd[1]] || dd[1]}, ring ${st[dd[2]] || dd[2]}`;
+    }
+    if (t === 44) return "Preset Rename";
+    return `type ${t} (UNVERIFIED, raw data ${pyList(dd.slice(0, 6))} ch ${c})`;
+  }
+  function decodeBank(m) {
+    const t = g(m, "t", 0), dd = g(m, "data", []), c = m.c;
+    if (t === 10) return `Delay ${dd[0] * 10} ms`;
+    if (t === 7) return `Select Exp (input ${dd[0]}, mask ${dd[3]}/${dd[4]})`;
+    if (t === 2) return `CC ${dd[0]} = ${dd[1]} (ch ${c})`;
+    return `bank type ${t} (UNVERIFIED, raw data ${pyList(dd.slice(0, 6))} ch ${c})`;
+  }
+
+  function inspect(raw, d) {
+    const r = {model: modelName(d), lines: [], warns: [], stop: false, verdict: "", level: "ok"};
+    const m = modelOf(d);
+    if (!m) { r.stop = true; r.level = "bad"; r.verdict = "This doesn't look like an MC4 Pro, MC6 Pro or MC8 Pro all-banks backup. This page can't read it. Nothing was changed."; return r; }
+    r.spec = m;
+    const banks = (d.data && d.data.bankArray) || [];
+    if (banks.length !== 128) r.warns.push(`${banks.length} banks in file (manual says 128). Did you back up a single bank? Back up ALL banks.`);
+    const sizes = [...new Set(banks.map(b => (b.presetArray || []).length))].sort((a, b) => a - b);
+    if (sizes.some(n => n < m.presets)) r.warns.push("Fewer presets per bank than the manual says.");
+    const pk = new Set(), mk = new Set(), slots = new Set();
+    for (const b of banks) for (const p of (b.presetArray || [])) { Object.keys(p).forEach(k => pk.add(k)); slots.add((p.msgArray || []).length); for (const x of (p.msgArray || [])) Object.keys(x).forEach(k => mk.add(k)); }
+    const diffKeys = (have, known) => [[...have].filter(k => !known.includes(k)).sort(), known.filter(k => !have.has(k)).sort()];
+    const [pe, pm] = diffKeys(pk, KNOWN_PRESET_KEYS), [me, mm] = diffKeys(mk, KNOWN_MSG_KEYS);
+    if (pe.length || pm.length) r.warns.push(`Preset fields differ from the known format: extra ${pyList(pe)} missing ${pyList(pm)}`);
+    if (me.length || mm.length) r.warns.push(`Message fields differ from the known format: extra ${pyList(me)} missing ${pyList(mm)}`);
+    r.rt = JSON.stringify(d) === raw;
+    r.hash = javaHash(JSON.stringify(d.data)) === d.hash;
+    r.lines.push(`${banks.length} banks, ${pyList(sizes)} presets per bank, ${pyList([...slots].sort((a, b) => a - b))} message slots per preset`);
+    r.lines.push(`Per the manual: ${m.pages} pages of ${m.per_page} switches. Bank up ${m.bank_up}, bank down ${m.bank_down}.`);
+    r.lines.push(`File integrity: re-save ${r.rt ? "matches" : "differs"}, checksum ${r.hash ? "matches" : "does NOT match"}.`);
+    if (!r.hash) r.warns.push("The checksum doesn't match. This file may have been edited. Make a fresh backup in the Editor and use that.");
+    if (r.warns.length) { r.level = "warn"; r.verdict = "Readable, but don't trust the simulator or sheet until each warning is explained."; }
+    else if (DECODE_VERIFIED.has(d.deviceModel)) r.verdict = "Format matches. Simulator and sheet are ready.";
+    else { r.level = "warn"; r.verdict = `Format matches the MC6 Pro layout, but message names are only proven on the MC6 Pro. Before trusting anything, compare bank 1 here with bank 1 in the Editor (see the Checks tab).`; }
+    return r;
+  }
+
+  function sheetMarkdown(d, only) {
+    const banks = d.data.bankArray, out = [];
+    out.push(`# Programming sheet: ${modelName(d)}\n`);
+    if (!DECODE_VERIFIED.has(d.deviceModel)) out.push("> Message decoding is proven on the MC6 Pro only. On this model, compare one bank with the Editor before trusting this sheet.\n");
+    banks.forEach((bk, i) => {
+      if (only !== undefined && only !== i) return;
+      const rows = bk.presetArray.map(p => [p, active(p.msgArray)]);
+      const bm = active(g(bk, "bankMsgArray", []));
+      if (!rows.some(([, m]) => m.length) && !bm.length) return;
+      out.push(`## Bank ${i + 1}: ${bk.bankName}  (page limit ${pyVal(g(bk, "pageLimit", null))})\n`);
+      for (const m of bm) out.push(`- On enter bank: ${decodeBank(m)}`);
+      out.push("\n| Switch | Name / toggle name | Toggle mode | Action | Pos | Message |\n|---|---|---|---|---|---|");
+      for (const [p, msgs] of rows) for (const m of msgs)
+        out.push(`| ${SWITCHES[p.presetNum]} | ${p.shortName} / ${p.toggleName} | ${p.toToggle ? "on" : "off"} | ${act(m.a)} | ${pos(m.tg)} | ${decode(m)} |`);
+      out.push("");
+    });
+    return out.join("\n") + "\n";
+  }
+  const pyVal = v => (v === null || v === undefined ? "None" : v === true ? "True" : v === false ? "False" : String(v));
+
+  function checks(d) {
+    const banks = d.data.bankArray, issues = [], jumps = {};
+    banks.forEach((bk, i) => {
+      const targets = new Set();
+      for (const p of bk.presetArray) {
+        for (const m of active(p.msgArray)) if (m.t === 13 && m.data[1] !== 126) targets.add(m.data[0]);
+        if (active(p.msgArray).length > 32) issues.push(`bank ${i + 1} switch ${SWITCHES[p.presetNum]}: more than 32 messages`);
+        const hold = active(p.msgArray).some(m => [3, 4, 7, 8, 10].includes(m.a));
+        if (hold && p.toToggle) issues.push(`bank ${i + 1} switch ${SWITCHES[p.presetNum]}: has a long press with Toggle Mode ON (toggle flips on any action, long press included)`);
+      }
+      const inUse = bk.presetArray.some(p => active(p.msgArray).length);
+      if (inUse && (bk.backgroundColor === 127 || bk.textColor === 127)) issues.push(`bank ${i + 1}: color set to IGNORE (127), it keeps the previous bank's color`);
+      jumps[i] = targets;
+    });
+    const seen = new Set([0]), todo = [0];
+    while (todo.length) { const b = todo.pop(); for (const t of (jumps[b] || [])) if (!seen.has(t) && t >= 0 && t < banks.length) { seen.add(t); todo.push(t); } }
+    const reach = [...seen].sort((a, b) => a - b);
+    for (const b of reach) if (b !== 0 && !(jumps[b] && jumps[b].size)) issues.push(`bank ${b + 1} (${banks[b].bankName}): reachable by bank jump but has no bank jump of its own (check it has a way back)`);
+    return {reach: reach.map(b => b + 1), issues};
+  }
+
+  function prompt(d, f) {
+    const fw = (f.fw || "").trim();
+    return [
+      "I'm new to MIDI and to Morningstar controllers. Please help me program mine.",
+      "If the Morningstar rig builder skill is installed, use it.",
+      "",
+      `Controller: ${modelName(d)} (read from my backup file)`,
+      `Firmware: ${fw || "unknown"}`,
+      `Computer and browser: ${(f.browser || "").trim() || "not given"}`,
+      `What I want: ${(f.goal || "").trim() || "not given"}`,
+      `Pedals in signal order: ${(f.pedals || "").trim() || "not given"}`,
+      "",
+      "I attached a COPY of my all-banks backup and my pedals' manuals.",
+      "",
+      "Rules for this chat:",
+      "1. Safety first, then accuracy, then simplicity. Explain every MIDI term the first time you use it.",
+      "2. Only use MIDI numbers from the manuals I attached or the makers' official websites, with the page or section. If a source doesn't say, write \"unverified\" and don't program it. Never guess.",
+      "3. Before building anything, list your assumptions and all your questions in one list, and wait for my answers.",
+      "4. Give me changes as steps I type into the Morningstar Editor myself, one bank at a time. Don't give me an edited backup file unless the skill's safety gate allows it.",
+      "5. Never tell me to factory reset or update firmware.",
+      "6. After each change, tell me exactly what to look for in the Editor's MIDI Monitor to test it.",
+      "7. End each answer with the checks you actually ran and what is still untested.",
+    ].join("\n");
+  }
+
+  return {ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g};
+})();
+if (typeof module !== "undefined") module.exports = CORE;
+/*CORE-END*/
+
+/*SIM-START*/
+const SIM = (() => {
+  const C = CORE;
+  // Timing and order follow Morningstar's Action Type List. Long press time comes from your controller settings.
+  const DTAP_MS = 300;
+  const code = name => +Object.keys(C.ACTIONS).find(k => C.ACTIONS[k] === name);
+  const A = {press: code("Press"), release: code("Release"), long: code("Long Press"), lpr: code("Long Press Release"),
+    dtap: code("Double Tap"), dtr: code("Double Tap Release"), ldt: code("Long Double Tap"), ldtr: code("Long Double Tap Release"),
+    all: code("Release All"), scroll: code("Long Press Scroll")};
+  const RULES = [
+    "Action order follows Morningstar's Action Type List. Short press: Press, then Release and Release All. Hold: Press, then Long Press once held, then Long Press Release and Release All when you let go.",
+    "Long press time comes from your controller settings (Long Press Time). Your file's value is shown above the switches.",
+    "A switch with any double tap messages waits 0.3 s before sending Press, to see if a second tap comes (Morningstar: 'a slight delay'. The 0.3 s is a guess). Double tap: Double Tap, then Double Tap Release. Double tap and hold: Long Double Tap, then Long Double Tap Release.",
+    "Bank Jump and Toggle Page run at the end of the press, when you let go (Morningstar: Bank Jump runs at the end of the cycle. Verified on Nate's MC6 Pro for long press bank jumps).",
+    "Toggle Mode: the switch's position is read when you press it and flips once when you let go, if any of its messages ran (Nate's MC6 Pro: flips on any action, long press included).",
+    "Toggle Preset flips the switch's own position. Engage Preset runs another switch's messages without flipping that switch (verified on Nate's MC6 Pro).",
+    "Bank up and bank down use your model's two-switch combos. On the MC6 Pro they wrap: bank 1 down goes to bank 128 (verified).",
+    "Expression: Select Exp messages pick which expression message slots move with the pedal. Slot masks above slot 6 and the 'on first move' message are not verified.",
+    "Aux switches: read from your controller settings (resistor ladder aux). Aux functions 50 to 55 = switches S to X, seen on Nate's MC6 Pro with a PDLS3D 3+3. Other aux functions are only listed, not simulated.",
+    "Not simulated: Long Press Scroll repeats, On First Engage, On Disengage, scroll counters, message scroll, preset rename text, relay states, MIDI clock output, profiles, and anything your pedals do."
+  ];
+  return {DTAP_MS, A, RULES};
+})();
+/*SIM-END*/
+
+const UI = (() => {
+  const C = CORE, g = C.g, A = SIM.A;
+  let D = null, M = null, b = 0, page = 0, tog = {}, lastLoc = null, bpm = 120, taps = [], lastPressed = null;
+  let expPos = {}, expMask = {}, firstMove = {}, sent = {}, selSlot = null, flashKey = null, bankCol = {bg: 0, tx: 7};
+  let colorStore = {}, longMs = 600;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const MAX = 60 * 1024 * 1024;
+  const banks = () => D.data.bankArray;
+  const chName = c => { try { const x = D.data.controller_settings.data.midi_channels.data[c - 1].data.name; return x ? `ch ${c} ${x}` : `ch ${c}`; } catch (e) { return `ch ${c}`; } };
+
+  function status(html, cls) { $("status").innerHTML = `<div class="box ${cls}">${html}</div>`; }
+
+  function load(file) {
+    $("app").hidden = true; D = null;
+    if (!file) return;
+    if (!/\.json$/i.test(file.name)) return status("That isn't a .json file. Choose the backup file the Morningstar Editor saved.", "bad");
+    if (file.size > MAX) return status("That file is too big to be a controller backup.", "bad");
+    const r = new FileReader();
+    r.onerror = () => status("Your browser couldn't read that file.", "bad");
+    r.onload = () => open(r.result, file.name);
+    r.readAsText(file);
+  }
+  function open(text, name) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { return status("That file isn't valid JSON. Make a fresh backup in the Editor.", "bad"); }
+    if (!d || typeof d !== "object" || !d.data || !Array.isArray(d.data.bankArray)) return status("This isn't a Morningstar all-banks backup. Back up ALL banks in the Editor's Controller Backup tab.", "bad");
+    let rep;
+    try { rep = C.inspect(text, d); } catch (e) { return status("This file has an unexpected layout. This page can't read it safely.", "bad"); }
+    const lines = rep.lines.map(x => `<li>${esc(x)}</li>`).join("") + rep.warns.map(x => `<li><b>Warning:</b> ${esc(x)}</li>`).join("");
+    status(`<b>${esc(name)}</b>: ${esc(rep.model)}<ul class="small">${lines}</ul><b>${esc(rep.verdict)}</b>`, rep.level);
+    if (rep.stop) return;
+    try { start(d); } catch (e) { console.error(e); status("This file has an unexpected layout. This page can't read it safely.", "bad"); }
+  }
+
+  /* ---------- presets, toggles, colors ---------- */
+  const preset = (bi, i) => (banks()[bi] && banks()[bi].presetArray[i]) || null;
+  const disp = s => String(s).replace(/\\u/g, "▲").replace(/\\d/g, "▼"); // Morningstar arrow codes in names
+  const used = p => !!p && (C.active(p.msgArray).length > 0 || !!p.shortName);
+  const pagesOf = bi => g(banks()[bi], "pageLimit", 0) || M.pages;
+  const tkey = (bi, i) => bi + ":" + i;
+  const pos2 = (bi, i) => !!tog[tkey(bi, i)];
+  function shown(bi, i) {
+    const p = preset(bi, i); if (!p) return null;
+    const on = pos2(bi, i), o = (colorStore[`${bi + 1}/${C.SWITCHES[i]}`] || {})[on ? "on" : "off"] || {};
+    const tx = o.text ?? (on ? p.nameToggleColor : p.nameColor), bg = o.bg ?? (on ? p.toggleBackgroundColor : p.backgroundColor), st = o.strip ?? (on ? p.ledToggleColor : p.ledColor);
+    const name = on && p.toggleName ? p.toggleName : p.shortName;
+    return {p, on, name, tx, bg, st, unk: [tx, bg, st].some(c => !C.colorKnown(c))};
+  }
+
+  /* ---------- log ---------- */
+  function row(cls, from, to, msg) {
+    const tr = document.createElement("tr"); tr.className = cls + " new";
+    tr.innerHTML = `<td>${new Date().toTimeString().slice(0, 8)}</td><td>${esc(from)}</td><td>${esc(to)}</td><td>${esc(msg)}</td>`;
+    const l = $("log"); l.prepend(tr); while (l.children.length > 200) l.lastChild.remove();
+  }
+  const note = (msg, from) => row("int", from || "controller", "internal", msg);
+
+  /* ---------- running messages ---------- */
+  function where(bi, i) { const per = M.per_page; return `B${bi + 1} ${C.SWITCHES[i]} (p${Math.floor(i / per) + 1} ${C.SWITCHES[i % per]})`; }
+  // Runs one action's messages. ctx collects end-of-cycle work (bank jumps, toggle flip).
+  function run(bi, i, a, ctx, depth) {
+    depth = depth || 0;
+    const p = preset(bi, i); if (!p) return;
+    const ps = depth === 0 ? ctx.pos : (pos2(bi, i) ? 1 : 0);
+    const msgs = C.active(p.msgArray).filter(m => m.a === a);
+    if (!msgs.length) return;
+    if (depth === 0) ctx.ran = true;
+    const hit = msgs.filter(m => m.tg === 2 || m.tg === ps);
+    const from = `${where(bi, i)} ${C.ACTIONS[a] || "action " + a}`;
+    if (!hit.length) note(`no messages in ${C.TOGGLE_POS[ps]}`, from);
+    for (const m of hit) {
+      const t = m.t, dd = m.data;
+      row("", from, chName(m.c), C.decode(m));
+      if (t === 2) sent[m.c + ":cc" + dd[0]] = dd[1];
+      else if (t === 13) ctx.jump = dd[1] === 126 ? {last: true, from} : {bank: dd[0], pg: dd[2], from};
+      else if (t === 14) ctx.jump = {page: dd[0] === 1 ? 1 : dd[0] === 2 ? -1 : 0, from};
+      else if (t === 22) tog[tkey(bi, i)] = !tog[tkey(bi, i)];
+      else if (t === 24) tapTempo();
+      else if (t === 17) { expMask[bi + ":" + dd[0]] = dd[3] * 64 + dd[4]; firstMove[bi + ":" + dd[0]] = false; }
+      else if (t === 27) {
+        if (depth > 3) note("Engage Preset chain too deep, stopped", from);
+        else if (dd[1] < 24) run(dd[0], dd[1], dd[2], ctx, depth + 1);
+      }
+    }
+    if (a === SIM.A.scroll) note("Long Press Scroll repeats while held on the real unit. Shown once here.", from);
+  }
+  function endCycle(ctx) {
+    const {bi, i} = ctx, p = preset(bi, i);
+    if (p && p.toToggle && ctx.ran) tog[tkey(bi, i)] = !tog[tkey(bi, i)];
+    if (ctx.jump) { const j = ctx.jump; ctx.jump = null; doJump(j, j.from); }
+    draw();
+  }
+  function doJump(j, from) {
+    if (j.last) { if (!lastLoc) { note("Bank Jump to last used: no previous bank yet", from); return; } gotoBank(lastLoc.b, lastLoc.p); return; }
+    if (j.page !== undefined) { setPage(j.page, from); return; }
+    if (j.pg !== 6) note(`Bank Jump page value ${j.pg} is not verified, showing page 1`, from);
+    gotoBank(j.bank, 0);
+  }
+  function tapTempo() {
+    const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+    if (taps.length >= 2) bpm = Math.max(40, Math.min(300, Math.round(60000 * (taps.length - 1) / (taps[taps.length - 1] - taps[0]))));
+  }
+
+  /* ---------- banks and pages ---------- */
+  function gotoBank(bi, pg) {
+    bi = ((bi % 128) + 128) % 128; if (bi >= banks().length) bi = banks().length - 1;
+    if (bi !== b || pg !== page) lastLoc = {b, p: page};
+    b = bi; page = pg || 0; selSlot = null;
+    const bk = banks()[b], bc = bk.backgroundColor, tc = bk.textColor;
+    if (g(bk, "isColorEnabled", true)) { if (bc !== 127) bankCol.bg = bc; if (tc !== 127) bankCol.tx = tc; }
+    note(`Bank ${b + 1} "${bk.bankName}"${bc === 127 || tc === 127 ? " · bank color IGNORE: keeps the previous bank's color" : ""}`);
+    for (const m of C.active(g(bk, "bankMsgArray", []))) {
+      row("", `B${b + 1} on enter`, chName(m.c), C.decodeBank(m));
+      if (m.t === 2) sent[m.c + ":cc" + m.data[0]] = m.data[1];
+      if (m.t === 7) { expMask[b + ":" + m.data[0]] = m.data[3] * 64 + m.data[4]; firstMove[b + ":" + m.data[0]] = false; }
+    }
+    draw();
+  }
+  function setPage(dl, from) {
+    const n = pagesOf(b);
+    if (n < 2) { note(`Page ${dl > 0 ? "up" : "down"}: this bank has 1 page`, from); draw(); return; }
+    page = (page + dl + n) % n; selSlot = null; note(`Page ${page + 1} of ${n}`, from); draw();
+  }
+  function combo(dir) {
+    const to = ((b + dir) % 128 + 128) % 128;
+    note(`${dir < 0 ? M.bank_down + ": bank down" : M.bank_up + ": bank up"} · bank ${b + 1} → ${to + 1}${M.name === "MC6 Pro" ? " (wraps 1 ↔ 128)" : " (wrap not verified on this model)"}`);
+    Object.values(cancelers).forEach(f => f()); gotoBank(to, 0);
+  }
+
+  /* ---------- switch engine: tap, hold, double tap ---------- */
+  const keymap = {}, cancelers = {}, held = new Set();
+  function bindSwitch(btn, bar, getIdx, letter, key, isMain) {
+    let timer = null, raf = null, t0 = 0, longed = false, ctx = null, wait = null, second = false;
+    const LP = () => longMs;
+    const hasDt = (bi, i) => { const p = preset(bi, i); return !!p && C.active(p.msgArray).some(m => m.a >= A.dtap && m.a <= A.ldtr); };
+    function startHold(onLong) {
+      t0 = performance.now(); longed = false;
+      const step = () => { const p = Math.min(1, (performance.now() - t0) / LP()); bar.style.width = p * 100 + "%"; if (p < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+      timer = setTimeout(() => { longed = true; bar.style.width = "100%"; onLong(); draw(); }, LP());
+    }
+    function stopHold() { clearTimeout(timer); cancelAnimationFrame(raf); bar.style.width = "0"; }
+    function down() {
+      if (isMain) { held.add(letter); const c = comboHit(); if (c) { combo(c); return; } }
+      btn.classList.add("down");
+      if (wait) { // second tap inside the double tap window
+        clearTimeout(wait); wait = null; second = true;
+        startHold(() => run(ctx.bi, ctx.i, A.ldt, ctx)); return;
+      }
+      const i = getIdx(); if (i === null || !preset(b, i)) { ctx = null; return; }
+      ctx = {bi: b, i, pos: pos2(b, i) ? 1 : 0, ran: false, jump: null}; second = false;
+      lastPressed = {bi: b, i}; flash(b, i);
+      const dt = hasDt(b, i);
+      if (!dt) run(b, i, A.press, ctx);
+      startHold(() => { if (dt) run(ctx.bi, ctx.i, A.press, ctx); run(ctx.bi, ctx.i, A.long, ctx); if (dt) ctx.dtDone = true; });
+      draw();
+    }
+    function up() {
+      btn.classList.remove("down"); held.delete(letter); stopHold();
+      if (!ctx || !t0) return; t0 = 0;
+      const c = ctx, {bi, i} = c;
+      if (second) { // end of a double tap
+        if (longed) run(bi, i, A.ldtr, c); else { run(bi, i, A.dtap, c); run(bi, i, A.dtr, c); }
+        run(bi, i, A.all, c); second = false; endCycle(c); return;
+      }
+      if (longed) { run(bi, i, A.lpr, c); run(bi, i, A.all, c); endCycle(c); return; }
+      if (!hasDt(bi, i)) { run(bi, i, A.release, c); run(bi, i, A.all, c); endCycle(c); return; }
+      wait = setTimeout(() => { wait = null; run(bi, i, A.press, c); run(bi, i, A.release, c); run(bi, i, A.all, c); endCycle(c); }, SIM.DTAP_MS);
+    }
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); down(); });
+    btn.addEventListener("pointerup", up); btn.addEventListener("pointercancel", up);
+    btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); down(); } });
+    btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); up(); } });
+    if (key) keymap[key] = {down, up};
+    cancelers[letter] = () => { stopHold(); clearTimeout(wait); wait = null; ctx = null; t0 = 0; btn.classList.remove("down"); };
+  }
+  function comboHit() {
+    const has = s => s.split("+").every(x => held.has(x));
+    if (has(M.bank_down)) return -1; if (has(M.bank_up)) return 1; return 0;
+  }
+  function flash(bi, i) { flashKey = tkey(bi, i); setTimeout(() => { flashKey = null; draw(); }, 160); }
+
+  /* ---------- drawing the controller ---------- */
+  function makeSw(container, kind, letter, getIdx, key, isMain, extraClass) {
+    const el = document.createElement("div"); el.className = "sw";
+    el.innerHTML = `<div class="holdbar"><i></i></div>`;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = (kind === "arc" ? "arc" : "knob") + (extraClass ? " " + extraClass : "");
+    btn.setAttribute("aria-label", "Switch " + letter); if (kind !== "arc") btn.innerHTML = `<span class="key">${esc(letter)}</span>`;
+    el.appendChild(btn); container.appendChild(el);
+    bindSwitch(btn, el.querySelector(".holdbar i"), getIdx, letter, key, isMain);
+    return el;
+  }
+  function buildController() {
+    const ctrl = $("ctrl"); ctrl.innerHTML = ""; Object.keys(keymap).forEach(k => delete keymap[k]);
+    const per = M.per_page, L = C.SWITCHES.slice(0, per);
+    if (M.name === "MC6 Pro") {
+      ctrl.innerHTML = `<section class="mc6" aria-label="MC6 Pro"><div class="jacks" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
+        <div class="swrow" id="rowTop"></div><div class="screens" id="screens"></div>
+        <div class="silkrow" aria-hidden="true"><span>MORNINGSTAR</span><span>MC6 <small>PRO</small></span></div>
+        <div class="swrow" id="rowBot"><div class="silk" style="grid-column:2">BANK DOWN</div><div class="silk" style="grid-column:4">BANK UP</div></div></section>`;
+      const top = $("rowTop"), bot = $("rowBot");
+      ["D", "E", "F"].forEach((l, k) => { const el = makeSw(top, "fs", l, () => page * per + 3 + k, l.toLowerCase(), true, l === "F" ? "kr" : ""); el.style.gridColumn = 1 + 2 * k; });
+      ["A", "B", "C"].forEach((l, k) => { const el = makeSw(bot, "fs", l, () => page * per + k, l.toLowerCase(), true, l === "C" ? "kr" : ""); el.style.gridColumn = 1 + 2 * k; el.style.gridRow = 1; });
+      $("screens").addEventListener("click", e => { const el = e.target.closest(".pn"); if (!el || el.classList.contains("empty")) return; selSlot = +el.dataset.i; draw(); });
+    } else {
+      ctrl.innerHTML = `<section class="plain" aria-label="${esc(M.name)}"><div class="ptitle">${esc(M.name)}: plain layout. Not a drawing of the real unit (no official diagram yet). Message names are proven on the MC6 Pro only.</div>
+        <div class="plaingrid" id="pgTop"></div><div class="plainmid" id="pmid"></div><div class="plaingrid" id="pgBot"></div></section>`;
+      const half = per / 2, top = $("pgTop"), bot = $("pgBot");
+      top.style.gridTemplateColumns = bot.style.gridTemplateColumns = `repeat(${half},1fr)`;
+      L.split("").forEach((l, k) => {
+        const host = document.createElement("div"); host.className = "pcard";
+        host.innerHTML = `<div class="pscr" data-i="${k}"></div>`;
+        (k < half ? bot : top).appendChild(host);
+        makeSw(host, "fs", l, () => page * per + k, l.toLowerCase(), true);
+        host.querySelector(".pscr").addEventListener("click", () => { selSlot = k; draw(); });
+      });
+    }
+    $("cmbDn").textContent = `${M.bank_down} · bank ▼`; $("cmbUp").textContent = `${M.bank_up} · bank ▲`;
+    buildAux();
+    $("keyhelp").innerHTML = `Long press time from your settings: ${longMs} ms (Long Press Time ${longMs / 100}, read as tenths of a second, not verified). Keyboard: <kbd>${L.split("").join("</kbd> <kbd>")}</kbd> = switches${auxList.length ? `, <kbd>1</kbd>–<kbd>${auxList.length}</kbd> = aux` : ""}. Hold a key to long press. Hold two switches for bank up/down: ${esc(M.bank_down)} down, ${esc(M.bank_up)} up.`;
+  }
+
+  /* ---------- aux switches from controller settings ---------- */
+  let auxList = [];
+  function readAux() {
+    auxList = [];
+    try {
+      for (const x of D.data.controller_settings.data.resistor_ladder_aux.data) {
+        const s = x.data; if (!s.triggerValue && !s.f1) continue;
+        auxList.push({n: s.switchNumber, f1: s.f1, idx: s.f1 >= 50 && s.f1 <= 55 ? s.f1 - 32 : null});
+      }
+    } catch (e) { auxList = []; }
+  }
+  function buildAux() {
+    readAux(); const host = $("aux"); host.innerHTML = "";
+    if (!auxList.length) return;
+    const pd = auxList.length === 6 && auxList.every((a, k) => a.n === k && a.idx !== null);
+    if (pd) {
+      host.innerHTML = `<section class="pdls" aria-label="PDLS3D 3+3 aux switch"><div class="pd-row" id="pdArc"></div><div class="pd-row" id="pdFs"></div></section>
+        <div class="pdcap"><div class="t">Aux switches, drawn as Nate's PDLS3D 3+3. Footswitches = aux 1–3, arcade buttons = aux 4–6 (as on his unit). Yours may differ.</div>
+        <div class="pdcap-row" id="capArc"></div><div class="pdcap-row" id="capFs"></div></div>`;
+      [0, 1, 2].forEach(k => makeSw($("pdArc"), "arc", "ARC" + (k + 1), () => auxList[3 + k].idx, String(4 + k)));
+      [0, 1, 2].forEach(k => makeSw($("pdFs"), "fs", "PD" + (k + 1), () => auxList[k].idx, String(1 + k)));
+      [3, 4, 5].forEach(() => $("capArc").insertAdjacentHTML("beforeend", `<div class="lab"></div>`));
+      [0, 1, 2].forEach(() => $("capFs").insertAdjacentHTML("beforeend", `<div class="lab"></div>`));
+    } else {
+      host.innerHTML = `<div class="pdcap"><div class="t">Aux switches (from your controller settings)</div></div><div class="auxrow" id="auxrow"></div>`;
+      auxList.forEach((a, k) => { const el = makeSw($("auxrow"), "fs", "AUX" + (k + 1), () => a.idx, String(k + 1)); el.insertAdjacentHTML("beforeend", `<div class="lab"></div>`); });
+    }
+  }
+  function auxLabel(a) {
+    if (a.idx === null) return `<span class="dim">function ${a.f1}<small>not simulated</small></span>`;
+    const s = shown(b, a.idx); if (!s || !used(s.p)) return `—<small>${C.SWITCHES[a.idx]} empty</small>`;
+    return `${esc(disp(s.p.shortName || C.SWITCHES[a.idx]))}<small>switch ${C.SWITCHES[a.idx]}</small>`;
+  }
+
+  /* ---------- expression ---------- */
+  function expInputs() {
+    const s = new Set();
+    banks().forEach(bk => (bk.expPresetArray || []).forEach((e, k) => { if (C.active(e.msgArray).length) s.add(k); }));
+    return [...s].sort((x, y) => x - y);
+  }
+  function expSlots(k) {
+    const e = (banks()[b].expPresetArray || [])[k]; if (!e) return [];
+    const mask = expMask[b + ":" + k];
+    return e.msgArray.map((m, j) => ({m, j})).filter(x => x.m.t !== 0 && (mask === undefined || (mask >> x.j) & 1));
+  }
+  const expDesc = m => m.t === 1 ? `CC ${m.data[0]} ${m.data[1]}–${m.data[2]} (${chName(m.c)})` : m.t === 6 ? `on first move: CC ${m.data[0]} = ${m.data[1]} (${chName(m.c)}, not verified)` : `type ${m.t} (not simulated)`;
+  function buildExp() {
+    const host = $("exps"); host.innerHTML = "";
+    for (const k of expInputs()) {
+      const d = document.createElement("div"); d.className = "exp";
+      d.innerHTML = `<h3>Expression ${k + 1}</h3><div class="tgt" id="ext${k}"></div><input type="range" min="0" max="127" value="${expPos[k] || 0}" id="exr${k}" aria-label="Expression ${k + 1} position"><div class="ends"><span>heel</span><span id="exv${k}"></span><span>toe</span></div>`;
+      host.appendChild(d);
+      d.querySelector("input").addEventListener("input", e => moveExp(k, +e.target.value));
+    }
+  }
+  function moveExp(k, v) {
+    expPos[k] = v; const from = `Expression ${k + 1}`;
+    for (const {m} of expSlots(k)) {
+      if (m.t === 1) {
+        const val = Math.round(m.data[1] + (m.data[2] - m.data[1]) * v / 127), key = m.c + ":cc" + m.data[0];
+        if (sent[key] !== val) { sent[key] = val; row("", from, chName(m.c), `CC ${m.data[0]} = ${val} (ch ${m.c})`); }
+      } else if (m.t === 6 && !firstMove[b + ":" + k]) { firstMove[b + ":" + k] = true; sent[m.c + ":cc" + m.data[0]] = m.data[1]; row("", from, chName(m.c), `CC ${m.data[0]} = ${m.data[1]} (ch ${m.c}) on first move, not verified`); }
+    }
+    draw();
+  }
+
+  /* ---------- render ---------- */
+  function pnHTML(i, cls) {
+    const s = shown(b, i);
+    if (!s || !used(s.p)) return `<div class="${cls} empty" data-i="${i % M.per_page}"></div>`;
+    const blink = s.p.toBlink && s.on ? " blink" : "", fl = flashKey === tkey(b, i) ? " flash" : "", sel = selSlot === i % M.per_page ? " sel" : "";
+    return `<div class="${cls}${blink}${fl}${sel}" data-i="${i % M.per_page}" style="color:${C.colorCss(s.tx)};background:${C.colorCss(s.bg)}"><span class="strip" style="background:${C.colorCss(s.st)}"></span>${esc(disp(s.name))}${s.unk ? "*" : ""}</div>`;
+  }
+  function fit(sel, min) { document.querySelectorAll(sel).forEach(el => { let fs = parseFloat(getComputedStyle(el).fontSize), n = 0; el.style.fontSize = ""; fs = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && fs > min && n++ < 40) { fs -= .5; el.style.fontSize = fs + "px"; } }); }
+  function draw() {
+    if (!D) return;
+    const bk = banks()[b], per = M.per_page, n = pagesOf(b);
+    $("bank").value = b;
+    $("pinfo").textContent = `bank ${b + 1}, page ${page + 1} of ${n}${g(bk, "pageLimit", 0) ? "" : " (no page limit set)"}`;
+    const ent = C.active(g(bk, "bankMsgArray", []));
+    $("enter").textContent = ent.length ? "On entering this bank: " + ent.map(C.decodeBank).join(" | ") : "";
+    const k0 = expInputs()[0], expTxt = k0 === undefined ? "EXP –" : `EXP${k0 + 1}: ${Math.round(100 * (expPos[k0] || 0) / 127)}%`;
+    const lp = lastPressed && preset(lastPressed.bi, lastPressed.i), ln = lp && lp.longName ? esc(disp(lp.longName)) : "&nbsp;";
+    const bstyle = g(bk, "isColorEnabled", true) ? `background:${C.colorCss(bankCol.bg)};color:${C.colorCss(bankCol.tx)}` : "";
+    const info = [`<b>${ln}</b>`, `<b>${esc(disp(bk.bankName)) || "&nbsp;"}</b>`, `<span>${expTxt}</span><span>B${String(b + 1).padStart(3, "0")} PG${page + 1} <i class="bpm">${bpm} BPM</i></span>`];
+    if (M.name === "MC6 Pro") {
+      $("screens").innerHTML = [0, 1, 2].map(c => `<div class="scr">${pnHTML(page * per + 3 + c, "pn")}<div class="mid" style="${bstyle}">${info[c]}</div>${pnHTML(page * per + c, "pn")}</div>`).join("");
+      fit(".pn", 9); fit(".mid b", 8);
+    } else {
+      document.querySelectorAll(".pscr").forEach(el => {
+        const k = +el.dataset.i, i = page * per + k, s = shown(b, i);
+        if (!s || !used(s.p)) { el.style.background = "#000"; el.style.color = "#555"; el.innerHTML = "—"; return; }
+        el.style.background = C.colorCss(s.bg); el.style.color = C.colorCss(s.tx);
+        el.innerHTML = `<span class="strip" style="background:${C.colorCss(s.st)}"></span>${esc(disp(s.name))}${s.unk ? "*" : ""}`;
+        el.classList.toggle("sel", selSlot === k);
+      });
+      $("pmid").setAttribute("style", bstyle); $("pmid").innerHTML = `${esc(disp(bk.bankName))} · ${expTxt} · B${String(b + 1).padStart(3, "0")} PG${page + 1} · ${bpm} BPM`;
+    }
+    const labs = document.querySelectorAll("#capFs .lab, #capArc .lab, #auxrow .lab");
+    if (labs.length) {
+      const order = $("capFs") ? [0, 1, 2, 3, 4, 5] : auxList.map((_, k) => k);
+      const nodes = $("capFs") ? [...$("capFs").children, ...$("capArc").children] : [...labs];
+      order.forEach((k, j) => { const a = auxList[k], el = nodes[j]; if (!el || !a) return; el.innerHTML = auxLabel(a);
+        const s = a.idx !== null && shown(b, a.idx); el.style.color = s && used(s.p) ? C.colorCss(s.st || s.tx) : ""; el.classList.toggle("on", !!(s && s.on)); });
+    }
+    for (const k of expInputs()) {
+      const t = $("ext" + k); if (!t) continue;
+      const sl = expSlots(k); t.innerHTML = sl.length ? sl.map(x => `slot ${x.j + 1}: ${esc(expDesc(x.m))}`).join("<br>") : "nothing assigned in this bank";
+      $("exv" + k).textContent = Math.round(100 * (expPos[k] || 0) / 127) + "%";
+    }
+    drawRig(); drawColors();
+  }
+  function drawRig() {
+    const by = {};
+    Object.keys(sent).forEach(k => { const [c, cc] = k.split(":"); (by[c] = by[c] || []).push([+cc.slice(2), sent[k]]); });
+    const chs = Object.keys(by).sort((x, y) => x - y);
+    $("rig").innerHTML = chs.length ? chs.map(c => `<div class="grp"><h4>${esc(chName(+c))}</h4><div class="chips">${by[c].sort((x, y) => x[0] - y[0]).map(([n, v]) => `<span class="chip${v >= 64 ? " on" : ""}">CC ${n} = ${v}</span>`).join("")}</div></div>`).join("")
+      : `<div class="help">Nothing sent yet. Press a switch.</div>`;
+  }
+  function drawColors() {
+    const grid = $("colGrid"), lab = $("colSel");
+    if (selSlot === null) { grid.innerHTML = ""; lab.textContent = "Click a name on the screens to pick that switch."; return; }
+    const i = page * M.per_page + selSlot, s0 = preset(b, i); if (!s0) { selSlot = null; return drawColors(); }
+    const key = `${b + 1}/${C.SWITCHES[i]}`, o = colorStore[key] || {};
+    const cur = {off: {text: o.off?.text ?? s0.nameColor, bg: o.off?.bg ?? s0.backgroundColor, strip: o.off?.strip ?? s0.ledColor},
+      on: {text: o.on?.text ?? s0.nameToggleColor, bg: o.on?.bg ?? s0.toggleBackgroundColor, strip: o.on?.strip ?? s0.ledToggleColor}};
+    lab.textContent = `Bank ${b + 1} switch ${C.SWITCHES[i]} (${s0.shortName || "no name"}). Off = Pos 1 colors, On = toggled (Pos 2) colors. This only changes this page, not your file or controller.`;
+    const opt = v => C.PALETTE.map((n, k) => n ? `<option value="${k}"${k === v ? " selected" : ""}>${k} ${esc(C.colorName(k))}</option>` : "").join("") + (C.colorKnown(v) ? "" : `<option value="${v}" selected>${v} ${esc(C.colorName(v))}*</option>`);
+    const K = [["text", "Text"], ["bg", "Background"], ["strip", "Strip"]];
+    grid.innerHTML = `<span></span>${K.map(k => `<span class="hd">${k[1]}</span>`).join("")}` +
+      ["off", "on"].map(p => `<span class="hd">${p === "off" ? "Off" : "On"}</span>` + K.map(k => `<select data-p="${p}" data-k="${k[0]}" aria-label="${p} ${k[1]}">${opt(cur[p][k[0]])}</select>`).join("")).join("");
+  }
+  function saveColors() { try { localStorage.setItem("msColors", JSON.stringify(colorStore)); } catch (e) {} }
+
+  /* ---------- start ---------- */
+  function start(d) {
+    D = d; M = C.modelOf(d); b = 0; page = 0; tog = {}; lastLoc = null; bpm = 120; taps = []; lastPressed = null;
+    expPos = {}; expMask = {}; firstMove = {}; sent = {}; selSlot = null; bankCol = {bg: 0, tx: 7};
+    try { const v = d.data.controller_settings.data.controller_settings.data.longPressTime; longMs = v > 0 ? v * 100 : 600; } catch (e) { longMs = 600; }
+    try { colorStore = JSON.parse(localStorage.getItem("msColors") || "{}"); } catch (e) { colorStore = {}; }
+    const verified = C.DECODE_VERIFIED.has(d.deviceModel);
+    $("simwarn").textContent = verified ? "" : "Message names use rules proven on the MC6 Pro only. Compare with the Editor.";
+    const inUse = (x, i) => x.presetArray.some(p => C.active(p.msgArray).length) || C.active(g(x, "bankMsgArray", [])).length;
+    $("bank").innerHTML = banks().map((x, i) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}${inUse(x, i) ? "" : " (empty)"}</option>`).join("");
+    const usedB = banks().map((x, i) => [x, i]).filter(([x, i]) => inUse(x, i));
+    $("sheetbank").innerHTML = `<option value="all">All banks in use (${usedB.length})</option>` + usedB.map(([x, i]) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}</option>`).join("");
+    $("sheetnote").textContent = verified ? "Every message on every switch, decoded. Use it to check what's on your controller, or hand it to Claude."
+      : "Message names here use rules proven on the MC6 Pro only. Compare bank 1 with the Editor before trusting this sheet.";
+    $("rules").innerHTML = SIM.RULES.map(r => `<li>${esc(r)}</li>`).join("");
+    $("log").innerHTML = "";
+    buildController(); buildExp();
+    $("app").hidden = false;
+    note(`Power on · ${M.name}`); gotoBank(0, 0);
+    drawSheet(); drawChecks(); prompt();
+  }
+
+  /* ---------- sheet, checks, prompt (unchanged from the draft) ---------- */
+  function sheetText() { const v = $("sheetbank").value; return C.sheetMarkdown(D, v === "all" ? undefined : +v); }
+  function drawSheet() {
+    const v = $("sheetbank").value, only = v === "all" ? undefined : +v, per = M.per_page;
+    let h = "";
+    banks().forEach((bk, i) => {
+      if (only !== undefined && only !== i) return;
+      const rows = []; bk.presetArray.forEach(p => C.active(p.msgArray).forEach(m => rows.push([p, m])));
+      const bm = C.active(bk.bankMsgArray || []);
+      if (!rows.length && !bm.length) return;
+      h += `<h3>Bank ${i + 1}: ${esc(bk.bankName)}</h3>`;
+      if (bm.length) h += `<div class="small">On entering this bank: ${bm.map(m => esc(C.decodeBank(m))).join(" | ")}</div>`;
+      h += `<table><tr><th>Switch</th><th>Page, foot switch</th><th>Name / toggle name</th><th>Toggle mode</th><th>Action</th><th>Pos</th><th>Message</th></tr>`;
+      for (const [p, m] of rows) h += `<tr><td>${C.SWITCHES[p.presetNum]}</td><td>${Math.floor(p.presetNum / per) + 1}, ${C.SWITCHES[p.presetNum % per]}</td><td>${esc(p.shortName)} / ${esc(p.toggleName)}</td><td>${p.toToggle ? "on" : "off"}</td><td>${esc(C.ACTIONS[m.a] || m.a)}</td><td>${["Pos 1", "Pos 2", "Both"][m.tg] || m.tg}</td><td>${esc(C.decode(m))}</td></tr>`;
+      h += `</table>`;
+    });
+    $("sheet").innerHTML = h || "<p>No messages in this selection.</p>";
+  }
+  function drawChecks() {
+    const c = C.checks(D), verified = C.DECODE_VERIFIED.has(D.deviceModel);
+    let h = "";
+    if (!verified) h += `<div class="box warn"><b>Do this first on the ${esc(M.name)}: compare bank 1</b><ol>
+      <li>In the Editor, open bank 1.</li><li>Here, open the Programming sheet tab and pick bank 1.</li>
+      <li>Check every switch: name, toggle mode, and every message (type, number, value, channel, action).</li>
+      <li>All match? The sheet and simulator can be trusted for this file. Anything different? Stop using them and tell Claude what differs.</li>
+      <li>Bank 1 empty? Program switch A in the Editor with one CC message (CC 1, value 127, channel 1, Press), save, back up again and compare.</li></ol></div>`;
+    h += `<div class="box small">Banks you can reach from bank 1 using bank jump messages: ${c.reach.join(", ")}.<br>Not checked here: bank up (${esc(M.bank_up)}) and bank down (${esc(M.bank_down)}). Check those on the controller.</div>`;
+    h += c.issues.length ? `<div class="box warn"><b>${c.issues.length} thing(s) worth a look</b><ul>${c.issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="box ok">No warnings from these checks.</div>`;
+    $("checks").innerHTML = h;
+  }
+  function prompt() { if (!D) return; $("ptext").value = C.prompt(D, {fw: $("fw").value, browser: $("browser").value, goal: $("goal").value, pedals: $("pedals").value}); }
+  function copy(text) {
+    const done = () => { $("copied").textContent = "Copied."; setTimeout(() => $("copied").textContent = "", 2500); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done)); else fallback(text, done);
+  }
+  function fallback(text, done) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+
+  function init() {
+    const drop = $("drop"), file = $("file");
+    drop.onclick = () => file.click();
+    drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
+    file.onchange = () => load(file.files[0]);
+    ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", e => load(e.dataTransfer.files[0]));
+    window.addEventListener("dragover", e => e.preventDefault()); window.addEventListener("drop", e => e.preventDefault());
+    $("bank").onchange = () => { page = 0; gotoBank(+$("bank").value, 0); };
+    $("pgUp").onclick = () => setPage(1, "page button"); $("pgDn").onclick = () => setPage(-1, "page button");
+    $("cmbUp").onclick = () => combo(1); $("cmbDn").onclick = () => combo(-1);
+    $("btnPower").onclick = () => start(D);
+    $("btnClear").onclick = () => { $("log").innerHTML = ""; };
+    $("sheetbank").onchange = drawSheet;
+    $("colGrid").addEventListener("change", e => { const s = e.target; if (selSlot === null) return; const k = `${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`;
+      colorStore[k] = colorStore[k] || {}; colorStore[k][s.dataset.p] = colorStore[k][s.dataset.p] || {}; colorStore[k][s.dataset.p][s.dataset.k] = +s.value; saveColors(); draw(); });
+    $("colReset").onclick = () => { if (selSlot === null) return; delete colorStore[`${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`]; saveColors(); draw(); };
+    $("colCopy").onclick = () => { const ta = $("colOut"); const names = {text: "name color", bg: "background", strip: "LED/strip"};
+      const lines = Object.keys(colorStore).sort().flatMap(k => ["off", "on"].flatMap(p => Object.entries((colorStore[k] || {})[p] || {}).map(([x, v]) => `Bank ${k.split("/")[0]} switch ${k.split("/")[1]}, ${p === "off" ? "Pos 1" : "toggled"} ${names[x]}: ${v} ${C.colorName(v)}`)));
+      ta.hidden = false; ta.value = lines.join("\n") || "No color changes yet."; copy(ta.value); };
+    document.querySelectorAll("#tabs button").forEach(t => t.onclick = () => {
+      document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === t));
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t.dataset.t));
+    });
+    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (!$("t-sim").classList.contains("on")) return; const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
+    document.addEventListener("keyup", e => { const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.up(); } });
+    const pre = document.getElementById("preload");
+    if (pre) {
+      try { const x = JSON.parse(pre.textContent); $("howto").hidden = true;
+        $("preloadnote").innerHTML = `<div class="box ${x.preview ? "warn" : ""}"><b>${esc(x.label)}</b><br><span class="small">Made by the rig builder skill from ${esc(x.name)}. Opens on its own, nothing to load.</span></div>`;
+        open(JSON.stringify(x.backup), x.name); if (x.bank) gotoBank(x.bank - 1, 0);
+      } catch (e) { status("The built-in backup in this page couldn't be read.", "bad"); }
+    }
+  }
+  return {init, copy, sheetText, prompt};
+})();
+UI.init();
+</script>
+</body>
+</html>
