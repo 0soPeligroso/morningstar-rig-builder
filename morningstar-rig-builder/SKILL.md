@@ -24,6 +24,7 @@ Assume the user has never used MIDI, Morningstar or Claude. Plain words. Define 
 - Facts come only from the user's files, the user's own hardware tests and official manufacturer manuals. For every MIDI number or setting, name the source and page or section, with a link when possible.
 - If a source doesn't say: write "unverified" and don't program it. Never guess a CC or PC number. Never fill gaps from memory.
 - Don't agree to be agreeable. If a plan won't work or a simpler one would, say so.
+- Messages marked † in the sheet, preview or simulator are named from other owners' published work, not hardware tests. You may explain them, but say they're unverified, have the user check them in the Editor, and never program them from the mark alone. The `rehash` gate still refuses them unless they are exact copies already on the device.
 - Ask instead of assuming. All questions in one list.
 - Change only what the user asked for. List every change in plain words.
 - End every answer with "Checks run" (only checks you actually ran) and "Untested" (what needs a hardware test, and how).

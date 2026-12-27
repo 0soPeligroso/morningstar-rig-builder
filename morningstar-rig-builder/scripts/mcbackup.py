@@ -320,47 +320,168 @@ def diff(old, new):
 
 
 # ---------- decoding ----------
-def decode(m):
-    t, dd, c = m.get("t", 0), m.get("data", []), m.get("c")
+# Same decoder as viewer.html. Message types tested on an MC6 Pro are plain. Every other type is read from other owners'
+# published work (FootSmart and mc6-palettes on GitHub) and Morningstar's SysEx documentation, and is marked with DAGGER.
+# This only names messages. It does not widen what the rehash gate may write.
+DAGGER = "\u2020"
+SHOW_POS = {**TOGGLE_POS, 3: "Shift"}  # display only. The gate keeps using TOGGLE_POS
+BANK_ACTIONS = {1: "On enter", 2: "On exit", 3: "On enter (once)", 4: "On exit (once)", 5: "On enter, page 1",
+                6: "On enter, page 2", 7: "On toggle to page 1", 8: "On toggle to page 2"}
+HW_PRESET = {2, 13, 14, 17, 22, 24, 27, 32, 33, 36, 40, 44}
+HW_BANK = {2, 7, 10}
+REALTIME = ["Nothing", "Start", "Stop", "Continue"]
+MMC = ["Nothing", "Stop", "Play", "Deferred Play", "Fast Forward", "Rewind", "Record Strobe", "Record Exit",
+       "Record Pause", "Pause", "Eject", "Chase", "MMC Reset"]
+SET_TOGGLE = {1: "disengage", 2: "engage", 3: "toggle", 4: "shift", 5: "shift+", 6: "unshift"}
+JUMP_PAGE = {7: 2, 14: 3, 15: 4}  # Bank Jump data[2]. 6 = page 1 is hardware tested
+UTILITY = ["Set Message Scroll Counter", "Clear Global Preset Toggles", "MIDI clock BPM up 1", "MIDI clock BPM down 1",
+           "Set Scroll Counter Values", "Set MIDI Output Mask", "Manage Preset Scroll", "Set Bank Colors", "Set Preset Colors"]
+RELAY_STATE = ["nothing", "tap (NO)", "tap (NC)", "engage", "disengage", "toggle", "sync clock 8 taps"]
+RELAY_PORT = ["Omniport 1", "Omniport 2", "Omniport 3", "Omniport 4", "port A", "port B"]
+PC_SCROLL = ["send current", "up", "down", "update counter", "reset counter", "counter up, no send", "counter down, no send"]
+
+
+def pick(names, i, other):
+    return names[i] if 0 <= i < len(names) else other
+
+
+def switch_name(i):
+    return SWITCHES[i] if i < 24 else str(i)
+
+
+def exp_slots(dd):
+    """Select Exp slots, 1-based: byte 4 holds slots 1 to 6, then 7 per byte going down."""
+    out = []
+    for value, count, first in ((dd[4], 6, 1), (dd[3], 7, 7), (dd[2], 7, 14), (dd[1], 7, 21), (dd[0] >> 2, 5, 28)):
+        out += [first + i for i in range(count) if value >> i & 1]
+    return out
+
+
+def exp_text(dd):
+    return f"Select Exp (input {(dd[0] & 3) + 1}, slots {', '.join(map(str, exp_slots(dd))) or 'none'})"
+
+
+def set_toggle_text(m):
+    on = [SWITCHES[i] for i in range(24) if m["data"][i // 7] >> (i % 7) & 1]
+    return f"Set Toggle: {SET_TOGGLE.get(m.get('c'), '? (%s)' % m.get('c'))} {', '.join(on) or '(no switches)'}"
+
+
+def engage_text(dd):
+    bank = "current bank" if dd[1] >= 64 else f"bank {dd[0] + 1}"
+    return f"Engage Preset {bank} switch {switch_name(dd[1] & 63)} action {ACTIONS.get(dd[2], dd[2])}"
+
+
+def utility_text(dd):
+    name = pick(UTILITY, dd[0], None)
+    return f"Utility: {name}" if name else f"Utility {dd[0]}"
+
+
+def relay_text(dd):
+    port = pick(RELAY_PORT, dd[0], f"? ({dd[0]})")
+    return f"Relay {port}: tip {pick(RELAY_STATE, dd[1], dd[1])}, ring {pick(RELAY_STATE, dd[2], dd[2])}"
+
+
+def midi_text(t, dd, c):
+    """Types 1 to 5 have the same number in preset and bank messages."""
+    if t == 1:
+        return f"PC {dd[0]} (ch {c})"
     if t == 2:
         return f"CC {dd[0]} = {dd[1]} (ch {c})"
-    if t == 13:
-        return "Bank Jump: last used bank/page" if dd[1] == 126 else f"Bank Jump to bank {dd[0] + 1}"
-    if t == 14:
-        return "Toggle Page " + {1: "up", 2: "down"}.get(dd[0], f"? ({dd[0]})")
-    if t == 17:
-        return f"Select Exp (input {dd[0]}, mask {dd[3]}/{dd[4]})"
-    if t == 22:
-        return "Toggle Preset"
-    if t == 24:
-        return "MIDI Clock Tap"
-    if t == 27:
-        return f"Engage Preset bank {dd[0] + 1} switch {SWITCHES[dd[1]] if dd[1] < 24 else dd[1]} action {ACTIONS.get(dd[2], dd[2])}"
-    if t == 32:
-        return f"CC Value Scroll CC {dd[1]} (ch {c})"
-    if t == 33:
-        return f"PC Number Scroll {'up' if dd[0] >> 4 == 1 else 'down'} (ch {c})"
-    if t == 36:
-        return f"Utility {dd[0]}"
-    if t == 40:
-        st = {3: "engage", 4: "disengage", 5: "toggle"}
-        port = {4: "A"}.get(dd[0], f"? ({dd[0]})")
-        return f"Relay port {port}: tip {st.get(dd[1], dd[1])}, ring {st.get(dd[2], dd[2])}"
-    if t == 44:
-        return "Preset Rename"
-    return f"type {t} (UNVERIFIED, raw data {dd[:6]} ch {c})"
+    if t == 3:
+        return f"Note On {dd[0]} velocity {dd[1]} (ch {c})"
+    if t == 4:
+        return f"Note Off, all notes (ch {c})" if dd[2] == 1 else f"Note Off {dd[0]} velocity {dd[1]} (ch {c})"
+    if t == 5:
+        return f"MIDI {pick(REALTIME, dd[0], f'real time {dd[0]}')}"
+    return None
+
+
+def clock_text(dd):
+    return "MIDI Clock tap menu" if dd[2] & 1 else f"MIDI Clock {dd[1]} BPM" if dd[2] & 2 else "MIDI Clock stop"
+
+
+def jump_text(dd):
+    if dd[1] in (126, 127):
+        return "Bank Jump: last used bank" + ("/page" if dd[1] == 126 else "")
+    return f"Bank Jump to bank {dd[0] + 1}" + (f" page {JUMP_PAGE[dd[2]]}" if dd[2] in JUMP_PAGE else "")
+
+
+def page_text(dd):
+    return f"Go to page {dd[0] - 2}" if 3 <= dd[0] <= 6 else "Toggle Page " + {1: "up", 2: "down"}.get(dd[0], f"? ({dd[0]})")
+
+
+def rename_text(dd, c):
+    name = "".join(chr(x) for x in dd if 32 <= x < 127)
+    return "Preset Rename: back to original name" if c == 2 else f'Preset Rename to "{name}"'
+
+
+PRESET_TEXT = {
+    7: lambda m, dd, c: clock_text(dd),
+    10: lambda m, dd, c: "Bank Up",
+    11: lambda m, dd, c: "Bank Down",
+    12: lambda m, dd, c: "Bank Change Mode",
+    13: lambda m, dd, c: jump_text(dd),
+    14: lambda m, dd, c: page_text(dd),
+    15: lambda m, dd, c: set_toggle_text(m),
+    16: lambda m, dd, c: f"Set MIDI Thru {'on' if dd[0] else 'off'}",
+    17: lambda m, dd, c: exp_text(dd),
+    18: lambda m, dd, c: "Looper Mode off" if dd[0] & 3 == 2 else "Looper Mode",
+    22: lambda m, dd, c: "Toggle Preset",
+    23: lambda m, dd, c: f"Delay {dd[0] * 10} ms",
+    24: lambda m, dd, c: "MIDI Clock Tap",
+    25: lambda m, dd, c: f"Song Position {dd[1]}",
+    26: lambda m, dd, c: "CC Waveform Generator " + ("start" if dd[1] >> 4 else "stop"),
+    27: lambda m, dd, c: engage_text(dd),
+    31: lambda m, dd, c: "CC Sequence Generator " + ("start" if dd[1] >> 4 else "stop"),
+    32: lambda m, dd, c: f"CC Value Scroll CC {dd[1]} (ch {c})",
+    33: lambda m, dd, c: f"PC Number Scroll {pick(PC_SCROLL, dd[0] >> 4, '?')} (ch {c})",
+    34: lambda m, dd, c: f"PC {dd[0]} on several channels",
+    36: lambda m, dd, c: utility_text(dd),
+    40: lambda m, dd, c: relay_text(dd),
+    41: lambda m, dd, c: f"MMC {pick(MMC, dd[0], dd[0])}",
+    42: lambda m, dd, c: "Trigger Messages",
+    44: lambda m, dd, c: rename_text(dd, c),
+}
+BANK_TEXT = {
+    6: lambda m, dd, c: set_toggle_text(m),
+    7: lambda m, dd, c: exp_text(dd),
+    10: lambda m, dd, c: f"Delay {dd[0] * 10} ms",
+    11: lambda m, dd, c: f"Song Position {dd[1]}",
+    13: lambda m, dd, c: "PC Scroll Up",
+    14: lambda m, dd, c: "PC Scroll Down",
+    15: lambda m, dd, c: engage_text(dd),
+    16: lambda m, dd, c: utility_text(dd),
+    17: lambda m, dd, c: f"PC {dd[0]} on several channels",
+    18: lambda m, dd, c: "MIDI Clock",
+    19: lambda m, dd, c: relay_text(dd),
+    20: lambda m, dd, c: f"MMC {pick(MMC, dd[0], dd[0])}",
+}
+
+
+def decode_with(m, table, tested, kind):
+    t, dd, c = m.get("t", 0), m.get("data", []), m.get("c")
+    txt = midi_text(t, dd, c) or (table[t](m, dd, c) if t in table else None)
+    if txt is None:
+        return f"{kind} {t} (UNVERIFIED, raw data {dd[:6]} ch {c})"
+    return txt if tested(t, dd) else f"{txt} {DAGGER}"
+
+
+def preset_tested(t, dd):
+    """Tested types, minus the variants of them that were not tested."""
+    return t in HW_PRESET and not (t == 13 and dd[2] != 6) and not (t == 14 and dd[0] > 2) and not (t == 27 and dd[1] >= 64)
+
+
+def decode(m):
+    return decode_with(m, PRESET_TEXT, preset_tested, "type")
 
 
 def decode_bank(m):
-    """Bank on-enter messages use their own type numbers (verified: 10, 7, 2)."""
-    t, dd, c = m.get("t", 0), m.get("data", []), m.get("c")
-    if t == 10:
-        return f"Delay {dd[0] * 10} ms"
-    if t == 7:
-        return f"Select Exp (input {dd[0]}, mask {dd[3]}/{dd[4]})"
-    if t == 2:
-        return f"CC {dd[0]} = {dd[1]} (ch {c})"
-    return f"bank type {t} (UNVERIFIED, raw data {dd[:6]} ch {c})"
+    """Bank messages use their own type numbers."""
+    return decode_with(m, BANK_TEXT, lambda t, dd: t in HW_BANK, "bank type")
+
+
+def bank_when(m):
+    return BANK_ACTIONS.get(m.get("a"), f"action {m.get('a')}")
 
 
 def active(msgs):
@@ -419,6 +540,7 @@ def sheet(path, spec=None):
     print(f"# Programming sheet: {model_name(d)}\n")
     if d.get("deviceModel") not in DECODE_VERIFIED:
         print("> Message decoding is proven on the MC6 Pro only. On this model, compare one bank with the Editor before trusting this sheet.\n")
+    print(f"> {DAGGER} = read from other owners' published work, not hardware tested. Check those messages in the Editor.\n")
     for i in bank_range(spec, len(banks)):
         bk = banks[i]
         rows = [(p, active(p["msgArray"])) for p in bk["presetArray"]]
@@ -427,12 +549,12 @@ def sheet(path, spec=None):
             continue
         print(f"## Bank {i + 1}: {bk['bankName']}  (page limit {bk.get('pageLimit')})\n")
         for m in bmsgs:
-            print(f"- On enter bank: {decode_bank(m)}")
+            print(f"- {bank_when(m)}: {decode_bank(m)}")
         print("\n| Switch | Name / toggle name | Toggle mode | Action | Pos | Message |\n|---|---|---|---|---|---|")
         for p, msgs in rows:
             for m in msgs:
                 print(f"| {SWITCHES[p['presetNum']]} | {p['shortName']} / {p['toggleName']} | {'on' if p['toToggle'] else 'off'} | "
-                      f"{ACTIONS.get(m['a'], m['a'])} | {TOGGLE_POS.get(m['tg'], m['tg'])} | {decode(m)} |")
+                      f"{ACTIONS.get(m['a'], m['a'])} | {SHOW_POS.get(m['tg'], m['tg'])} | {decode(m)} |")
         print()
 
 
@@ -491,8 +613,8 @@ def describe_msg(m, bank_msg):
         return "empty"
     txt = decode_bank(m) if bank_msg else decode(m)
     if bank_msg:
-        return f"{txt}, action On Enter Bank"
-    return f"{txt}, action {ACTIONS.get(m['a'], m['a'])}, toggle position {TOGGLE_POS.get(m['tg'], m['tg'])}"
+        return f"{txt}, runs: {bank_when(m)}"
+    return f"{txt}, action {ACTIONS.get(m['a'], m['a'])}, toggle position {SHOW_POS.get(m['tg'], m['tg'])}"
 
 
 def preview(orig, edited, outname):
@@ -513,6 +635,7 @@ def preview(orig, edited, outname):
              "Nothing here has touched your controller.", ""]
     if a.get("deviceModel") not in DECODE_VERIFIED:
         lines += ["> Message names are decoded with rules proven on the MC6 Pro only. If a step doesn't match what the Editor offers, stop and ask.", ""]
+    lines += [f"> {DAGGER} = message name read from other owners' published work, not hardware tested. Check it in the Editor before you type it.", ""]
     per = (model_of(a) or {"per_page": 6})["per_page"]
 
     def where(p):

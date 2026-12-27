@@ -40,7 +40,16 @@ Everything else is locked and the gate refuses it.
 - 36 Utility: `[1]` Clear Global Preset Toggles, `[4, (4<<4)|counter]` reset counter
 - 40 Relay `[4 (Port A), tip, ring]`: 3 Engage, 4 Disengage, 5 Toggle
 - 44 Preset Rename: ASCII bytes
-- NOT verified: Program Change, SysEx, Note, and every other type
+- NOT verified on hardware: every other type. The tools name the ones below and mark them †. File mode still refuses them unless they are an exact copy already on the device.
+
+## Read-only names, not hardware tested (†)
+Sources: the open-source FootSmart and mc6-palettes projects on GitHub, and Morningstar's SysEx documentation. Use them to read a backup, never to program one.
+- 1 PC `[pc]`, 3 Note On, 4 Note Off, 5 Real Time, 7 MIDI Clock, 10 Bank Up, 11 Bank Down, 12 Bank Change Mode, 15 Set Toggle, 16 MIDI Thru, 18 Looper Mode, 23 Delay `[ms/10]`, 25 Song Position, 26 CC Waveform, 31 CC Sequence, 34 PC on several channels, 41 MMC, 42 Trigger Messages
+- 13 Bank Jump data[2]: 7 = page 2, 14 = page 3, 15 = page 4. 14 Toggle Page 3 to 6 = go to page 1 to 4. 27 Engage Preset with presetIdx 64 or higher = current bank
+- Bank messages: 1 PC, 3 and 4 notes, 5 Real Time, 6 Set Toggle, 11 Song Position, 13 and 14 PC scroll, 15 Engage Preset, 16 Utility, 17 PC on several channels, 18 MIDI Clock, 19 Relay, 20 MMC
+- Bank message action: 2 On exit, 3 On enter once, 4 On exit once, 5 and 6 On enter page 1 and 2, 7 and 8 On toggle to page 1 and 2
+- Toggle position 3 = Shift
+- Unknown: type 35
 
 ## Bank on-enter messages (`bankMsgArray`, action 1 = On Enter Bank)
 - 10 Delay `[ms/10]`, 7 Select Exp (same mask), 2 CC
