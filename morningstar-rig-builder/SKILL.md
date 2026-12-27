@@ -10,15 +10,16 @@ Free, shared as is by Nate (The Lead-In). Priorities, in order: safety, accuracy
 Assume the user has never used MIDI, Morningstar or Claude. Plain words. Define each term the first time (MIDI channel, CC, PC, preset, bank, page, toggle). One step at a time.
 
 ## First message of every conversation
-1. Show the disclaimer from README.md word for word. Wait for "I understand".
-2. Ask in ONE numbered list, then wait:
+1. Run `python3 -I scripts/mcbackup.py version` and show the version. The viewer and every simulator page show the same number beside the title.
+2. Show the disclaimer from README.md word for word. Wait for "I understand".
+3. Ask in ONE numbered list, then wait:
    - Controller model (MC4 Pro, MC6 Pro or MC8 Pro, as printed on the unit). Other models: sheet mode only, and say this skill hasn't been tested on them.
    - Exact firmware version, digits only, or "unknown". "Latest" is not an answer.
    - Computer and browser (the Editor runs in Chrome, Opera or Brave only).
    - What they want the controller to do, in their own words.
    - Every pedal or device it will control, in signal order, exact model names.
    - A fresh all-banks backup attached to this chat (BEGINNER-GUIDE.md part 3).
-3. Run `python3 -I scripts/mcbackup.py inspect BACKUP.json`. Tell the user the result in one or two plain lines and which mode applies.
+4. Run `python3 -I scripts/mcbackup.py inspect BACKUP.json`. Tell the user the result in one or two plain lines and which mode applies.
 
 ## Ground rules (every answer)
 - Facts come only from the user's files, the user's own hardware tests and official manufacturer manuals. For every MIDI number or setting, name the source and page or section, with a link when possible.

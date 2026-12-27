@@ -15,11 +15,13 @@ Usage:
   mcbackup.py check BACKUP.json
   mcbackup.py sheet BACKUP.json [--banks 1-6] > sheet.md
   mcbackup.py sim BACKUP.json OUT.html [--banks 1-6]
+  mcbackup.py version
 """
 import html
 import json
 import sys
 
+VERSION = "3.5"  # keep in step with viewer.html (tab title, badge, footer) and the ZIP name
 VERIFIED = {(6, 1)}  # (deviceModel, schemaVersion) proven byte-for-byte and by hash
 # From the official user manuals at help.morningstar.io (read 2026-12-07) and the
 # device model IDs in Morningstar's SysEx documentation (MC6PRO 0x06, MC8PRO 0x08, MC4PRO 0x09).
@@ -704,6 +706,9 @@ def sim(path, out, spec=None, label="simulator (read-only)"):
 
 
 def main(argv):
+    if argv[1:] == ["version"]:
+        print(f"Morningstar rig builder v{VERSION}")
+        return
     if len(argv) < 3:
         sys.exit(__doc__)
     cmd = argv[1]

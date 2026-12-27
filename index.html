@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Morningstar rig viewer (free, read-only)</title>
+<title>v3.5 Morningstar rig viewer (free, read-only)</title>
 <style>
 :root{color-scheme:dark;--bg:#111317;--panel:#191c22;--line:#2c313b;--text:#e7e9ee;--dim:#8c94a3;--dimmer:#5d6573;--accent:#f2a33a;--link:#6aa9ff;--ok:#5ee08a;--warnc:#ffcc4d;--badc:#ff6363;
 --warn:#3a3218;--warnline:#7a6420;--bad:#3a1818;--badline:#8a3030;--okbg:#163018;--okline:#2f7a3a;
@@ -32,6 +32,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 
 /* ---------- Simulator layout: controller left, state + log right (from the original MC6 Pro Rig Simulator) ---------- */
 .simwrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+.ver{display:inline-block;vertical-align:middle;font-size:15px;line-height:1.5;font-weight:600;letter-spacing:0;padding:1px 10px;border-radius:999px;border:1px solid #6aa5f8;color:#9cc4ff}
 @media (max-width:980px){.simwrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){label,select,input{max-width:100%}label:has(select){display:block}#auxModel,#browser{display:block;width:100%}td,th{overflow-wrap:anywhere}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -155,7 +156,7 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <body>
 <main>
 <div class="narrow">
-<h1>Morningstar <span>rig viewer</span></h1>
+<h1>Morningstar <span>rig viewer</span> <b class="ver">v3.5</b></h1>
 <div class="dim">Free and read-only. For MC4 Pro, MC6 Pro and MC8 Pro backups. By Nate, The Lead-In.</div>
 <div id="preloadnote"></div>
 
@@ -254,7 +255,7 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <li>Restore failed? Close other apps that use MIDI, quit and reopen the browser, restart the computer, try again.</li>
 <li>Still stuck: email help@morningstarfx.com with your model, firmware, the error and a screenshot.</li>
 </ol>
-<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
+<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 3.5, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
 </div>
 </main>
 <!--PRELOAD-->

@@ -1,5 +1,7 @@
 # Morningstar rig builder (Claude skill)
 
+Version 3.5, December 27, 2026. The viewer shows the same number beside its title.
+
 A free Claude skill for planning, simulating and programming a Morningstar MC4 Pro, MC6 Pro or MC8 Pro with Claude. By Nate, The Lead-In.
 
 ## Disclaimer
