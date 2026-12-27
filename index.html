@@ -33,6 +33,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 /* ---------- Simulator layout: controller left, state + log right (from the original MC6 Pro Rig Simulator) ---------- */
 .simwrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
 @media (max-width:980px){.simwrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){label,select,input{max-width:100%}label:has(select){display:block}#auxModel,#browser{display:block;width:100%}td,th{overflow-wrap:anywhere}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .panel h2{font-family:var(--f-display);font-size:18px;letter-spacing:.05em;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -264,7 +265,17 @@ const CORE = (() => {
   const ACTIONS = {1: "Press", 2: "Release", 3: "Long Press", 4: "Long Press Release", 5: "Double Tap", 6: "Double Tap Release",
     7: "Long Double Tap", 8: "Long Double Tap Release", 9: "Release All", 10: "Long Press Scroll",
     11: "On Disengage", 12: "On First Engage", 13: "On First Engage Send Only This"};
-  const TOGGLE_POS = {0: "Pos 1", 1: "Pos 2", 2: "Both"};
+  const TOGGLE_POS = {0: "Pos 1", 1: "Pos 2", 2: "Both", 3: "Shift"};
+  // When a bank message runs. 1 is hardware tested. 2 to 8 come from the open-source FootSmart project's MC6 Pro format table.
+  const BANK_ACTIONS = {1: "On enter", 2: "On exit", 3: "On enter (once)", 4: "On exit (once)", 5: "On enter, page 1", 6: "On enter, page 2",
+    7: "On toggle to page 1", 8: "On toggle to page 2"};
+  // Message types tested on Nate's MC6 Pro. Every other type below is read from other owners' published work
+  // (FootSmart and mc6-palettes on GitHub) and Morningstar's SysEx documentation. Those are marked \u2020 on screen.
+  const HW_PRESET = new Set([2, 13, 14, 17, 22, 24, 27, 32, 33, 36, 40, 44]), HW_BANK = new Set([2, 7, 10]);
+  const REALTIME = ["Nothing", "Start", "Stop", "Continue"];
+  const MMC = ["Nothing", "Stop", "Play", "Deferred Play", "Fast Forward", "Rewind", "Record Strobe", "Record Exit", "Record Pause", "Pause", "Eject", "Chase", "MMC Reset"];
+  const SET_TOGGLE = {1: "disengage", 2: "engage", 3: "toggle", 4: "shift", 5: "shift+", 6: "unshift"};
+  const JUMP_PAGE = {6: 0, 7: 1, 14: 2, 15: 3}; // Bank Jump data[2]. 6 = page 1 is hardware tested, the rest are from FootSmart
   // MC Pro color palette by index. Names from Nate's MC6 Pro builds (build_mc6.py COLORS). 16 = checkered blue (shown as navy).
   // 17-28 have no known name. 127 = IGNORE (keeps the previous bank's color). Screen colors are approximate.
   const PALETTE = ["black","lime","blue","purple","yellow","orchid","gray","white","orange","red","skyblue","deeppink","olivedrab",
@@ -300,32 +311,79 @@ const CORE = (() => {
   const modelName = d => { const m = modelOf(d); return m ? m.name : `unknown Morningstar model (deviceModel ${d && d.deviceModel})`; };
   const active = msgs => (msgs || []).filter(m => (g(m, "t", 0) || 0) !== 0);
 
+  // Set Toggle: one bit per switch, 7 bits per byte, A = lowest bit
+  const toggleMask = dd => [...SWITCHES].map((_, i) => i).filter(i => ((dd[Math.floor(i / 7)] || 0) >> (i % 7)) & 1);
+  const setToggleText = m => `Set Toggle: ${SET_TOGGLE[m.c] || `? (${m.c})`} ${toggleMask(m.data).map(sw).join(", ") || "(no switches)"}`;
+  const engageText = dd => `Engage Preset ${dd[1] >= 64 ? "current bank" : `bank ${dd[0] + 1}`} switch ${sw(dd[1] & 63)} action ${act(dd[2])}`;
+  const utilityText = dd => {
+    const n = {0: "Set Message Scroll Counter", 1: "Clear Global Preset Toggles", 2: "MIDI clock BPM up 1", 3: "MIDI clock BPM down 1", 4: "Set Scroll Counter Values",
+      5: "Set MIDI Output Mask", 6: "Manage Preset Scroll", 7: "Set Bank Colors", 8: "Set Preset Colors"}[dd[0]];
+    return n ? `Utility: ${n}` : `Utility ${dd[0]}`;
+  };
+  const relayText = dd => {
+    const st = ["nothing", "tap (NO)", "tap (NC)", "engage", "disengage", "toggle", "sync clock 8 taps"];
+    const port = ["Omniport 1", "Omniport 2", "Omniport 3", "Omniport 4", "port A", "port B"][dd[0]] || `? (${dd[0]})`;
+    return `Relay ${port}: tip ${st[dd[1]] || dd[1]}, ring ${st[dd[2]] || dd[2]}`;
+  };
+  const multiCh = dd => [...Array(16).keys()].filter(i => ((dd[1] || 0) >> i) & 1).map(i => i + 1); // only the first byte of the channel mask is documented
+  function midiText(t, dd, c) { // same number in preset and bank messages
+    if (t === 1) return `PC ${dd[0]} (ch ${c})`;
+    if (t === 2) return `CC ${dd[0]} = ${dd[1]} (ch ${c})`;
+    if (t === 3) return `Note On ${dd[0]} velocity ${dd[1]} (ch ${c})`;
+    if (t === 4) return dd[2] === 1 ? `Note Off, all notes (ch ${c})` : `Note Off ${dd[0]} velocity ${dd[1]} (ch ${c})`;
+    if (t === 5) return `MIDI ${REALTIME[dd[0]] || `real time ${dd[0]}`}`;
+    return null;
+  }
+  const mark = (txt, tested) => tested ? txt : txt + " \u2020";
+  const raw = (kind, t, dd, c) => `${kind} ${t} (UNVERIFIED, raw data ${pyList(dd.slice(0, 6))} ch ${c})`;
   function decode(m) {
     const t = g(m, "t", 0), dd = g(m, "data", []), c = m.c;
-    if (t === 2) return `CC ${dd[0]} = ${dd[1]} (ch ${c})`;
-    if (t === 13) return dd[1] === 126 ? "Bank Jump: last used bank/page" : `Bank Jump to bank ${dd[0] + 1}`;
-    if (t === 14) return "Toggle Page " + ({1: "up", 2: "down"}[dd[0]] || `? (${dd[0]})`);
-    if (t === 17) return `Select Exp (input ${dd[0]}, mask ${dd[3]}/${dd[4]})`;
-    if (t === 22) return "Toggle Preset";
-    if (t === 24) return "MIDI Clock Tap";
-    if (t === 27) return `Engage Preset bank ${dd[0] + 1} switch ${sw(dd[1])} action ${act(dd[2])}`;
-    if (t === 32) return `CC Value Scroll CC ${dd[1]} (ch ${c})`;
-    if (t === 33) return `PC Number Scroll ${(dd[0] >> 4) === 1 ? "up" : "down"} (ch ${c})`;
-    if (t === 36) return `Utility ${dd[0]}`;
-    if (t === 40) {
-      const st = {3: "engage", 4: "disengage", 5: "toggle"};
-      const port = dd[0] === 4 ? "A" : `? (${dd[0]})`;
-      return `Relay port ${port}: tip ${st[dd[1]] || dd[1]}, ring ${st[dd[2]] || dd[2]}`;
-    }
-    if (t === 44) return "Preset Rename";
-    return `type ${t} (UNVERIFIED, raw data ${pyList(dd.slice(0, 6))} ch ${c})`;
+    const txt = (() => {
+      const mt = midiText(t, dd, c); if (mt) return mt;
+      switch (t) {
+        case 7: return dd[2] & 1 ? "MIDI Clock tap menu" : dd[2] & 2 ? `MIDI Clock ${dd[1]} BPM` : "MIDI Clock stop";
+        case 10: return "Bank Up";
+        case 11: return "Bank Down";
+        case 12: return "Bank Change Mode";
+        case 13: return dd[1] === 126 ? "Bank Jump: last used bank/page" : dd[1] === 127 ? "Bank Jump: last used bank" : `Bank Jump to bank ${dd[0] + 1}${JUMP_PAGE[dd[2]] ? ` page ${JUMP_PAGE[dd[2]] + 1}` : ""}`;
+        case 14: return dd[0] >= 3 && dd[0] <= 6 ? `Go to page ${dd[0] - 2}` : "Toggle Page " + ({1: "up", 2: "down"}[dd[0]] || `? (${dd[0]})`);
+        case 15: return setToggleText(m);
+        case 16: return `Set MIDI Thru ${dd[0] ? "on" : "off"}`;
+        case 17: return `Select Exp (input ${(dd[0] & 3) + 1}, slots ${expSlotsOf(dd).map(x => x + 1).join(", ") || "none"})`;
+        case 18: return (dd[0] & 3) === 2 ? "Looper Mode off" : "Looper Mode";
+        case 22: return "Toggle Preset";
+        case 23: return `Delay ${dd[0] * 10} ms`;
+        case 24: return "MIDI Clock Tap";
+        case 25: return `Song Position ${dd[1]}`;
+        case 26: return "CC Waveform Generator " + (dd[1] >> 4 ? "start" : "stop");
+        case 27: return engageText(dd);
+        case 31: return "CC Sequence Generator " + (dd[1] >> 4 ? "start" : "stop");
+        case 32: return `CC Value Scroll CC ${dd[1]} (ch ${c})`;
+        case 33: return `PC Number Scroll ${{0: "send current", 1: "up", 2: "down", 3: "update counter", 4: "reset counter", 5: "counter up, no send", 6: "counter down, no send"}[dd[0] >> 4] || "?"} (ch ${c})`;
+        case 34: return `PC ${dd[0]} on several channels`;
+        case 36: return utilityText(dd);
+        case 40: return relayText(dd);
+        case 41: return `MMC ${MMC[dd[0]] || dd[0]}`;
+        case 42: return "Trigger Messages";
+        case 44: { const n = dd.filter(x => x >= 32 && x < 127).map(x => String.fromCharCode(x)).join(""); return c === 2 ? "Preset Rename: back to original name" : `Preset Rename to "${n}"`; }
+      }
+      return null;
+    })();
+    if (txt === null) return raw("type", t, dd, c);
+    return mark(txt, HW_PRESET.has(t) && !(t === 13 && dd[2] !== 6) && !(t === 14 && dd[0] > 2) && !(t === 27 && dd[1] >= 64));
   }
   function decodeBank(m) {
     const t = g(m, "t", 0), dd = g(m, "data", []), c = m.c;
-    if (t === 10) return `Delay ${dd[0] * 10} ms`;
-    if (t === 7) return `Select Exp (input ${dd[0]}, mask ${dd[3]}/${dd[4]})`;
-    if (t === 2) return `CC ${dd[0]} = ${dd[1]} (ch ${c})`;
-    return `bank type ${t} (UNVERIFIED, raw data ${pyList(dd.slice(0, 6))} ch ${c})`;
+    const txt = midiText(t, dd, c) || (t === 6 ? setToggleText(m) : t === 7 ? `Select Exp (input ${(dd[0] & 3) + 1}, slots ${expSlotsOf(dd).map(x => x + 1).join(", ") || "none"})`
+      : t === 10 ? `Delay ${dd[0] * 10} ms` : t === 11 ? `Song Position ${dd[1]}` : t === 13 ? "PC Scroll Up" : t === 14 ? "PC Scroll Down" : t === 15 ? engageText(dd)
+      : t === 16 ? utilityText(dd) : t === 17 ? `PC ${dd[0]} on several channels` : t === 18 ? "MIDI Clock" : t === 19 ? relayText(dd) : t === 20 ? `MMC ${MMC[dd[0]] || dd[0]}` : null);
+    return txt ? mark(txt, HW_BANK.has(t)) : raw("bank type", t, dd, c);
+  }
+  const bankWhen = m => BANK_ACTIONS[m.a] || `action ${m.a}`;
+  // Select Exp slots: byte 4 = slots 1 to 6, then 7 slots per byte going down, byte 0 above the two input bits = slots 28 to 32
+  function expSlotsOf(dd) {
+    const out = [], add = (v, n, from) => { for (let i = 0; i < n; i++) if (((v || 0) >> i) & 1) out.push(from + i); };
+    add(dd[4], 6, 0); add(dd[3], 7, 6); add(dd[2], 7, 13); add(dd[1], 7, 20); add(dd[0] >> 2, 5, 27); return out;
   }
 
   function inspect(raw, d) {
@@ -347,6 +405,10 @@ const CORE = (() => {
     r.hash = javaHash(JSON.stringify(d.data)) === d.hash;
     r.lines.push(`${banks.length} banks, ${pyList(sizes)} presets per bank, ${pyList([...slots].sort((a, b) => a - b))} message slots per preset`);
     r.lines.push(`Per the manual: ${m.pages} pages of ${m.per_page} switches. Bank up ${m.bank_up}, bank down ${m.bank_down}.`);
+    let dag = 0, unk = 0;
+    for (const b of banks) { const all = [...(b.presetArray || []).flatMap(p => active(p.msgArray).map(decode)), ...active(b.bankMsgArray).map(decodeBank)]; for (const x of all) { if (x.endsWith("\u2020")) dag++; if (x.includes("UNVERIFIED")) unk++; } }
+    if (dag) r.lines.push(`${dag} message(s) marked \u2020 are read using other owners' published work, not tested on Nate's MC6 Pro. Check those in the Editor.`);
+    if (unk) r.lines.push(`${unk} message(s) are a type this page can't read. They show as UNVERIFIED and are not simulated.`);
     r.lines.push(`File integrity: re-save ${r.rt ? "matches" : "differs"}, checksum ${r.hash ? "matches" : "does NOT match"}.`);
     if (!r.hash) r.warns.push("The checksum doesn't match. This file may have been edited. Make a fresh backup in the Editor and use that.");
     if (r.warns.length) { r.level = "warn"; r.verdict = "Readable, but don't trust the simulator or sheet until each warning is explained."; }
@@ -365,7 +427,7 @@ const CORE = (() => {
       const bm = active(g(bk, "bankMsgArray", []));
       if (!rows.some(([, m]) => m.length) && !bm.length) return;
       out.push(`## Bank ${i + 1}: ${bk.bankName}  (page limit ${pyVal(g(bk, "pageLimit", null))})\n`);
-      for (const m of bm) out.push(`- On enter bank: ${decodeBank(m)}`);
+      for (const m of bm) out.push(`- ${bankWhen(m)}: ${decodeBank(m)}`);
       out.push("\n| Switch | Name / toggle name | Toggle mode | Action | Pos | Message |\n|---|---|---|---|---|---|");
       for (const [p, msgs] of rows) for (const m of msgs)
         out.push(`| ${SWITCHES[p.presetNum]} | ${p.shortName} / ${p.toggleName} | ${p.toToggle ? "on" : "off"} | ${act(m.a)} | ${pos(m.tg)} | ${decode(m)} |`);
@@ -380,7 +442,10 @@ const CORE = (() => {
     banks.forEach((bk, i) => {
       const targets = new Set();
       for (const p of bk.presetArray) {
-        for (const m of active(p.msgArray)) if (m.t === 13 && m.data[1] !== 126) targets.add(m.data[0]);
+        for (const m of active(p.msgArray)) {
+          if (m.t === 13 && m.data[1] < 126) targets.add(m.data[0]);
+          if (m.t === 10) targets.add((i + 1) % banks.length); if (m.t === 11) targets.add((i + banks.length - 1) % banks.length);
+        }
         if (active(p.msgArray).length > 32) issues.push(`bank ${i + 1} switch ${SWITCHES[p.presetNum]}: more than 32 messages`);
         const hold = active(p.msgArray).some(m => [3, 4, 7, 8, 10].includes(m.a));
         if (hold && p.toToggle) issues.push(`bank ${i + 1} switch ${SWITCHES[p.presetNum]}: has a long press with Toggle Mode ON (toggle flips on any action, long press included)`);
@@ -421,7 +486,7 @@ const CORE = (() => {
     ].join("\n");
   }
 
-  return {ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g};
+  return {ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g, toggleMask, expSlotsOf, multiCh, bankWhen, JUMP_PAGE};
 })();
 if (typeof module !== "undefined") module.exports = CORE;
 /*CORE-END*/
@@ -443,9 +508,11 @@ const SIM = (() => {
     "Toggle Mode: the switch's position is read when you press it and flips once when you let go, if any of its messages ran (Nate's MC6 Pro: flips on any action, long press included).",
     "Toggle Preset flips the switch's own position. Engage Preset runs another switch's messages without flipping that switch (verified on Nate's MC6 Pro).",
     "Bank up and bank down use your model's two-switch combos. On the MC6 Pro they wrap: bank 1 down goes to bank 128 (verified).",
-    "Expression: Select Exp messages pick which expression message slots move with the pedal. Slot masks above slot 6 and the 'on first move' message are not verified.",
-    "Aux switches: pick your model or the generic template. Resistor ladder aux settings are read from your controller settings: aux functions 50 to 55 run switches S to X (seen on Nate's MC6 Pro). Other aux functions and TRS aux switches are shown, not simulated.",
-    "Not simulated: Long Press Scroll repeats, On First Engage, On Disengage, scroll counters, message scroll, preset rename text, relay states, MIDI clock output, profiles, and anything your pedals do."
+    "Expression: Select Exp messages pick which expression message slots move with the pedal. Slots above 13 and the 'on first move' message are not verified.",
+    "Aux switches: pick your model or the generic template. Resistor ladder aux settings are read from your controller settings: aux functions 32 to 55 run switches A to X (50 to 55 tested on Nate's MC6 Pro, 38 to 43 seen in another owner's file, the rest follow the same numbering). Other aux functions and TRS aux switches are shown, not simulated.",
+    "Messages marked \u2020 are read using other owners' published work (FootSmart and mc6-palettes on GitHub) and Morningstar's SysEx documentation. They are not tested on Nate's MC6 Pro.",
+    "Set Toggle changes the listed switches in the current bank. Bank messages run on enter or on exit, as set in your file.",
+    "Not simulated: toggle groups, Shift position, delays between messages, looper mode, waveform and sequence generators, Long Press Scroll repeats, On First Engage, On Disengage, scroll counters, message scroll, preset rename text, relay states, MIDI clock output, profiles, and anything your pedals do."
   ];
   return {DTAP_MS, A, RULES};
 })();
@@ -455,7 +522,7 @@ const UI = (() => {
   const C = CORE, g = C.g, A = SIM.A;
   let D = null, M = null, b = 0, page = 0, tog = {}, lastLoc = null, bpm = 120, taps = [], lastPressed = null;
   let expPos = {}, expMask = {}, firstMove = {}, sent = {}, selSlot = null, flashKey = null, bankCol = {bg: 0, tx: 7};
-  let colorStore = {}, longMs = 600;
+  let colorStore = {}, longMs = 600, ranOnce = {}, booted = false;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const MAX = 60 * 1024 * 1024;
@@ -526,17 +593,46 @@ const UI = (() => {
       const t = m.t, dd = m.data;
       row("", from, chName(m.c), C.decode(m));
       if (t === 2) sent[m.c + ":cc" + dd[0]] = dd[1];
-      else if (t === 13) ctx.jump = dd[1] === 126 ? {last: true, from} : {bank: dd[0], pg: dd[2], from};
-      else if (t === 14) ctx.jump = {page: dd[0] === 1 ? 1 : dd[0] === 2 ? -1 : 0, from};
+      else if (t === 1) sent[m.c + ":pc"] = dd[0];
+      else if (t === 34) C.multiCh(dd).forEach(c => { sent[c + ":pc"] = dd[0]; });
+      else if (t === 10 || t === 11) ctx.jump = {bank: b + (t === 10 ? 1 : -1), pg: 6, from};
+      else if (t === 15) setToggle(m, b);
+      else if (t === 36) utility(dd);
+      else if (t === 13) ctx.jump = dd[1] >= 126 ? {last: true, from} : {bank: dd[0], pg: dd[2], from};
+      else if (t === 14) ctx.jump = dd[0] >= 3 && dd[0] <= 6 ? {toPage: dd[0] - 3, from} : {page: dd[0] === 1 ? 1 : dd[0] === 2 ? -1 : 0, from};
       else if (t === 22) tog[tkey(bi, i)] = !tog[tkey(bi, i)];
       else if (t === 24) tapTempo();
-      else if (t === 17) { expMask[bi + ":" + dd[0]] = dd[3] * 64 + dd[4]; firstMove[bi + ":" + dd[0]] = false; }
+      else if (t === 17) { selectExp(dd); }
       else if (t === 27) {
         if (depth > 3) note("Engage Preset chain too deep, stopped", from);
-        else if (dd[1] < 24) run(dd[0], dd[1], dd[2], ctx, depth + 1);
+        else if ((dd[1] & 63) < 24) run(dd[1] >= 64 ? b : dd[0], dd[1] & 63, dd[2], ctx, depth + 1);
       }
     }
     if (a === SIM.A.scroll) note("Long Press Scroll repeats while held on the real unit. Shown once here.", from);
+  }
+  function selectExp(dd) { const k = dd[0] & 3; expMask[b + ":" + k] = new Set(C.expSlotsOf(dd)); firstMove[b + ":" + k] = false; }
+  function setToggle(m, bi) {
+    for (const i of C.toggleMask(m.data)) { const k = tkey(bi, i); if (m.c === 1) tog[k] = false; else if (m.c === 2) tog[k] = true; else if (m.c === 3) tog[k] = !tog[k]; }
+  }
+  function utility(dd) { if (dd[0] === 1) tog = {}; else if (dd[0] === 2) bpm = Math.min(300, bpm + 1); else if (dd[0] === 3) bpm = Math.max(40, bpm - 1); }
+  // Bank messages. Only the ones set to run at this moment (enter, exit, page) are sent.
+  function runBank(bi, when) {
+    for (const m of C.active(g(banks()[bi], "bankMsgArray", []))) {
+      if (!when.includes(m.a)) continue;
+      const once = bi + ":" + m.m + ":" + m.a; if (m.a === 3 || m.a === 4) { if (ranOnce[once]) continue; ranOnce[once] = true; }
+      const from = `B${bi + 1} ${C.bankWhen(m)}`, dd = m.data; row("", from, chName(m.c), C.decodeBank(m));
+      if (m.t === 1) sent[m.c + ":pc"] = dd[0];
+      else if (m.t === 2) sent[m.c + ":cc" + dd[0]] = dd[1];
+      else if (m.t === 6) setToggle(m, bi);
+      else if (m.t === 7) selectExp(dd);
+      else if (m.t === 16) utility(dd);
+      else if (m.t === 17) C.multiCh(dd).forEach(c => { sent[c + ":pc"] = dd[0]; });
+      else if (m.t === 15 && (dd[1] & 63) < 24) {
+        const tb = dd[1] >= 64 ? bi : dd[0], i = dd[1] & 63, ctx = {bi: tb, i, pos: pos2(tb, i) ? 1 : 0, ran: false, jump: null};
+        run(tb, i, dd[2], ctx, 1);
+        if (ctx.jump) note("a bank jump inside a bank's own Engage Preset is not simulated", from);
+      }
+    }
   }
   function endCycle(ctx) {
     const {bi, i} = ctx, p = preset(bi, i);
@@ -547,8 +643,10 @@ const UI = (() => {
   function doJump(j, from) {
     if (j.last) { if (!lastLoc) { note("Bank Jump to last used: no previous bank yet", from); return; } gotoBank(lastLoc.b, lastLoc.p); return; }
     if (j.page !== undefined) { setPage(j.page, from); return; }
-    if (j.pg !== 6) note(`Bank Jump page value ${j.pg} is not verified, showing page 1`, from);
-    gotoBank(j.bank, 0);
+    if (j.toPage !== undefined) { if (j.toPage < pagesOf(b)) { page = j.toPage; selSlot = null; note(`Page ${page + 1} of ${pagesOf(b)}`, from); runBank(b, [7 + page]); } draw(); return; }
+    const pg = C.JUMP_PAGE[j.pg];
+    if (pg === undefined) note(`Bank Jump page value ${j.pg} is not known, showing page 1`, from);
+    gotoBank(j.bank, pg && pg < pagesOf(((j.bank % 128) + 128) % 128) ? pg : 0);
   }
   function tapTempo() {
     const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
@@ -558,22 +656,19 @@ const UI = (() => {
   /* ---------- banks and pages ---------- */
   function gotoBank(bi, pg) {
     bi = ((bi % 128) + 128) % 128; if (bi >= banks().length) bi = banks().length - 1;
+    if (bi !== b && booted) runBank(b, [2, 4]);
     if (bi !== b || pg !== page) lastLoc = {b, p: page};
     b = bi; page = pg || 0; selSlot = null;
     const bk = banks()[b], bc = bk.backgroundColor, tc = bk.textColor;
     if (g(bk, "isColorEnabled", true)) { if (bc !== 127) bankCol.bg = bc; if (tc !== 127) bankCol.tx = tc; }
     note(`Bank ${b + 1} "${bk.bankName}"${bc === 127 || tc === 127 ? " · bank color IGNORE: keeps the previous bank's color" : ""}`);
-    for (const m of C.active(g(bk, "bankMsgArray", []))) {
-      row("", `B${b + 1} on enter`, chName(m.c), C.decodeBank(m));
-      if (m.t === 2) sent[m.c + ":cc" + m.data[0]] = m.data[1];
-      if (m.t === 7) { expMask[b + ":" + m.data[0]] = m.data[3] * 64 + m.data[4]; firstMove[b + ":" + m.data[0]] = false; }
-    }
+    booted = true; runBank(b, [1, 3, page === 0 ? 5 : page === 1 ? 6 : -1]);
     draw();
   }
   function setPage(dl, from) {
     const n = pagesOf(b);
     if (n < 2) { note(`Page ${dl > 0 ? "up" : "down"}: this bank has 1 page`, from); draw(); return; }
-    page = (page + dl + n) % n; selSlot = null; note(`Page ${page + 1} of ${n}`, from); draw();
+    page = (page + dl + n) % n; selSlot = null; note(`Page ${page + 1} of ${n}`, from); runBank(b, page < 2 ? [7 + page] : []); draw();
   }
   function combo(dir) {
     const to = ((b + dir) % 128 + 128) % 128;
@@ -707,7 +802,7 @@ const UI = (() => {
     try {
       for (const x of D.data.controller_settings.data.resistor_ladder_aux.data) {
         const s = x.data; if (!s.triggerValue && !s.f1) continue;
-        auxCfg.push({n: s.switchNumber, f1: s.f1, idx: s.f1 >= 50 && s.f1 <= 55 ? s.f1 - 32 : null});
+        auxCfg.push({n: s.switchNumber, f1: s.f1, idx: s.f1 >= 32 && s.f1 <= 55 ? s.f1 - 32 : null});
       }
     } catch (e) { auxCfg = []; }
   }
@@ -811,7 +906,7 @@ const UI = (() => {
   function expSlots(k) {
     const e = (banks()[b].expPresetArray || [])[k]; if (!e) return [];
     const mask = expMask[b + ":" + k];
-    return e.msgArray.map((m, j) => ({m, j})).filter(x => x.m.t !== 0 && (mask === undefined || (mask >> x.j) & 1));
+    return e.msgArray.map((m, j) => ({m, j})).filter(x => x.m.t !== 0 && (mask === undefined || mask.has(x.j)));
   }
   const expDesc = m => m.t === 1 ? `CC ${m.data[0]} ${m.data[1]}–${m.data[2]} (${chName(m.c)})` : m.t === 6 ? `on first move: CC ${m.data[0]} = ${m.data[1]} (${chName(m.c)}, not verified)` : `type ${m.t} (not simulated)`;
   function buildExp() {
@@ -848,7 +943,7 @@ const UI = (() => {
     $("bank").value = b;
     $("pinfo").textContent = `bank ${b + 1}, page ${page + 1} of ${n}${g(bk, "pageLimit", 0) ? "" : " (no page limit set)"}`;
     const ent = C.active(g(bk, "bankMsgArray", []));
-    $("enter").textContent = ent.length ? "On entering this bank: " + ent.map(C.decodeBank).join(" | ") : "";
+    $("enter").textContent = ent.length ? "Bank messages: " + ent.map(m => `${C.bankWhen(m)}: ${C.decodeBank(m)}`).join(" | ") : "";
     const k0 = expInputs()[0], expTxt = k0 === undefined ? "EXP –" : `EXP${k0 + 1}: ${Math.round(100 * (expPos[k0] || 0) / 127)}%`;
     const lp = lastPressed && preset(lastPressed.bi, lastPressed.i), ln = lp && lp.longName ? esc(disp(lp.longName)) : "&nbsp;";
     const bstyle = g(bk, "isColorEnabled", true) ? `background:${C.colorCss(bankCol.bg)};color:${C.colorCss(bankCol.tx)}` : "";
@@ -876,9 +971,9 @@ const UI = (() => {
   }
   function drawRig() {
     const by = {};
-    Object.keys(sent).forEach(k => { const [c, cc] = k.split(":"); (by[c] = by[c] || []).push([+cc.slice(2), sent[k]]); });
+    Object.keys(sent).forEach(k => { const [c, cc] = k.split(":"); (by[c] = by[c] || []).push([cc === "pc" ? -1 : +cc.slice(2), sent[k]]); });
     const chs = Object.keys(by).sort((x, y) => x - y);
-    $("rig").innerHTML = chs.length ? chs.map(c => `<div class="grp"><h4>${esc(chName(+c))}</h4><div class="chips">${by[c].sort((x, y) => x[0] - y[0]).map(([n, v]) => `<span class="chip${v >= 64 ? " on" : ""}">CC ${n} = ${v}</span>`).join("")}</div></div>`).join("")
+    $("rig").innerHTML = chs.length ? chs.map(c => `<div class="grp"><h4>${esc(chName(+c))}</h4><div class="chips">${by[c].sort((x, y) => x[0] - y[0]).map(([n, v]) => `<span class="chip${n >= 0 && v >= 64 ? " on" : ""}">${n < 0 ? "PC " + v : `CC ${n} = ${v}`}</span>`).join("")}</div></div>`).join("")
       : `<div class="help">Nothing sent yet. Press a switch.</div>`;
   }
   function drawColors() {
@@ -899,7 +994,7 @@ const UI = (() => {
   /* ---------- start ---------- */
   function start(d) {
     D = d; M = C.modelOf(d); b = 0; page = 0; tog = {}; lastLoc = null; bpm = 120; taps = []; lastPressed = null;
-    expPos = {}; expMask = {}; firstMove = {}; sent = {}; selSlot = null; bankCol = {bg: 0, tx: 7};
+    ranOnce = {}; booted = false; expPos = {}; expMask = {}; firstMove = {}; sent = {}; selSlot = null; bankCol = {bg: 0, tx: 7};
     try { const v = d.data.controller_settings.data.controller_settings.data.longPressTime; longMs = v > 0 ? v * 100 : 600; } catch (e) { longMs = 600; }
     try { colorStore = JSON.parse(localStorage.getItem("msColors") || "{}"); } catch (e) { colorStore = {}; }
     const verified = C.DECODE_VERIFIED.has(d.deviceModel);
@@ -929,9 +1024,9 @@ const UI = (() => {
       const bm = C.active(bk.bankMsgArray || []);
       if (!rows.length && !bm.length) return;
       h += `<h3>Bank ${i + 1}: ${esc(bk.bankName)}</h3>`;
-      if (bm.length) h += `<div class="small">On entering this bank: ${bm.map(m => esc(C.decodeBank(m))).join(" | ")}</div>`;
+      if (bm.length) h += `<div class="small">Bank messages: ${bm.map(m => esc(`${C.bankWhen(m)}: ${C.decodeBank(m)}`)).join(" | ")}</div>`;
       h += `<table><tr><th>Switch</th><th>Page, foot switch</th><th>Name / toggle name</th><th>Toggle mode</th><th>Action</th><th>Pos</th><th>Message</th></tr>`;
-      for (const [p, m] of rows) h += `<tr><td>${C.SWITCHES[p.presetNum]}</td><td>${Math.floor(p.presetNum / per) + 1}, ${C.SWITCHES[p.presetNum % per]}</td><td>${esc(p.shortName)} / ${esc(p.toggleName)}</td><td>${p.toToggle ? "on" : "off"}</td><td>${esc(C.ACTIONS[m.a] || m.a)}</td><td>${["Pos 1", "Pos 2", "Both"][m.tg] || m.tg}</td><td>${esc(C.decode(m))}</td></tr>`;
+      for (const [p, m] of rows) h += `<tr><td>${C.SWITCHES[p.presetNum]}</td><td>${Math.floor(p.presetNum / per) + 1}, ${C.SWITCHES[p.presetNum % per]}</td><td>${esc(p.shortName)} / ${esc(p.toggleName)}</td><td>${p.toToggle ? "on" : "off"}</td><td>${esc(C.ACTIONS[m.a] || m.a)}</td><td>${C.TOGGLE_POS[m.tg] || m.tg}</td><td>${esc(C.decode(m))}</td></tr>`;
       h += `</table>`;
     });
     $("sheet").innerHTML = h || "<p>No messages in this selection.</p>";
