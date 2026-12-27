@@ -1,6 +1,6 @@
 # Morningstar rig builder (Claude skill)
 
-Version 3.5, December 27, 2026. The viewer shows the same number beside its title.
+Version 3.8, December 27, 2026. The viewer shows the same number beside its title.
 
 A free Claude skill for planning, simulating and programming a Morningstar MC4 Pro, MC6 Pro or MC8 Pro with Claude. By Nate, The Lead-In.
 
@@ -26,7 +26,11 @@ Follow BEGINNER-GUIDE.md. Short version:
 - references/models.md: the three models, from Morningstar's manuals
 - references/mc6pro-format.md: what's proven about the MC6 Pro file
 - scripts/mcbackup.py: inspect, verify, check, sheet, sim, preview, diff, rehash. Python standard library only, no network.
-- scripts/viewer.html: the simulator page (same as the web viewer). `sim` and `preview` copy it with your backup built in.
+- scripts/viewer.html: the simulator page (same as the web viewer), with a sample rig, a comparison of two backups, a printable stage sheet, search, a gig check, a rehearsal mode and plain names for 12 pedals. `sim` and `preview` copy it with your backup built in.
 - references/aux-switches.md: the aux switch library the viewer draws, and the rule for adding models.
 
+- LICENSE-APACHE-2.0.txt: license for the OpenMIDI facts below.
+
 MIT license. See LICENSE.
+
+Some pedal facts in scripts/viewer.html use OpenMIDI by Morningstar Engineering and contributors, Apache License 2.0, https://github.com/Morningstar-Engineering/openmidi, commit 76a65f4. Names were reworded. Pedal names are their makers' trademarks.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>v3.5 Morningstar rig viewer (free, read-only)</title>
+<title>v3.8 Morningstar rig viewer (free, read-only)</title>
 <style>
 :root{color-scheme:dark;--bg:#111317;--panel:#191c22;--line:#2c313b;--text:#e7e9ee;--dim:#8c94a3;--dimmer:#5d6573;--accent:#f2a33a;--link:#6aa9ff;--ok:#5ee08a;--warnc:#ffcc4d;--badc:#ff6363;
 --warn:#3a3218;--warnline:#7a6420;--bad:#3a1818;--badline:#8a3030;--okbg:#163018;--okline:#2f7a3a;
@@ -34,7 +34,37 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 .simwrap{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
 .ver{display:inline-block;vertical-align:middle;font-size:15px;line-height:1.5;font-weight:600;letter-spacing:0;padding:1px 10px;border-radius:999px;border:1px solid #6aa5f8;color:#9cc4ff}
 @media (max-width:980px){.simwrap{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){label,select,input{max-width:100%}label:has(select){display:block}#auxModel,#browser{display:block;width:100%}td,th{overflow-wrap:anywhere}}
+#howto{margin-top:14px}.box{overflow-wrap:anywhere}.fold{border:0;padding:4px 0 0}.fold summary{font-weight:600;padding:4px 0}
+.tryrow{margin:10px 0}#btnSample{border-color:var(--accent);font-weight:600}
+/* Search, gig check */
+.hit{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;overflow-wrap:anywhere}.hit span{display:block;font-size:13px;color:#c4cad5}
+#q{width:min(100%,420px);font-size:16px;padding:8px 10px}.gigbtn{margin-top:8px}.lnk{background:none;border:0;padding:0;color:var(--link);text-decoration:underline;text-align:left}
+.ped select{max-width:100%}.pedhead{margin-bottom:6px;overflow-wrap:anywhere}.ped input{width:min(100%,340px)}.pl{font-weight:600}
+/* Rehearsal mode */
+#setlist{padding-left:28px;max-width:560px}#setlist li span{display:inline-block;min-width:min(60%,300px)}#setlist button{margin-left:4px}button:disabled{opacity:.35;cursor:default}
+body.rhon{overflow:hidden}#rh{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#rh[hidden]{display:none}
+.rhtop{display:flex;align-items:flex-start;gap:10px}.rhtop div{flex:1;min-width:0}#rhname{font-size:clamp(26px,6vw,52px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}#rhpos,#rhnext,#rhlog{font-size:15px;color:#c4cad5}#rhlog{min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rhgrid{flex:1;min-height:0;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}.rhcell{position:relative;min-width:0}
+.rhsw{width:100%;height:100%;border:2px solid var(--led,#444);border-top-width:12px;border-radius:12px;font-weight:700;font-size:clamp(17px,4.4vw,44px);line-height:1.1;overflow:hidden;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.rhsw small{font-size:14px;font-weight:400;opacity:.8}.rhsw.none{background:#0b0c0f;color:#666;border:1px dashed #333}.rhsw.lit{box-shadow:0 0 0 4px #fff inset}.rhsw.down{filter:brightness(1.5)}
+.rhbot{display:flex;gap:10px}.rhbot button{flex:1;min-height:52px;font-size:18px}
+/* Compare */
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.cmpgrid .box{margin:0;overflow-wrap:anywhere}.cmpgrid h3{margin:0 0 6px}
+.cmpitem{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0;overflow-wrap:anywhere}.cmpitem ul{margin:4px 0;padding-left:18px;font-size:13px}
+.cmpitem .del b{color:var(--badc)}.cmpitem .add b{color:var(--ok)}.cmpitem .chg b{color:var(--warnc)}
+/* Stage sheet: each page is drawn at the size it prints, letter or A4 landscape */
+#stage{overflow-x:auto;margin-top:12px}
+.stage-page{width:980px;height:710px;overflow:hidden;background:#fff;color:#000;padding:10px 14px;margin:0 0 16px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.3}
+.stage-page header{font-size:26px;font-weight:700;border-bottom:3px solid #000;display:flex;align-items:baseline;gap:12px;line-height:1.2}.stage-page header small{font-size:12px;font-weight:400;margin-left:auto}
+.stage-page .stbank{font-size:11px}.stpg{font-weight:700;font-size:12px}.stage-page footer{font-size:10px;color:#444}
+.stgrid{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;flex:1 1 0;min-height:0}
+.stcell{font-size:var(--fs,12px);border:1px solid #000;border-radius:4px;padding:3px 7px 3px 16px;background:linear-gradient(to right,var(--led) 8px,#000 8px,#000 9px,#fff 9px);overflow:hidden;min-width:0;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stcell.none{border:1px dashed #aaa;background:none;color:#888}.stcell h5{margin:0;font-size:1.5em;line-height:1.15}.stcell h5 small{font-size:.65em;font-weight:400}.stcell i{font-style:normal;font-weight:400}.stmore{font-style:italic}
+@page{size:landscape;margin:8mm}
+@media print{body.printstage{background:#fff}body.printstage main{padding:0;max-width:none}
+body.printstage main>:not(#app),body.printstage #app>:not(#t-stage),body.printstage #t-stage>:not(#stage){display:none!important}
+body.printstage #stage{overflow:visible;margin:0}body.printstage .stage-page{margin:0;break-after:page;break-inside:avoid}body.printstage .stage-page:last-child{break-after:auto}}
+@media (max-width:600px){.cmpgrid{grid-template-columns:minmax(0,1fr)}label,select,input{max-width:100%}label:has(select){display:block}#auxModel,#browser{display:block;width:100%}td,th{overflow-wrap:anywhere}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .panel h2{font-family:var(--f-display);font-size:18px;letter-spacing:.05em;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -156,16 +186,15 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <body>
 <main>
 <div class="narrow">
-<h1>Morningstar <span>rig viewer</span> <b class="ver">v3.5</b></h1>
+<h1>Morningstar <span>rig viewer</span> <b class="ver">v3.8</b></h1>
 <div class="dim">Free and read-only. For MC4 Pro, MC6 Pro and MC8 Pro backups. By Nate, The Lead-In.</div>
 <div id="preloadnote"></div>
 
-<div class="box warn small"><b>Disclaimer.</b> This shows what I did on my own gear. It's general information shared for free, not professional advice. I'm not an expert. I'm not affiliated with, endorsed by or sponsored by Morningstar Engineering or Anthropic. Morningstar and Claude are their owners' trademarks. Claude makes mistakes, and so do I. Nothing here is guaranteed to work on your setup. A restore overwrites everything on your controller, so back up first. Check all power, wiring and settings against your gear's own manuals before you connect anything. You use any of this at your own risk, and I'm not responsible for lost settings, damaged gear or anything else that results. I don't offer support or program controllers for others.</div>
-
-<div class="box small"><b>Your file stays on your computer.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. (The page's security settings block all network connections. You can save this page and use it offline.)</div>
-
 <div id="howto">
-<h2>1. Make a backup</h2>
+<div id="drop" tabindex="0" role="button">Drop your backup .json here, or click to choose it<br><span class="small dim">Nothing is uploaded. Your file stays on your computer.</span></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="btns tryrow"><button id="btnSample" type="button">Try a sample rig</button><span class="small dim">No controller or backup needed. The rig is made up.</span></div>
+<details class="fold small"><summary>How to make a backup (4 steps)</summary>
 <ol>
 <li>Plug your controller's <b>USB Device</b> port into your computer.</li>
 <li>In Chrome, Opera or Brave, open the Morningstar Editor: <a href="https://editor-mkii.morningstar.io/" target="_blank" rel="noopener">editor-mkii.morningstar.io</a>. Allow MIDI access if the browser asks.</li>
@@ -173,17 +202,19 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <li>Put that file in a folder named with today's date. Never edit it. It's your way back.</li>
 </ol>
 <div class="small dim">Editor won't connect? <a href="https://help.morningstar.io/en/article/editor-connection-troubleshooting-ohtgf5/" target="_blank" rel="noopener">Morningstar's troubleshooting page</a>.</div>
-
-<h2>2. Open it here</h2>
-<div id="drop" tabindex="0">Drop your backup .json here, or click to choose it<br><span class="small dim">Nothing is uploaded</span></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
+</details>
 </div>
+<div class="box warn small"><b>Unofficial, free and at your own risk.</b> Not affiliated with Morningstar Engineering or Anthropic. A restore overwrites everything on your controller, so back up first.
+<details class="fold"><summary>Full disclaimer and privacy</summary>
+<p><b>Disclaimer.</b> This shows what I did on my own gear. It's general information shared for free, not professional advice. I'm not an expert. I'm not affiliated with, endorsed by or sponsored by Morningstar Engineering or Anthropic. Morningstar and Claude are their owners' trademarks. Claude makes mistakes, and so do I. Nothing here is guaranteed to work on your setup. A restore overwrites everything on your controller, so back up first. Check all power, wiring and settings against your gear's own manuals before you connect anything. You use any of this at your own risk, and I'm not responsible for lost settings, damaged gear or anything else that results. I don't offer support or program controllers for others.</p>
+<p><b>Your file stays on your computer.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. (The page's security settings block all network connections. You can save this page and use it offline.)</p>
+</details></div>
 <div id="status"></div>
 </div>
 
 <div id="app" hidden>
 <div class="tabs" id="tabs">
-<button data-t="sim" class="on">Simulator</button><button data-t="sheet">Programming sheet</button><button data-t="checks">Checks</button><button data-t="prompt">Get help from Claude</button>
+<button data-t="sim" class="on">Simulator</button><button data-t="ped">Pedals</button><button data-t="search">Search</button><button data-t="checks">Gig check</button><button data-t="set">Rehearse</button><button data-t="stage">Stage sheet</button><button data-t="sheet">Programming sheet</button><button data-t="compare">Compare backups</button><button data-t="prompt">Get help from Claude</button>
 </div>
 
 <section class="tab on" id="t-sim">
@@ -234,6 +265,41 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <div id="sheet"></div>
 </section>
 
+<section class="tab narrow" id="t-ped">
+<div class="box small">Tell this page which pedal is on each MIDI channel, and it shows what each message does in plain words next to the number. Anything it doesn't know stays as the raw number. "Likely" means the source isn't firm. Your choices stay in this browser.</div>
+<div id="peds"></div>
+<p class="small dim">Pedal facts come from the makers' manuals, linked above, and haven't been tested on the pedals. Some entries use <a href="https://github.com/Morningstar-Engineering/openmidi" target="_blank" rel="noopener">OpenMIDI</a> by Morningstar Engineering and contributors, reworded, under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>. Pedal names are their makers' trademarks.</p>
+</section>
+
+<section class="tab narrow" id="t-search">
+<label for="q">Find a switch, pedal or MIDI number</label><input id="q" type="search" placeholder="for example delay, PC 12, CC 93, ch 5" autocomplete="off"> <span id="foundn" class="small dim" role="status"></span>
+<div id="found"></div>
+</section>
+
+<section class="tab narrow" id="t-set">
+<div class="box small">Put your banks in setlist order, then step through the set with big buttons. Works on a phone or tablet. This is practice only: it sends no MIDI. Your order is remembered in this browser.</div>
+<ol id="setlist"></ol>
+<div class="btns"><select id="setadd" aria-label="Bank to add"></select><button id="btnAdd" type="button">Add to the set</button><button id="btnAll" type="button">Reset to all banks</button></div>
+<p class="small dim" id="setnote"></p>
+<div class="btns"><button id="btnPlay" type="button"><b>Start rehearsal</b></button><span class="small dim">Arrow keys and page-turn pedals step through the set. Esc leaves.</span></div>
+</section>
+
+<section class="tab" id="t-stage">
+<div class="box small">One page per bank with switch names and what each press does. In the print window, choose landscape. If nothing opens, use your browser's own Print command.</div>
+<div class="btns"><select id="stagebank" aria-label="Stage sheet bank"></select><button id="btnPrint" type="button">Print or save as PDF</button><span id="stagenote" class="small dim"></span></div>
+<div id="stage"></div>
+</section>
+
+<section class="tab narrow" id="t-compare">
+<div class="box small">See exactly what changed between two backups. Before a restore, use a fresh backup of your controller as the old file and the file you plan to restore as the new one. This shows differences only. It can't tell you a file is safe to restore.</div>
+<div class="cmpgrid">
+<div class="box"><h3>Old file</h3><p id="cmp-old" class="small"></p><button id="cmpOldBtn" type="button">Choose old file</button><input type="file" id="cmpOldFile" accept=".json,application/json" hidden></div>
+<div class="box"><h3>New file</h3><p id="cmp-new" class="small"></p><button id="cmpNewBtn" type="button">Choose new file</button><input type="file" id="cmpNewFile" accept=".json,application/json" hidden></div>
+</div>
+<div class="btns"><button id="cmpSwap" type="button">Swap old and new</button><button id="cmpCopy" type="button" hidden>Copy as text</button><span id="cmpCopied" class="small dim"></span></div>
+<div id="cmpout"></div>
+</section>
+
 <section class="tab" id="t-checks"><div id="checks"></div></section>
 
 <section class="tab narrow" id="t-prompt">
@@ -255,9 +321,15 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <li>Restore failed? Close other apps that use MIDI, quit and reopen the browser, restart the computer, try again.</li>
 <li>Still stuck: email help@morningstarfx.com with your model, firmware, the error and a screenshot.</li>
 </ol>
-<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 3.5, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
+<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 3.8, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
 </div>
 </main>
+<div id="rh" hidden role="dialog" aria-label="Rehearsal mode">
+<div class="rhtop"><div><b id="rhname"></b><br><span id="rhpos"></span><br><span id="rhnext"></span></div><button id="rhPage" type="button">Page</button><button id="rhExit" type="button">Exit</button></div>
+<div id="rhgrid"></div>
+<div id="rhlog"></div>
+<div class="rhbot"><button id="rhPrev" type="button">Previous</button><button id="rhNext" type="button">Next</button></div>
+</div>
 <!--PRELOAD-->
 <script>
 /*CORE-START*/
@@ -414,7 +486,7 @@ const CORE = (() => {
     if (!r.hash) r.warns.push("The checksum doesn't match. This file may have been edited. Make a fresh backup in the Editor and use that.");
     if (r.warns.length) { r.level = "warn"; r.verdict = "Readable, but don't trust the simulator or sheet until each warning is explained."; }
     else if (DECODE_VERIFIED.has(d.deviceModel)) r.verdict = "Format matches. Simulator and sheet are ready.";
-    else { r.level = "warn"; r.verdict = `Format matches the MC6 Pro layout, but message names are only proven on the MC6 Pro. Before trusting anything, compare bank 1 here with bank 1 in the Editor (see the Checks tab).`; }
+    else { r.level = "warn"; r.verdict = `Format matches the MC6 Pro layout, but message names are only proven on the MC6 Pro. Before trusting anything, compare bank 1 here with bank 1 in the Editor (see the Gig check tab).`; }
     return r;
   }
 
@@ -487,10 +559,342 @@ const CORE = (() => {
     ].join("\n");
   }
 
-  return {ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g, toggleMask, expSlotsOf, multiCh, bankWhen, JUMP_PAGE};
+  /* ---------- compare two backups ---------- */
+  const FIELD = {shortName: "Name", toggleName: "Toggle name", longName: "Long name", shiftName: "Shift name", toToggle: "Toggle mode", toBlink: "Blink", toMsgScroll: "Message scroll",
+    toggleGroup: "Toggle group", nameColor: "Name color", nameToggleColor: "Toggled name color", nameShiftColor: "Shift name color", backgroundColor: "Background color",
+    toggleBackgroundColor: "Toggled background color", shiftBackgroundColor: "Shift background color", ledColor: "LED color", ledToggleColor: "Toggled LED color", ledShiftColor: "Shift LED color",
+    textColor: "Text color", bankName: "Bank name", pageLimit: "Page limit", bankClearToggle: "Clear toggles", bankDescription: "Bank description", toDisplay: "Display bank message", isColorEnabled: "Bank colors on"};
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const showVal = (k, v) => v === undefined ? "(not in file)" : v === true ? "on" : v === false ? "off" : /color$/i.test(k) && typeof v === "number" ? `${v} ${colorName(v)}` : typeof v === "string" ? `"${v}"` : JSON.stringify(v);
+  // Every value that differs, as [path, old, new]. Paths drop the file's repeated "data" level. List positions count from 1.
+  function leaves(x, y, path, out) {
+    if (same(x, y)) return out;
+    const isObj = v => v !== null && typeof v === "object";
+    if (isObj(x) && isObj(y) && Array.isArray(x) === Array.isArray(y)) {
+      const arr = Array.isArray(x), keys = arr ? [...Array(Math.max(x.length, y.length)).keys()] : [...new Set([...Object.keys(x), ...Object.keys(y)])];
+      for (const k of keys) leaves(x[k], y[k], k === "data" ? path : [...path, arr ? `#${k + 1}` : k], out);
+    } else out.push([path, x, y]);
+    return out;
+  }
+  const lineOf = (p, x, y) => { const k = p[p.length - 1] || ""; return ["~", `${p.filter((z, i) => z !== p[i - 1]).map(z => FIELD[z] || z).join(" ")}: ${showVal(k, x)} \u2192 ${showVal(k, y)}`]; };
+  function diffMsgs(x, y, text) {
+    if (same(x, y)) return [];
+    const a = active(x), b = active(y), ka = a.map(m => JSON.stringify(m)), kb = b.map(m => JSON.stringify(m)), n = a.length, k = b.length;
+    if (same(ka, kb)) {
+      const slots = l => (l || []).map((m, i) => (g(m, "t", 0) ? i : -1)).filter(i => i >= 0);
+      return [["~", same(slots(x), slots(y)) ? "Leftover data differs in an empty message slot" : "Same messages in the same order, in different slots"]];
+    }
+    if (same([...ka].sort(), [...kb].sort())) return [["~", "Same messages, different order. New order: " + b.map(text).join(" | ")]];
+    const L = Array.from({length: n + 1}, () => Array(k + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--) L[i][j] = ka[i] === kb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out = []; let i = 0, j = 0;
+    while (i < n || j < k) {
+      if (i < n && j < k && ka[i] === kb[j]) { i++; j++; }
+      else if (i < n && (j >= k || L[i + 1][j] >= L[i][j + 1])) out.push(["-", text(a[i]), ka[i++]]);
+      else out.push(["+", text(b[j]), kb[j++]]);
+    }
+    // Two different messages can read the same. Show their raw data so the difference isn't hidden.
+    for (const o of out) if (out.some(z => z[0] !== o[0] && z[1] === o[1] && z[2] !== o[2])) o.raw = true;
+    return out.map(o => [o[0], o.raw ? `${o[1]} [raw ${o[2]}]` : o[1]]);
+  }
+  const msgLine = m => `${act(m.a)}, ${pos(m.tg)}: ${decode(m)}`, bankLine = m => `${bankWhen(m)}: ${decodeBank(m)}`;
+  function diffBlock(x, y, listKey, text) { // a switch, an expression input or a bank's own settings
+    if (!x || !y) return [["~", x ? "Only in the old file" : "Only in the new file"]];
+    const out = [];
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+      if (k === "presetArray" || k === "expPresetArray" || same(x[k], y[k])) continue;
+      if (k === listKey && Array.isArray(x[k]) && Array.isArray(y[k])) out.push(...diffMsgs(x[k], y[k], text));
+      else leaves(x[k], y[k], [k], []).forEach(l => out.push(lineOf(...l)));
+    }
+    return out;
+  }
+  // The same settings can be stored in a different key order. That isn't a change, so sort keys before comparing.
+  const canon = v => Array.isArray(v) ? v.map(canon) : v !== null && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
+  function compare(oldD, newD, explain = () => "") {
+    const tell = (f, isBank) => m => { const x = explain(m, isBank); return f(m) + (x ? ` (${x})` : ""); };
+    oldD = canon(oldD); newD = canon(newD);
+    const r = {notes: [], banks: [], settings: [], switches: 0};
+    if (oldD.deviceModel !== newD.deviceModel) { r.error = `These are from different models: ${modelName(oldD)} and ${modelName(newD)}.`; return r; }
+    const per = (modelOf(newD) || {per_page: 6}).per_page;
+    for (const k of new Set([...Object.keys(oldD), ...Object.keys(newD)])) if (!["data", "hash", "downloadDate"].includes(k) && !same(oldD[k], newD[k])) r.notes.push(`File field ${k}: ${showVal(k, oldD[k])} \u2192 ${showVal(k, newD[k])}`);
+    const A = oldD.data.bankArray, B = newD.data.bankArray;
+    for (let i = 0; i < Math.max(A.length, B.length); i++) {
+      if (same(A[i], B[i])) continue;
+      const x = A[i], y = B[i], items = [], push = (where, lines) => { if (lines.length) items.push({where, lines}); };
+      push("Bank settings and messages", diffBlock(x, y, "bankMsgArray", tell(bankLine, true)));
+      if (x && y) {
+        const X = x.presetArray || [], Y = y.presetArray || [], E = x.expPresetArray || [], F = y.expPresetArray || [];
+        for (let p = 0; p < Math.max(X.length, Y.length); p++) if (!same(X[p], Y[p])) { r.switches++; push(`Switch ${sw(p)} (page ${Math.floor(p / per) + 1}, foot switch ${SWITCHES[p % per]}) ${(Y[p] || X[p]).shortName || ""}`.trim(), diffBlock(X[p], Y[p], "msgArray", tell(msgLine))); }
+        for (let p = 0; p < Math.max(E.length, F.length); p++) if (!same(E[p], F[p])) push(`Expression ${p + 1}`, diffBlock(E[p], F[p], "msgArray", m => m.t === 1 ? `CC ${m.data[0]} from ${m.data[1]} to ${m.data[2]} (ch ${m.c})` : `Expression message type ${m.t}, data ${pyList(m.data.slice(0, 6))} (ch ${m.c})`));
+      }
+      r.banks.push({n: i + 1, name: (y || x).bankName, items});
+    }
+    const rest = d => { const {bankArray, ...o} = d.data; return o; };
+    r.settings = leaves(rest(oldD), rest(newD), [], []).map(l => lineOf(...l)[1]);
+    r.same = !r.banks.length && !r.settings.length && !r.notes.length;
+    return r;
+  }
+  function compareText(r, oldName, newName) {
+    const out = [`# Compare backups`, `Old: ${oldName}`, `New: ${newName}`, ""];
+    if (r.error) return [...out, r.error].join("\n");
+    if (r.same) return [...out, "No differences."].join("\n");
+    r.notes.forEach(n => out.push(n));
+    for (const b of r.banks) { out.push("", `## Bank ${b.n}: ${b.name}`); for (const t of b.items) { out.push(`${t.where}`); t.lines.forEach(l => out.push(`  ${l[0]} ${l[1]}`)); } }
+    if (r.settings.length) out.push("", "## Controller settings", ...r.settings.map(s => `  ~ ${s}`));
+    return out.join("\n");
+  }
+
+  /* ---------- made-up sample rig ---------- */
+  // Built here, never read from anyone's controller. The pedals and MIDI numbers are invented. earlier = a version with a few differences, for the Compare tab.
+  function sampleRig(earlier) {
+    const msg = (t, c, data, a = 1, tg = 2) => ({data: [...data, ...Array(18 - data.length).fill(0)], m: 0, c, t, a, tg, mi: ""});
+    const fill = l => [...l, ...Array.from({length: 32 - l.length}, () => msg(0, 1, [], 0))];
+    const COL = {red: 9, blue: 2, teal: 39, orange: 8, purple: 3, green: 15, steel: 32, gray: 62};
+    const sw0 = (presetNum, bankNum, isExp, s = {}) => { const c = COL[s.col] || 0, bright = ["teal", "orange"].includes(s.col); return {
+      presetNum, bankNum, isExp, shortName: s.name || "EMPTY", toggleName: s.on || "", longName: "", shiftName: "", toToggle: !!s.on, toBlink: false, toMsgScroll: false, toggleGroup: 0,
+      ledColor: c, ledToggleColor: c, ledShiftColor: 0, nameColor: 7, nameToggleColor: bright ? 0 : 7, nameShiftColor: 7, backgroundColor: 0, toggleBackgroundColor: c, shiftBackgroundColor: 0, msgArray: fill(s.msgs || [])}; };
+    const cc = (c, n, v, a, tg) => msg(2, c, [n, v], a, tg), jump = n => msg(13, 1, [n - 1, 0, 6]);
+    const onoff = (name, col, c, n) => ({name, on: name + " ON", col, msgs: [cc(c, n, 127, 1, 0), cc(c, n, 0, 1, 1)]});
+    const scene = (name, col, drive, delay, reverb, extra = []) => ({name, col, msgs: [cc(1, 1, drive), cc(2, 20, delay), cc(3, 30, reverb), ...extra]});
+    const PLAN = [
+      {name: "HOME", limit: 2, enter: [cc(2, 22, 40)], sw: [onoff("DRIVE", "red", 1, 1), onoff("DELAY", "blue", 2, 20), onoff("REVERB", "teal", 3, 30),
+        {name: "SOLO", on: "SOLO ON", col: "orange", msgs: [cc(1, 2, 127, 1, 0), cc(2, 22, 90, 1, 0), cc(1, 2, 0, 1, 1), cc(2, 22, 40, 1, 1)]}, {name: "MORE", col: "gray", msgs: [msg(14, 1, [1])]}, {name: "SONGS", col: "steel", msgs: [jump(2)]},
+        onoff("CHORUS", "purple", 4, 40), onoff("TREM", "green", 4, 41), {name: "TAP", col: "gray", msgs: [msg(24, 1, [])]}, {name: "LOOPER", col: "red", msgs: [jump(4)]}, {name: "BACK", col: "gray", msgs: [msg(14, 1, [2])]}, {name: "SONGS", col: "steel", msgs: [jump(2)]}]},
+      {name: "SONG 1", limit: 1, enter: [cc(1, 1, 0), cc(2, 20, 0), cc(3, 30, 127)], sw: [scene("VERSE", "teal", 0, 0, 127), scene("CHORUS", "red", 127, 0, 127), scene("BRIDGE", "purple", 0, 127, 127),
+        scene("SOLO", "orange", 127, 127, 127, [cc(1, 2, 127), cc(3, 31, 127, 3)]), {name: "SONG 2", col: "steel", msgs: [jump(3)]}, {name: "HOME", col: "gray", msgs: [jump(1)]}]},
+      {name: "SONG 2", limit: 1, enter: [cc(1, 1, 127), cc(2, 20, 0), cc(3, 30, 0)], sw: [scene(earlier ? "VERSE" : "RIFF", "red", 127, 0, 0), scene("CHORUS", "blue", 127, 127, 0), scene("BREAK", "teal", 0, 127, 127),
+        scene("SOLO", "orange", 127, 127, earlier ? 0 : 127, earlier ? [] : [cc(1, 2, 127)]), {name: "SONG 1", col: "steel", msgs: [jump(2)]}, {name: "HOME", col: "gray", msgs: [jump(1)]}]},
+      {name: "LOOPER", limit: 1, enter: [], sw: [{name: "REC", col: "red", msgs: [cc(5, 50, 127)]}, {name: "STOP", col: "gray", msgs: [cc(5, 51, 127), cc(5, 52, 127, 3)]}, {name: "UNDO", col: "blue", msgs: [cc(5, 53, 127)]},
+        onoff("HALF", "purple", 5, 54), onoff("REVERSE", "green", 5, 55), {name: "HOME", col: "gray", msgs: [jump(1)]}]}];
+    const bankArray = Array.from({length: 128}, (_, i) => { const p = PLAN[i] || {sw: []}; return {
+      bankNumber: i, bankName: p.name || "", bankClearToggle: false, bankMsgArray: fill(p.enter || []), presetArray: Array.from({length: 24}, (_, k) => sw0(k, i, false, p.sw[k])),
+      expPresetArray: Array.from({length: 4}, (_, k) => sw0(k, i, true, PLAN[i] && k === 0 ? {name: "VOLUME", msgs: [msg(1, 6, [7, 0, 127])]} : {})),
+      bankDescription: "", toDisplay: false, pageLimit: p.limit || 0, backgroundColor: PLAN[i] ? 0 : 127, textColor: PLAN[i] ? 7 : 127, isColorEnabled: true}; });
+    const names = ["Drive", "Delay", "Reverb", "Modulation", "Looper", "Volume"];
+    const data = {bankArray, controller_settings: {type: "controller_settings_all", data: {
+      controller_settings: {type: "general_configurations", data: {longPressTime: 6}},
+      resistor_ladder_aux: {type: "resistor_ladder_aux_switch_all", data: []},
+      midi_channels: {type: "midi_channels", data: Array.from({length: 16}, (_, k) => ({type: "midi_channel", data: {name: names[k] || "", channel: k + 1}}))}}}};
+    return {schemaVersion: 1, dumpType: "allBanks", deviceModel: 6, downloadDate: "", hash: javaHash(JSON.stringify(data)), data, description: "Made-up sample rig"};
+  }
+
+  // Stage sheet: which switches to print, and one short line per action and toggle position
+  const stageUsed = p => active(p.msgArray).length > 0 || !["", "EMPTY"].includes(String(p.shortName || "").trim());
+  function stageLines(p, say) {
+    const by = new Map();
+    for (const m of active(p.msgArray)) { const k = act(m.a) + (m.tg === 2 ? "" : ` (${pos(m.tg)})`); if (!by.has(k)) by.set(k, []); by.get(k).push(say(decode(m), m)); }
+    return [...by];
+  }
+
+  /* ---------- gig check: what could go wrong on stage, worst first ---------- */
+  // Rules use controller behavior proven on Nate's MC6 Pro or documented by Morningstar. Same kind of problem = one entry with every place it happens.
+  const GIG = [ // [key, level, title, why, fix]. Level 1 = fix before the gig, 2 = check it, 3 = good to know
+    ["file", 1, "The file itself has a warning", "The results below may be wrong until this is explained.", "Make a fresh all-banks backup in the Editor and open that instead."],
+    ["emptyJump", 1, "A switch jumps to an empty bank", "You press it and land on a bank where no switch does anything.", "In the Editor, point the Bank Jump at the right bank, or clear that message."],
+    ["trap", 1, "A bank has no way out", "No switch leaves this bank, and bank up and bank down both lead to empty banks.", "Add a Bank Jump back to your main bank on a spare switch."],
+    ["holdToggle", 1, "Holding a switch also flips its toggle", "Toggle Mode flips on any action, so using the long press turns the effect on or off by accident.", "Turn Toggle Mode off for that switch, then add a Toggle Preset message on the action that should flip it, usually Release."],
+    ["doubleFlip", 1, "A switch flips its toggle twice", "Toggle Mode is on and the switch also sends Toggle Preset. The two cancel out, so it never changes position.", "Keep one of them: turn Toggle Mode off, or clear the Toggle Preset message."],
+    ["stuck", 1, "A switch has messages it can never send", "It has messages for toggle position 2, but nothing in this bank moves it there. An effect may turn on and never turn off.", "Turn Toggle Mode on for that switch. If it also has a long press, use a Toggle Preset message instead."],
+    ["emptyEngage", 1, "A switch triggers another switch that does nothing", "The Engage Preset message points at a switch with no messages for that action.", "Point Engage Preset at the right bank, switch and action, or clear it."],
+    ["emptyExp", 2, "An expression pedal is sent to an empty slot", "After this message, the pedal moves nothing.", "Pick the slots you want in the Select Exp message, or fill the empty slot."],
+    ["noExit", 2, "A bank can only be left with a two-switch combo", "No switch jumps out of it, so you need bank up or bank down.", "Add a Bank Jump back if you don't want to press two switches at once on stage."],
+    ["hidden", 2, "A programmed switch is past the page limit", "The page switches can't reach it. That's fine only if an aux switch triggers it.", "Raise the bank's page limit, move the switch to an earlier page, or confirm your aux switch reaches it."],
+    ["nothing", 2, "A named switch does nothing", "It shows a name on screen but has no messages.", "Add its messages, or clear the name so you don't press it by mistake."],
+    ["danger", 2, "A switch can overwrite or reset a pedal", "It sends a save, reset or channel change. One wrong press on stage could lose a preset.", "Move it to a bank you don't use on stage, or put it on a long press."],
+    ["unknown", 2, "This page can't read some messages", "They aren't simulated, so test them on the controller.", "Open the switch in the Editor and check what the message does."],
+    ["pressHold", 3, "Holding a switch also sends its Press messages", "Press runs the moment you step on it, before the long press. That may be what you want.", "If the hold should do only one thing, move the short press messages from Press to Release."],
+    ["noName", 3, "A programmed switch has no name", "The screen is blank or says EMPTY, but the switch sends messages.", "Give it a short name in the Editor."],
+    ["ignoreColor", 3, "A bank keeps the previous bank's colors", "Its color is set to IGNORE, so it can look different depending on where you came from.", "Set the bank's background and text colors."]
+  ];
+  function gigCheck(d, fileWarns, danger = () => "") {
+    const banks = d.data.bankArray, n = banks.length, per = (modelOf(d) || {per_page: 6}).per_page, hits = {};
+    const add = (key, bank, i, detail) => { (hits[key] = hits[key] || []).push({bank, i, detail: detail || "",
+      where: bank === undefined ? "" : `Bank ${bank + 1} ${banks[bank].bankName}`.trim() + (i === undefined ? "" : `, switch ${SWITCHES[i]}${i >= per ? ` (page ${Math.floor(i / per) + 1})` : ""}${stageNamed(banks[bank].presetArray[i]) ? " " + banks[bank].presetArray[i].shortName : ""}`)}); };
+    const live = banks.map(k => k.presetArray.some(p => active(p.msgArray).length));
+    const aux = new Set(); try { for (const x of d.data.controller_settings.data.resistor_ladder_aux.data) for (const f of [x.data.f1, x.data.f2]) if (f >= 32 && f <= 55) aux.add(f - 32); } catch (e) {}
+    const engaged = new Set(), out = [];
+    banks.forEach((k, bi) => { for (const [m, t] of [...k.presetArray.flatMap(p => active(p.msgArray).map(m => [m, 27])), ...active(k.bankMsgArray).map(m => [m, 15])]) if (m.t === t) engaged.add(`${m.data[1] >= 64 ? bi : m.data[0]}:${m.data[1] & 63}`); });
+    (fileWarns || []).forEach(w => add("file", undefined, undefined, w));
+    // Banks you can get to from bank 1 with a switch. Problems there come first
+    const go = (bi, m) => m.t === 13 && m.data[1] < 126 ? m.data[0] : m.t === 10 ? (bi + 1) % n : m.t === 11 ? (bi + n - 1) % n : null;
+    const seen = new Set([0]), todo = [0]; while (todo.length) { const x = todo.pop(); for (const p of (banks[x] || {presetArray: []}).presetArray) for (const m of active(p.msgArray)) { const t = go(x, m); if (t !== null && t < n && !seen.has(t)) { seen.add(t); todo.push(t); } } }
+    banks.forEach((k, bi) => {
+      if (!live[bi]) return;
+      let exit = false; const lim = g(k, "pageLimit", 0), bankMsgs = active(k.bankMsgArray);
+      const expEmpty = (dd, i) => { const e = (k.expPresetArray || [])[dd[0] & 3], s = expSlotsOf(dd).filter(x => x < 13); if (e && s.length && s.length === expSlotsOf(dd).length && s.every(x => !g(e.msgArray[x] || {}, "t", 0))) add("emptyExp", bi, i, `Expression ${(dd[0] & 3) + 1}, slot ${s.map(x => x + 1).join(", ")}`); };
+      const setTog = new Set([...k.presetArray.flatMap(p => active(p.msgArray).filter(m => m.t === 15)), ...bankMsgs.filter(m => m.t === 6)].flatMap(m => toggleMask(m.data)));
+      for (const m of bankMsgs) { if (m.t === 7) expEmpty(m.data); if (decodeBank(m).includes("UNVERIFIED")) add("unknown", bi, undefined, decodeBank(m)); }
+      for (const p of k.presetArray) {
+        const i = p.presetNum, ms = active(p.msgArray), has = l => ms.some(m => l.includes(m.a)), flips = ms.some(m => m.t === 22), hold0 = has([3]);
+        if (!ms.length) { if (stageNamed(p) && !engaged.has(`${bi}:${i}`)) add("nothing", bi, i); continue; }
+        for (const m of ms) {
+          if (m.t === 13 && m.data[1] >= 126) exit = true;
+          const t = go(bi, m); if (t !== null) { if (t !== bi) exit = true; if (t >= n || !live[t]) add("emptyJump", bi, i, `goes to bank ${t + 1}`); }
+          if (m.t === 27) {
+            const tb = m.data[1] >= 64 ? bi : m.data[0], ti = m.data[1] & 63, tp = banks[tb] && banks[tb].presetArray[ti];
+            if (!tp || !active(tp.msgArray).some(x => x.a === m.data[2])) add("emptyEngage", bi, i, `points at bank ${tb + 1} switch ${sw(ti)}, ${m.data[2] ? act(m.data[2]) : "no action set"}`);
+            else if (active(tp.msgArray).some(x => x.a === m.data[2] && (x.t === 10 || x.t === 11 || x.t === 13))) exit = true;
+          }
+          if (danger(m) && !(hold0 && m.a === 3)) add("danger", bi, i, danger(m));
+          if (m.t === 17) expEmpty(m.data, i);
+          if (decode(m).includes("UNVERIFIED")) add("unknown", bi, i, decode(m));
+        }
+        const hold = has([3, 4, 7, 8, 10]);
+        if (p.toToggle && flips) add("doubleFlip", bi, i); else if (p.toToggle && hold) add("holdToggle", bi, i);
+        if (!p.toToggle && !flips && !setTog.has(i) && ms.some(m => m.tg === 1)) add("stuck", bi, i, ms.filter(m => m.tg === 1).map(decode).join(", "));
+        if (has([1]) && has([3])) add("pressHold", bi, i);
+        if (lim && i >= lim * per && !aux.has(i) && !engaged.has(`${bi}:${i}`)) add("hidden", bi, i, `page limit ${lim}`);
+        if (!stageNamed(p)) add("noName", bi, i);
+      }
+      if (!exit && (bi !== 0 || live.some((x, j) => x && j))) { if (!live[(bi + 1) % n] && !live[(bi + n - 1) % n]) add("trap", bi); else add("noExit", bi); }
+      if (k.backgroundColor === 127 || k.textColor === 127) add("ignoreColor", bi);
+    });
+    GIG.forEach(([key, level, title, why, fix], order) => { const l = hits[key]; if (!l) return;
+      l.sort((x, y) => (seen.has(y.bank) - seen.has(x.bank)) || (x.bank - y.bank)); out.push({key, level, order, title, why, fix, places: l, reach: l.filter(x => x.bank === undefined || seen.has(x.bank)).length}); });
+    return out.sort((x, y) => x.level - y.level || (y.reach > 0) - (x.reach > 0) || x.order - y.order);
+  }
+  const stageNamed = p => !!p && !["", "EMPTY"].includes(String(p.shortName || "").trim());
+  function gigPrompt(d, issues) {
+    const banks = d.data.bankArray, out = ["Please help me fix these problems on my Morningstar controller before a gig.", "If the Morningstar rig builder skill is installed, use it.", "", `Controller: ${modelName(d)}`, "Firmware: unknown, ask me", ""];
+    issues.forEach((x, k) => {
+      out.push(`Problem ${k + 1}: ${x.title}`, `Why it matters: ${x.why}`, `Suggested fix: ${x.fix}`, "Where:");
+      for (const p of x.places.slice(0, 20)) {
+        out.push(`- ${p.where || "The file"}${p.detail ? `: ${p.detail}` : ""}`);
+        if (p.i !== undefined) { const q = banks[p.bank].presetArray[p.i]; out.push(`  Toggle Mode ${q.toToggle ? "on" : "off"}. Messages: ${active(q.msgArray).map(msgLine).join(" | ") || "none"}`); }
+      }
+      if (x.places.length > 20) out.push(`- and ${x.places.length - 20} more places. Ask me for my backup to see them all.`);
+      out.push("");
+    });
+    out.push("Rules:", "1. Check each problem against the messages above first. Tell me if it isn't really a problem.", "2. Ask me what each switch is meant to do if it isn't clear. Never guess a MIDI number.",
+      "3. Give me the fix as steps to type into the Morningstar Editor, one switch at a time. Tell me to back up first.", "4. After each fix, tell me how to test it on the controller.");
+    return out.join("\n");
+  }
+
+  /* ---------- search ---------- */
+  // Words match anywhere. "CC 93", "PC 12", "ch 5" and plain numbers match whole numbers only, so PC 12 doesn't find PC 120
+  function search(d, q, chan, explain = () => "") {
+    const re = s => new RegExp(s), tests = [];
+    let rest = q.toLowerCase().replace(/\bchannel\b/g, "ch").replace(/\b(cc|pc|ch|bank|switch)\s*#?(\d+)(?:\s*=\s*(\d+))?/g, (_, k, n, v) => { tests.push(re(`(^|[^a-z0-9])${k} ${n}${v === undefined ? "" : ` = ${v}`}(?![0-9])`)); return " "; });
+    for (const w of rest.split(/\s+/).filter(Boolean)) tests.push(/^\d+$/.test(w) ? re(`(^|[^0-9])${w}(?![0-9])`) : {test: s => s.includes(w)});
+    if (!tests.length) return [];
+    const out = [], push = (bank, i, who, when, msg) => { const text = `bank ${bank + 1} ${d.data.bankArray[bank].bankName} ${who} ${when} ${msg}`.toLowerCase(); if (tests.every(t => t.test(text))) out.push({bank, i, who, when, msg}); };
+    const say = (m, t, isBank) => { const n = / \(ch \d+\)/.test(t) && chan(m.c), x = explain(m, isBank); return (x ? x + " · " : "") + (n ? `${t} ${n}` : t); }; // only messages that go out on a channel get its pedal name
+    d.data.bankArray.forEach((k, bi) => {
+      for (const m of active(k.bankMsgArray)) push(bi, undefined, "Bank message", bankWhen(m), say(m, decodeBank(m), true));
+      for (const p of k.presetArray) { const who = `Switch ${sw(p.presetNum)} ${p.shortName}${p.toggleName ? " / " + p.toggleName : ""}`, ms = active(p.msgArray);
+        for (const m of ms) push(bi, p.presetNum, who, `${act(m.a)}, ${pos(m.tg)}`, say(m, decode(m))); if (!ms.length && stageNamed(p)) push(bi, p.presetNum, who, "", "no messages"); }
+      (k.expPresetArray || []).forEach((e, x) => { for (const m of active(e.msgArray)) push(bi, undefined, `Expression ${x + 1}`, "", say({...m, t: 0}, m.t === 1 ? `CC ${m.data[0]} from ${m.data[1]} to ${m.data[2]} (ch ${m.c})` : `message type ${m.t} (ch ${m.c})`)); });
+    });
+    return out;
+  }
+  // How the real controller gets from one bank to another
+  function wayTo(d, from, to) {
+    const k = d.data.bankArray[from], n = d.data.bankArray.length, m0 = modelOf(d); if (!k || from === to) return "";
+const per = m0.per_page, lim = g(k, "pageLimit", 0) || m0.pages, hit = [];
+    for (const p of k.presetArray) for (const m of active(p.msgArray)) if ((m.t === 13 && m.data[1] < 126 && m.data[0] === to) || (m.t === 10 && (from + 1) % n === to) || (m.t === 11 && (from + n - 1) % n === to)) hit.push([p.presetNum, m.a]);
+    // Switches you can reach by foot come first. Past the page limit only an aux switch can trigger them
+    const [i, a] = hit.find(h => h[0] < lim * per) || hit[0] || [];
+    if (i !== undefined) return `${[1, 2].includes(a) ? "press" : act(a).toLowerCase()} ${i >= lim * per ? `aux switch ${SWITCHES[i]}` : `${SWITCHES[i % per]}${i >= per ? ` on page ${Math.floor(i / per) + 1}` : ""}`}`;
+    if (from + 1 === to) return `bank up, ${m0.bank_up}`; if (from - 1 === to) return `bank down, ${m0.bank_down}`;
+    return "no direct switch";
+  }
+
+  return {gigCheck, gigPrompt, search, wayTo, compare, compareText, sampleRig, stageUsed, stageLines, ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g, toggleMask, expSlotsOf, multiCh, bankWhen, JUMP_PAGE};
 })();
 if (typeof module !== "undefined") module.exports = CORE;
 /*CORE-END*/
+
+/*PEDALS-START*/
+// Pedal facts from the shared pedal database (dist/pedal-midi.json). Replaced as a whole on each build, so don't edit here.
+const PEDAL_DB = [
+{"id":"boss-rc-5","maker":"Boss","model":"RC-5","aliases":["RC-5","RC5"],"midi":{"defaultChannel":1,"setChannel":"SETUP, MIDI, RX CTL CH","pc":{"first":0,"last":98,"label":"Memory {n}","offset":1,"numbering":"inferred","note":"Maker says PC 01-99 are memories 1-99, and 100-128 do nothing. Assumes the first PC, sent as 0, is memory 1"},"cc":{"80":{"name":"Owner-set control 1","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#80 FUNC"},"81":{"name":"Owner-set control 2","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#81 FUNC"},"82":{"name":"Owner-set control 3","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#82 FUNC"},"83":{"name":"Owner-set control 4","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#83 FUNC"},"84":{"name":"Owner-set control 5","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#84 FUNC"},"85":{"name":"Owner-set control 6","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#85 FUNC"},"86":{"name":"Owner-set control 7","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#86 FUNC"},"87":{"name":"Owner-set control 8","type":"assignable","note":"No function until the owner sets one in SETUP, CONTROL, CC#87 FUNC"}},"assignableFunctions":["Off","Track play/stop","Track clear","Track undo/redo","Track reverse","Track level","Tap tempo","Tempo up/down","Rhythm play/stop","Rhythm stop","Rhythm level","Memory up/down","Memory level"],"defaultChannelSource":"openmidi","checkedDefault":"maker"},"sources":[{"title":"RC-5 Reference Manual","url":"https://static.roland.com/assets/media/pdf/RC-5_reference_eng02_W.pdf"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"chase-bliss-mood-mkii","maker":"Chase Bliss","model":"MOOD MKII","aliases":["MOOD","MOOD MKII","MOOD MK2"],"midi":{"defaultChannel":2,"setChannel":"Hold both footswitches at power-up, then send a PC on the new channel","pc":{"first":0,"last":122,"label":"Preset {n}","offset":0,"special":{"0":"Live mode (current knob settings)"},"numbering":"stated","note":"Slot 1 is the right toggle position, slot 2 the left. Holding both footswitches while a PC arrives saves instead of recalling"},"cc":{"0":{"name":"Synth pitch bend","type":"continuous","min":0,"max":127},"1":{"name":"Synth mod wheel","type":"continuous","min":0,"max":127},"14":{"name":"Time","type":"ranges","ranges":[{"from":0,"to":12,"label":"1/32"},{"from":13,"to":36,"label":"1/16"},{"from":37,"to":61,"label":"1/8 triplet"},{"from":62,"to":84,"label":"1/8"},{"from":85,"to":110,"label":"Dotted 1/8"},{"from":111,"to":127,"label":"1/4"}],"note":"Note values apply when synced"},"15":{"name":"Mix","type":"continuous","min":0,"max":127},"16":{"name":"Length","type":"ranges","ranges":[{"from":0,"to":12,"label":"x1/32"},{"from":13,"to":36,"label":"x1/16"},{"from":37,"to":61,"label":"x1/8"},{"from":62,"to":84,"label":"x1/4"},{"from":85,"to":110,"label":"x1/2"},{"from":111,"to":127,"label":"x1"}],"note":"Steps apply when synced in Tape mode"},"17":{"name":"Wet modify","type":"continuous","min":0,"max":127},"18":{"name":"Clock","type":"ranges","ranges":[{"from":0,"to":4,"label":"2k"},{"from":5,"to":15,"label":"3k"},{"from":16,"to":28,"label":"4k"},{"from":29,"to":40,"label":"6k"},{"from":41,"to":53,"label":"8k"},{"from":54,"to":69,"label":"12k"},{"from":70,"to":83,"label":"16k"},{"from":84,"to":95,"label":"24k"},{"from":96,"to":109,"label":"32k"},{"from":110,"to":121,"label":"48k"},{"from":122,"to":127,"label":"64k"}],"note":"Maker's ranges overlap at 16"},"19":{"name":"Looper modify","type":"continuous","min":0,"max":127,"note":"Stretch or tape speed, depending on looper mode"},"20":{"name":"Ramp speed","type":"continuous","min":0,"max":127},"21":{"name":"Wet mode","type":"ranges","ranges":[{"from":0,"to":1,"label":"Reverb"},{"from":2,"to":2,"label":"Delay"},{"from":3,"to":127,"label":"Slip"}]},"22":{"name":"Routing","type":"ranges","ranges":[{"from":0,"to":1,"label":"In"},{"from":2,"to":2,"label":"Looper + in"},{"from":3,"to":127,"label":"Looper"}]},"23":{"name":"Looper mode","type":"ranges","ranges":[{"from":0,"to":1,"label":"Env"},{"from":2,"to":2,"label":"Tape"},{"from":3,"to":127,"label":"Stretch"}]},"24":{"name":"Stereo width","type":"continuous","min":0,"max":127},"25":{"name":"Ramp waveform","type":"ranges","ranges":[{"from":0,"to":14,"label":"Triangle"},{"from":15,"to":54,"label":"Square"},{"from":55,"to":80,"label":"Sine"},{"from":81,"to":126,"label":"Random"},{"from":127,"to":127,"label":"Smooth random"}]},"26":{"name":"Looper fade","type":"continuous","min":0,"max":127},"27":{"name":"Wet tone","type":"continuous","min":0,"max":127},"28":{"name":"Level balance","type":"continuous","min":0,"max":127},"29":{"name":"Direct micro-loop","type":"continuous","min":0,"max":127},"31":{"name":"Sync","type":"ranges","ranges":[{"from":0,"to":1,"label":"To wet channel"},{"from":2,"to":2,"label":"No sync"},{"from":3,"to":127,"label":"To looper"}]},"32":{"name":"Spread applies to","type":"ranges","ranges":[{"from":0,"to":1,"label":"Wet only"},{"from":2,"to":2,"label":"Both"},{"from":3,"to":127,"label":"Looper only"}]},"33":{"name":"Buffer length","type":"ranges","ranges":[{"from":0,"to":1,"label":"Half (like MKI)"},{"from":2,"to":127,"label":"Full"}]},"51":{"name":"MIDI clock","type":"ranges","ranges":[{"from":0,"to":0,"label":"Ignore"},{"from":1,"to":127,"label":"Follow"}]},"52":{"name":"Ramping","type":"ranges","ranges":[{"from":0,"to":0,"label":"Stop"},{"from":1,"to":127,"label":"Resume"}]},"53":{"name":"Wet clock division","type":"ranges","ranges":[{"from":0,"to":0,"label":"1/32"},{"from":1,"to":1,"label":"1/16"},{"from":2,"to":2,"label":"1/8 triplet"},{"from":3,"to":3,"label":"1/8"},{"from":4,"to":4,"label":"Dotted 1/8"},{"from":5,"to":5,"label":"1/4"},{"from":6,"to":6,"label":"1/2"},{"from":7,"to":7,"label":"Whole"}]},"54":{"name":"Looper clock division","type":"ranges","ranges":[{"from":0,"to":0,"label":"1/32"},{"from":1,"to":1,"label":"1/16"},{"from":2,"to":2,"label":"1/8 triplet"},{"from":3,"to":3,"label":"1/8"},{"from":4,"to":4,"label":"Dotted 1/8"},{"from":5,"to":5,"label":"1/4"},{"from":6,"to":6,"label":"1/2"},{"from":7,"to":7,"label":"Whole"}]},"55":{"name":"Bypass type","type":"ranges","ranges":[{"from":0,"to":0,"label":"Buffered"},{"from":1,"to":127,"label":"True bypass"}]},"56":{"name":"Factory reset","type":"trigger","danger":true},"57":{"name":"Synth octave","type":"ranges","ranges":[{"from":1,"to":1,"label":"12 semitones"},{"from":2,"to":2,"label":"24 semitones"},{"from":3,"to":3,"label":"36 semitones"},{"from":4,"to":4,"label":"48 semitones"},{"from":5,"to":5,"label":"60 semitones"},{"from":6,"to":6,"label":"72 semitones"},{"from":7,"to":7,"label":"84 semitones"},{"from":8,"to":8,"label":"96 semitones"},{"from":9,"to":9,"label":"108 semitones"}]},"58":{"name":"Synth output type","type":"ranges","ranges":[{"from":0,"to":0,"label":"Open"},{"from":1,"to":1,"label":"On/off"},{"from":2,"to":127,"label":"ADSR"}]},"59":{"name":"Exit synth mode","type":"trigger"},"61":{"name":"Dip switch: Time","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"62":{"name":"Dip switch: Wet modify","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"63":{"name":"Dip switch: Clock","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"64":{"name":"Dip switch: Looper modify","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"65":{"name":"Dip switch: Length","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"66":{"name":"Dip switch: Bounce","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"67":{"name":"Dip switch: Sweep","type":"ranges","ranges":[{"from":0,"to":0,"label":"B"},{"from":1,"to":127,"label":"T"}]},"68":{"name":"Dip switch: Polarity","type":"ranges","ranges":[{"from":0,"to":0,"label":"F"},{"from":1,"to":127,"label":"R"}]},"71":{"name":"Dip switch: Classic","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"72":{"name":"Dip switch: Miso","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"73":{"name":"Dip switch: Spread","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"74":{"name":"Dip switch: Dry kill","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"75":{"name":"Dip switch: Trails","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"76":{"name":"Dip switch: Latch","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"77":{"name":"Dip switch: No dub","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"78":{"name":"Dip switch: Smooth","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"80":{"name":"Synth attack","type":"continuous","min":0,"max":127},"81":{"name":"Synth decay","type":"continuous","min":0,"max":127},"82":{"name":"Synth sustain","type":"continuous","min":0,"max":127},"83":{"name":"Synth release","type":"continuous","min":0,"max":127},"84":{"name":"Synth portamento","type":"continuous","min":0,"max":127},"93":{"name":"Tap tempo","type":"trigger"},"100":{"name":"Expression","type":"continuous","min":0,"max":127},"102":{"name":"Looper","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"103":{"name":"Wet channel","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"104":{"name":"Hidden menu","type":"ranges","ranges":[{"from":0,"to":0,"label":"Exit"},{"from":1,"to":127,"label":"Enter"}]},"105":{"name":"Freeze wet","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"106":{"name":"Looper overdub","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"107":{"name":"Tap tempo","type":"trigger"},"110":{"name":"MIDI reset","type":"trigger"},"111":{"name":"Save to preset","type":"number","min":0,"max":122,"danger":true}},"checkedDefault":"maker"},"sources":[{"title":"MOOD MKII MIDI Manual","url":"https://www.chasebliss.com/s/MOOD-MKII_MIDI-Manual_Pedal_Chase-Bliss.pdf"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"chase-bliss-onward","maker":"Chase Bliss","model":"Onward","aliases":["ONWARD"],"midi":{"defaultChannel":2,"setChannel":"Hold both footswitches at power-up, then send a PC or CC on the new channel","pc":{"first":0,"last":122,"label":"Preset {n}","offset":0,"special":{"0":"Live mode (current knob settings)"},"numbering":"stated","note":"Slot 1 is the right toggle position, slot 2 the left. Holding both footswitches while a PC arrives saves instead of recalling"},"cc":{"14":{"name":"Size","type":"continuous","min":0,"max":127},"15":{"name":"Mix","type":"continuous","min":0,"max":127},"16":{"name":"Octave","type":"continuous","min":0,"max":127},"17":{"name":"Error","type":"continuous","min":0,"max":127},"18":{"name":"Sustain","type":"continuous","min":0,"max":127},"19":{"name":"Texture","type":"continuous","min":0,"max":127},"20":{"name":"Ramp speed","type":"continuous","min":0,"max":127},"21":{"name":"Error type","type":"ranges","ranges":[{"from":0,"to":1,"label":"Timing"},{"from":2,"to":2,"label":"Condition"},{"from":3,"to":127,"label":"Playback"}]},"22":{"name":"Fade","type":"ranges","ranges":[{"from":0,"to":1,"label":"Long"},{"from":2,"to":2,"label":"User"},{"from":3,"to":127,"label":"Short"}]},"23":{"name":"Animate","type":"ranges","ranges":[{"from":0,"to":1,"label":"Vibrato"},{"from":2,"to":2,"label":"Off"},{"from":3,"to":127,"label":"Chorus"}]},"24":{"name":"Sensitivity","type":"continuous","min":0,"max":127},"25":{"name":"Balance","type":"continuous","min":0,"max":127},"26":{"name":"Duck depth","type":"continuous","min":0,"max":127},"27":{"name":"Error blend","type":"continuous","min":0,"max":127},"28":{"name":"User fade","type":"continuous","min":0,"max":127},"29":{"name":"Filter","type":"continuous","min":0,"max":127},"31":{"name":"Error routing","type":"ranges","ranges":[{"from":0,"to":1,"label":"Glitch"},{"from":2,"to":2,"label":"Both"},{"from":3,"to":127,"label":"Freeze"}]},"32":{"name":"Sustain routing","type":"ranges","ranges":[{"from":0,"to":1,"label":"Glitch"},{"from":2,"to":2,"label":"Both"},{"from":3,"to":127,"label":"Freeze"}]},"33":{"name":"Effects routing","type":"ranges","ranges":[{"from":0,"to":1,"label":"Glitch"},{"from":2,"to":2,"label":"Both"},{"from":3,"to":127,"label":"Freeze"}]},"51":{"name":"MIDI clock","type":"ranges","ranges":[{"from":0,"to":0,"label":"Ignore"},{"from":1,"to":127,"label":"Follow"}],"checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"52":{"name":"Ramping","type":"ranges","ranges":[{"from":0,"to":0,"label":"Stop"},{"from":1,"to":127,"label":"Resume"}],"checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"53":{"name":"Clock division","type":"ranges","ranges":[{"from":0,"to":0,"label":"Whole"},{"from":1,"to":1,"label":"Dotted half"},{"from":2,"to":2,"label":"Half"},{"from":3,"to":3,"label":"Dotted quarter"},{"from":4,"to":4,"label":"Quarter"},{"from":5,"to":5,"label":"Dotted 8th"},{"from":6,"to":6,"label":"8th"},{"from":7,"to":7,"label":"8th triplet"},{"from":8,"to":8,"label":"16th"}]},"56":{"name":"Factory reset","type":"trigger","danger":true},"57":{"name":"Dry kill","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}],"checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"58":{"name":"Trails","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}],"checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"61":{"name":"Dip switch: Size","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"62":{"name":"Dip switch: Error","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"63":{"name":"Dip switch: Sustain","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"64":{"name":"Dip switch: Texture","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"65":{"name":"Dip switch: Octave","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"66":{"name":"Dip switch: Bounce","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"67":{"name":"Dip switch: Sweep","type":"ranges","ranges":[{"from":0,"to":0,"label":"B"},{"from":1,"to":127,"label":"T"}]},"68":{"name":"Dip switch: Polarity","type":"ranges","ranges":[{"from":0,"to":0,"label":"F"},{"from":1,"to":127,"label":"R"}]},"71":{"name":"Dip switch: Miso","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"72":{"name":"Dip switch: Spread","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"73":{"name":"Dip switch: Latch","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"74":{"name":"Dip switch: Sidechain","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"75":{"name":"Dip switch: Duck","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"76":{"name":"Dip switch: Reverse","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"77":{"name":"Dip switch: 1/2 speed","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"78":{"name":"Dip switch: Manual","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"93":{"name":"Tap tempo","type":"trigger","checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"100":{"name":"Expression","type":"continuous","min":0,"max":127,"checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"102":{"name":"Freeze","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"103":{"name":"Glitch","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"104":{"name":"Alt menu","type":"ranges","ranges":[{"from":0,"to":0,"label":"Exit"},{"from":1,"to":127,"label":"Enter"}]},"105":{"name":"Glitch hold","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"106":{"name":"Freeze hold","type":"ranges","ranges":[{"from":0,"to":0,"label":"Off"},{"from":1,"to":127,"label":"On"}]},"107":{"name":"Tap tempo","type":"trigger","checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"},"108":{"name":"Retrigger glitch","type":"trigger"},"109":{"name":"Retrigger freeze","type":"trigger"},"111":{"name":"Save to preset","type":"number","min":0,"max":122,"danger":true,"checked":"manual+community","note":"Name and number paired using OpenMIDI. The manual's layout didn't read cleanly"}},"checkedDefault":"maker"},"sources":[{"title":"Onward MIDI Manual","url":"https://www.chasebliss.com/s/Onward_MIDI-Manual_Pedal_Chase-Bliss.pdf"},{"title":"Onward product page","url":"https://www.chasebliss.com/onward"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"flower-pedals-sunflower-deluxe","maker":"Flower Pedals","model":"Sunflower Deluxe","aliases":["SUNFLOWER","SUNFLWR"],"midi":{"defaultChannel":10,"setChannel":"Hold both footswitches at power-up, then send a PC with the channel number","pc":{"first":1,"last":5,"label":"Preset {n}","offset":0,"numbering":"inferred","special":{"1":"Preset 1 (red)","2":"Preset 2 (green)","3":"Preset 3 (blue)","4":"Preset 4 (yellow)","5":"Preset 5 (pink)"},"note":"Manual says PC 1-5. Assumes the raw number sent is 1-5"},"cc":{"14":{"name":"Speed","type":"continuous","min":0,"max":127},"15":{"name":"Depth","type":"continuous","min":0,"max":127},"16":{"name":"Shape","type":"continuous","min":0,"max":127},"17":{"name":"Boost","type":"continuous","min":0,"max":127},"18":{"name":"Tap division","type":"ranges","ranges":[{"from":0,"to":25,"label":"1/2"},{"from":26,"to":51,"label":"1/4"},{"from":52,"to":76,"label":"Dotted 1/8"},{"from":77,"to":102,"label":"1/8"},{"from":103,"to":127,"label":"1/8 triplet"}]},"19":{"name":"Harmonic width","type":"continuous","min":0,"max":127},"20":{"name":"Second speed","type":"continuous","min":0,"max":127},"21":{"name":"Ramp speed","type":"continuous","min":0,"max":127},"22":{"name":"Stereo width","type":"continuous","min":0,"max":127},"23":{"name":"Harmonic division","type":"ranges","ranges":[{"from":0,"to":25,"label":"1/2"},{"from":26,"to":51,"label":"1/4"},{"from":52,"to":76,"label":"Dotted 1/8"},{"from":77,"to":102,"label":"1/8"},{"from":103,"to":127,"label":"1/8 triplet"}]},"24":{"name":"Drift speed","type":"continuous","min":0,"max":127},"25":{"name":"Drift depth","type":"continuous","min":0,"max":127},"26":{"name":"Shape mode","type":"ranges","ranges":[{"from":0,"to":42,"label":"Triangle"},{"from":43,"to":85,"label":"Sine"},{"from":86,"to":127,"label":"Random"}]},"27":{"name":"Ramp mode","type":"ranges","ranges":[{"from":0,"to":42,"label":"Latch"},{"from":43,"to":85,"label":"Momentary"},{"from":86,"to":127,"label":"Drift"}]},"28":{"name":"Drift shape","type":"ranges","ranges":[{"from":0,"to":42,"label":"Triangle"},{"from":43,"to":85,"label":"Sine"},{"from":86,"to":127,"label":"Random"}]},"29":{"name":"Tempo","type":"number","min":1,"max":127,"unit":"BPM"},"30":{"name":"Tempo","type":"number","min":1,"max":127,"unit":"BPM","multiply":2},"31":{"name":"Ramp","type":"ranges","ranges":[{"from":0,"to":63,"label":"Engage"},{"from":64,"to":127,"label":"Disengage"}]},"32":{"name":"Effect","type":"ranges","ranges":[{"from":0,"to":42,"label":"Engage"},{"from":43,"to":85,"label":"Bypass"},{"from":86,"to":127,"label":"Toggle"}]},"33":{"name":"MIDI clock","type":"ranges","ranges":[{"from":0,"to":63,"label":"Follow"},{"from":64,"to":127,"label":"Ignore"}]},"34":{"name":"Expression","type":"continuous","min":0,"max":127,"note":"Also turns on the expression preset"}},"checkedDefault":"maker"},"sources":[{"title":"Sunflower Deluxe Tremolo manual","url":"https://flower-pedals.com/sunflower"}]},
+{"id":"keeley-nocturne","maker":"Keeley","model":"Nocturne","aliases":["NOCTURNE","NOCTURN"],"midi":{"defaultChannel":1,"setChannel":"Hold Mode at power-up, press Mode to step, footswitch saves","pc":{"first":0,"last":71,"label":"Preset {n}","offset":0,"numbering":"stated","bankOf":["Nocturne","Spring","Plate"],"note":"24 banks of 3: Nocturne, Spring, Plate"},"cc":{"11":{"name":"Input level","type":"continuous","min":0,"max":127},"12":{"name":"Tone","type":"continuous","min":0,"max":127},"13":{"name":"Reverb level","type":"continuous","min":0,"max":127},"14":{"name":"Decay","type":"continuous","min":0,"max":127},"15":{"name":"Modulation","type":"continuous","min":0,"max":127},"16":{"name":"Low cut (HPF)","type":"continuous","min":0,"max":127},"17":{"name":"Pre-delay","type":"continuous","min":0,"max":127},"51":{"name":"MIDI clock sync","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"102":{"name":"Reverb","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"103":{"name":"Preset","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"104":{"name":"Mode","type":"ranges","ranges":[{"from":0,"to":0,"label":"Nocturne"},{"from":1,"to":1,"label":"Spring"},{"from":2,"to":2,"label":"Plate"}]},"105":{"name":"Bypass type","type":"ranges","ranges":[{"from":0,"to":63,"label":"Buffered"},{"from":64,"to":127,"label":"True bypass"}]},"106":{"name":"Trails","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"107":{"name":"Dry signal","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"108":{"name":"Remote switch","type":"ranges","ranges":[{"from":0,"to":63,"label":"Momentary"},{"from":64,"to":127,"label":"Latching"}]},"109":{"name":"Left wet, right dry","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]}},"checkedDefault":"maker"},"sources":[{"title":"Nocturne MIDI Instructions","url":"https://cdn.rockboard.de/nos/data/erp/Artikell_PDF/Manual_PDF/Keeley/EN/KE_NOCTURNE_Midi_Instructions.pdf"}]},
+{"id":"keeley-rk2000","maker":"Keeley","model":"RK2000","aliases":["RK2000"],"midi":{"defaultChannel":1,"setChannel":"Hold the right button at power-up, press Preset to step, footswitch saves","pc":{"first":0,"last":126,"label":"PC {n}","offset":0,"numbering":"unknown","note":"127 presets. The manual doesn't say which PC number is the first"},"cc":{"11":{"name":"Blend","type":"continuous","min":0,"max":127},"12":{"name":"Feedback","type":"continuous","min":0,"max":127},"13":{"name":"Tone","type":"continuous","min":0,"max":127},"14":{"name":"Mod rate","type":"continuous","min":0,"max":127},"15":{"name":"Input","type":"continuous","min":0,"max":127},"16":{"name":"Time","type":"continuous","min":0,"max":127},"17":{"name":"Mod depth","type":"continuous","min":0,"max":127},"18":{"name":"Subdivision","type":"ranges","ranges":[{"from":0,"to":0,"label":"Quarter"},{"from":1,"to":1,"label":"Eighth"},{"from":2,"to":2,"label":"Dotted eighth"},{"from":3,"to":3,"label":"Triplet"},{"from":4,"to":4,"label":"Sixteenth"}]},"19":{"name":"Clear delay memory","type":"trigger"},"51":{"name":"MIDI clock sync","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"93":{"name":"Tap tempo","type":"trigger"},"102":{"name":"Delay","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"103":{"name":"Hold","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"104":{"name":"Modulation","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"105":{"name":"Bypass type","type":"ranges","ranges":[{"from":0,"to":63,"label":"Buffered"},{"from":64,"to":127,"label":"True bypass"}]},"106":{"name":"Trails","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"107":{"name":"Dry signal","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"108":{"name":"Remote switch","type":"ranges","ranges":[{"from":0,"to":63,"label":"Momentary"},{"from":64,"to":127,"label":"Latching"}]},"109":{"name":"Remote switch does","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Modulation"}]},"110":{"name":"Ping-pong","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]},"111":{"name":"Inverse feedback","type":"ranges","ranges":[{"from":0,"to":63,"label":"Off"},{"from":64,"to":127,"label":"On"}]}},"checkedDefault":"maker"},"sources":[{"title":"RK2000 MIDI instructions","url":"https://robertkeeley.com/rk2000-instructions/"},{"title":"RK2000 Preliminary Manual","url":"https://robertkeeley.com/wp-content/uploads/2026/02/RK2000-Preliminary_Manual.pdf"},{"title":"RK2000 product page","url":"https://robertkeeley.com/product/rk2000-funk-siren-delay/"}]},
+{"id":"line6-hx-one","maker":"Line 6","model":"HX One","aliases":["HX ONE"],"midi":{"defaultChannel":1,"setChannel":"Settings, MIDI Channel","pc":{"first":0,"last":127,"label":"Preset {n}","offset":0,"numbering":"stated"},"cc":{"1":{"name":"Press ON switch","type":"trigger"},"2":{"name":"Press FLUX switch","type":"trigger"},"3":{"name":"Expression pedal","type":"continuous","min":0,"max":127,"note":"Pedal Jack must be set to ExpFS4"},"4":{"name":"Effect","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}]},"5":{"name":"Screen","type":"ranges","ranges":[{"from":0,"to":0,"label":"Home"},{"from":1,"to":1,"label":"Preset list"},{"from":2,"to":2,"label":"Tuner"}]},"21":{"name":"Knob parameter 1","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"22":{"name":"Knob parameter 2","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"23":{"name":"Knob parameter 3","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"24":{"name":"Knob parameter 4","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"25":{"name":"Knob parameter 5","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"26":{"name":"Knob parameter 6","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"27":{"name":"Knob parameter 7","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"28":{"name":"Knob parameter 8","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"29":{"name":"Knob parameter 9","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"30":{"name":"Knob parameter 10","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"31":{"name":"Knob parameter 11","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"33":{"name":"Knob parameter 12","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"34":{"name":"Knob parameter 13","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"35":{"name":"Knob parameter 14","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"36":{"name":"Knob parameter 15","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"37":{"name":"Knob parameter 16","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"38":{"name":"Knob parameter 17","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"39":{"name":"Knob parameter 18","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"40":{"name":"Knob parameter 19","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"41":{"name":"Knob parameter 20","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"42":{"name":"Knob parameter 21","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"43":{"name":"Knob parameter 22","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"44":{"name":"Knob parameter 23","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"45":{"name":"Knob parameter 24","type":"continuous","min":0,"max":127,"note":"What it changes depends on the loaded effect"},"46":{"name":"FLUX on time","type":"continuous","min":0,"max":127},"47":{"name":"FLUX on curve","type":"ranges","ranges":[{"from":0,"to":0,"label":"Slow 5"},{"from":1,"to":1,"label":"Slow 4"},{"from":2,"to":2,"label":"Slow 3"},{"from":3,"to":3,"label":"Slow 2"},{"from":4,"to":4,"label":"Slow 1"},{"from":5,"to":5,"label":"Linear"},{"from":6,"to":6,"label":"Fast 1"},{"from":7,"to":7,"label":"Fast 2"},{"from":8,"to":8,"label":"Fast 3"},{"from":9,"to":9,"label":"Fast 4"},{"from":10,"to":10,"label":"Fast 5"}]},"48":{"name":"FLUX off time","type":"continuous","min":0,"max":127},"49":{"name":"FLUX off curve","type":"ranges","ranges":[{"from":0,"to":0,"label":"Slow 5"},{"from":1,"to":1,"label":"Slow 4"},{"from":2,"to":2,"label":"Slow 3"},{"from":3,"to":3,"label":"Slow 2"},{"from":4,"to":4,"label":"Slow 1"},{"from":5,"to":5,"label":"Linear"},{"from":6,"to":6,"label":"Fast 1"},{"from":7,"to":7,"label":"Fast 2"},{"from":8,"to":8,"label":"Fast 3"},{"from":9,"to":9,"label":"Fast 4"},{"from":10,"to":10,"label":"Fast 5"}]},"60":{"name":"Looper","type":"ranges","ranges":[{"from":0,"to":63,"label":"Overdub"},{"from":64,"to":127,"label":"Record"}]},"61":{"name":"Looper","type":"ranges","ranges":[{"from":0,"to":63,"label":"Stop"},{"from":64,"to":127,"label":"Play"}]},"62":{"name":"Looper play once","type":"ranges","ranges":[{"from":64,"to":127,"label":"Play once"}]},"63":{"name":"Looper undo/redo","type":"ranges","ranges":[{"from":64,"to":127,"label":"Undo or redo"}]},"64":{"name":"Tap tempo","type":"trigger"},"65":{"name":"Looper direction","type":"ranges","ranges":[{"from":0,"to":63,"label":"Forward"},{"from":64,"to":127,"label":"Reverse"}]},"66":{"name":"Looper speed","type":"ranges","ranges":[{"from":0,"to":63,"label":"Full"},{"from":64,"to":127,"label":"Half"}]},"72":{"name":"Preset step","type":"ranges","ranges":[{"from":0,"to":63,"label":"Previous preset"},{"from":64,"to":127,"label":"Next preset"}],"checked":"community","source":"openmidi","note":"Added in firmware 3.80"},"93":{"name":"Open tap tempo screen","type":"trigger"}},"checkedDefault":"maker"},"sources":[{"title":"HX One Owner's Manual","url":"https://JAM.UA/files/files/6570755083af5.HX One Owners Manual - English .pdf"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"morningstar-ml10x","maker":"Morningstar","model":"ML10X","aliases":["ML10X"],"midi":{"defaultChannel":null,"setChannel":"Menu, Global Settings, Edit MIDI Channel","pc":{"first":0,"last":127,"label":"Preset {n}","offset":0,"numbering":"stated","note":"Inside the current bank. CC 0 picks the bank"},"cc":{"0":{"name":"Preset bank","type":"ranges","ranges":[{"from":0,"to":0,"label":"Bank 1"},{"from":1,"to":1,"label":"Bank 2"},{"from":2,"to":2,"label":"Bank 3"},{"from":3,"to":3,"label":"Bank 4"}]},"4":{"name":"All loops","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only"},"5":{"name":"Scroll up","type":"trigger"},"6":{"name":"Scroll down","type":"trigger"},"7":{"name":"Mute","type":"trigger"},"8":{"name":"Unmute","type":"trigger"},"9":{"name":"Toggle mute","type":"trigger"},"10":{"name":"Loop A tip","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"11":{"name":"Loop A ring","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"12":{"name":"Loop B tip","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"13":{"name":"Loop B ring","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"14":{"name":"Loop C tip","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"15":{"name":"Loop C ring","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"16":{"name":"Loop D tip","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"17":{"name":"Loop D ring","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"18":{"name":"Loop E tip","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"19":{"name":"Loop E ring","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"note":"Works in Simple mode presets only","loop":true},"20":{"name":"Toggle loop A tip","type":"trigger","note":"Works in Simple mode presets only","loop":true},"21":{"name":"Toggle loop A ring","type":"trigger","note":"Works in Simple mode presets only","loop":true},"22":{"name":"Toggle loop B tip","type":"trigger","note":"Works in Simple mode presets only","loop":true},"23":{"name":"Toggle loop B ring","type":"trigger","note":"Works in Simple mode presets only","loop":true},"24":{"name":"Toggle loop C tip","type":"trigger","note":"Works in Simple mode presets only","loop":true},"25":{"name":"Toggle loop C ring","type":"trigger","note":"Works in Simple mode presets only","loop":true},"26":{"name":"Toggle loop D tip","type":"trigger","note":"Works in Simple mode presets only","loop":true},"27":{"name":"Toggle loop D ring","type":"trigger","note":"Works in Simple mode presets only","loop":true},"28":{"name":"Toggle loop E tip","type":"trigger","note":"Works in Simple mode presets only","loop":true},"29":{"name":"Toggle loop E ring","type":"trigger","note":"Works in Simple mode presets only","loop":true},"30":{"name":"Loop A tip output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"31":{"name":"Loop A ring output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"32":{"name":"Loop B tip output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"33":{"name":"Loop B ring output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"34":{"name":"Loop C tip output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"35":{"name":"Loop C ring output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"36":{"name":"Loop D tip output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"37":{"name":"Loop D ring output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"38":{"name":"Loop E tip output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true},"39":{"name":"Loop E ring output","type":"ranges","ranges":[{"from":0,"to":0,"label":"Restore"},{"from":64,"to":64,"label":"Toggle"},{"from":127,"to":127,"label":"Cut"}],"checked":"community","source":"openmidi","loop":true}},"loops":true,"checkedDefault":"maker"},"sources":[{"title":"ML10X User Manual","url":"https://manuals.morningstar.io/ml10x/user-manual"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"morningstar-ml5","maker":"Morningstar","model":"ML5","aliases":["ML5"],"midi":{"defaultChannel":1,"setChannel":"Hold switch E at power-up, then send a PC or CC on the new channel","pc":{"first":0,"last":127,"label":"PC {n}","offset":0,"numbering":"stated","note":"Recalls the loops the owner saved to that PC with Learn"},"cc":{"0":{"name":"All loops","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}]},"1":{"name":"Loop A","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"2":{"name":"Loop B","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"3":{"name":"Loop C","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"4":{"name":"Loop D","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"5":{"name":"Loop E","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"6":{"name":"Toggle loop A","type":"trigger","loop":true},"7":{"name":"Toggle loop B","type":"trigger","loop":true},"8":{"name":"Toggle loop C","type":"trigger","loop":true},"9":{"name":"Toggle loop D","type":"trigger","loop":true},"10":{"name":"Toggle loop E","type":"trigger","loop":true}},"loops":true,"modes":[{"name":"Mode 2","note":"Units from 2020 on. Hold switch A at power-up to switch modes","cc":{"9":{"name":"All loops","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}]},"20":{"name":"Loop A","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"25":{"name":"Toggle loop A","type":"trigger","loop":true},"21":{"name":"Loop B","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"26":{"name":"Toggle loop B","type":"trigger","loop":true},"22":{"name":"Loop C","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"27":{"name":"Toggle loop C","type":"trigger","loop":true},"23":{"name":"Loop D","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"28":{"name":"Toggle loop D","type":"trigger","loop":true},"24":{"name":"Loop E","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}],"loop":true},"29":{"name":"Toggle loop E","type":"trigger","loop":true}}}],"checkedDefault":"maker"},"sources":[{"title":"ML5 User Manual","url":"https://help.morningstar.io/en/article/ml5-user-manual-9lsc15/"}]},
+{"id":"obne-mtet","maker":"Old Blood Noise Endeavors","model":"MTET","aliases":["MTET"],"midi":{"defaultChannel":1,"setChannel":"Send CC 100 on the current channel, value = new channel","pc":null,"cc":{"1":{"name":"Expression out 1","type":"continuous","min":0,"max":127},"2":{"name":"Expression out 2","type":"continuous","min":0,"max":127},"3":{"name":"Expression out 3","type":"continuous","min":0,"max":127},"4":{"name":"Expression out 4","type":"continuous","min":0,"max":127},"11":{"name":"Expression out 1 fine step","type":"continuous","min":0,"max":1},"12":{"name":"Expression out 2 fine step","type":"continuous","min":0,"max":1},"13":{"name":"Expression out 3 fine step","type":"continuous","min":0,"max":1},"14":{"name":"Expression out 4 fine step","type":"continuous","min":0,"max":1},"100":{"name":"Set MIDI channel","type":"number","min":1,"max":16,"danger":true}},"checkedDefault":"maker"},"sources":[{"title":"MTET Instruction Manual","url":"https://www.oldbloodnoise.com/s/Instruction-Manual-MTET-021.pdf"},{"title":"MTET product page","url":"https://oldbloodnoise.com/pedals/p/mtet-midi-to-expression-translator"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"source-audio-collider","maker":"Source Audio","model":"Collider","aliases":["COLLIDER","COLLIDR"],"midi":{"defaultChannel":1,"setChannel":"Neuro editor, Hardware Options","pc":{"first":0,"last":127,"label":"Preset {n}","offset":1,"numbering":"inferred","note":"Maker says presets 1-128 map to PC 1-128. Assumes the first PC, sent as 0, is preset 1"},"cc":{"1":{"name":"Side A engine","type":"ranges","ranges":[{"from":0,"to":0,"label":"Digital delay"},{"from":1,"to":1,"label":"Analog delay"},{"from":2,"to":2,"label":"Tape delay"},{"from":3,"to":3,"label":"Reverse delay"},{"from":4,"to":4,"label":"Oil can delay"},{"from":5,"to":5,"label":"Room reverb"},{"from":6,"to":6,"label":"Hall reverb"},{"from":7,"to":7,"label":"True spring"},{"from":8,"to":8,"label":"Plate"},{"from":9,"to":9,"label":"Shimmer"},{"from":10,"to":10,"label":"E-Dome"},{"from":11,"to":11,"label":"Swell"}]},"2":{"name":"Delay time","type":"continuous","min":0,"max":127},"3":{"name":"Delay mix","type":"continuous","min":0,"max":127,"note":"About 95 is 50/50"},"4":{"name":"Delay feedback","type":"continuous","min":0,"max":127},"5":{"name":"Delay tone","type":"continuous","min":0,"max":127},"6":{"name":"Delay control 1","type":"continuous","min":0,"max":127},"7":{"name":"Delay control 2","type":"continuous","min":0,"max":127},"8":{"name":"Delay output","type":"continuous","min":0,"max":127},"9":{"name":"Delay tap division","type":"ranges","ranges":[{"from":0,"to":0,"label":"Quarter"},{"from":1,"to":1,"label":"Dotted eighth"},{"from":2,"to":2,"label":"Golden ratio"},{"from":3,"to":3,"label":"Eighth"},{"from":4,"to":4,"label":"Triplet"},{"from":5,"to":5,"label":"Sixteenth"}]},"15":{"name":"Side B engine","type":"ranges","ranges":[{"from":0,"to":0,"label":"Digital delay"},{"from":1,"to":1,"label":"Analog delay"},{"from":2,"to":2,"label":"Tape delay"},{"from":3,"to":3,"label":"Reverse delay"},{"from":4,"to":4,"label":"Oil can delay"},{"from":5,"to":5,"label":"Room reverb"},{"from":6,"to":6,"label":"Hall reverb"},{"from":7,"to":7,"label":"True spring"},{"from":8,"to":8,"label":"Plate"},{"from":9,"to":9,"label":"Shimmer"},{"from":10,"to":10,"label":"E-Dome"},{"from":11,"to":11,"label":"Swell"}]},"16":{"name":"Reverb time (pre-delay)","type":"continuous","min":0,"max":127},"17":{"name":"Reverb mix","type":"continuous","min":0,"max":127,"note":"About 95 is 50/50"},"18":{"name":"Reverb feedback (decay)","type":"continuous","min":0,"max":127},"19":{"name":"Reverb tone","type":"continuous","min":0,"max":127},"20":{"name":"Reverb control 1","type":"continuous","min":0,"max":127},"21":{"name":"Reverb control 2","type":"continuous","min":0,"max":127},"22":{"name":"Reverb output","type":"continuous","min":0,"max":127},"23":{"name":"Reverb tap division","type":"ranges","ranges":[{"from":0,"to":0,"label":"Quarter"},{"from":1,"to":1,"label":"Dotted eighth"},{"from":2,"to":2,"label":"Golden ratio"},{"from":3,"to":3,"label":"Eighth"},{"from":4,"to":4,"label":"Triplet"},{"from":5,"to":5,"label":"Sixteenth"}]},"24":{"name":"Stereo division","type":"continuous","min":0,"max":5},"80":{"name":"Previous preset","type":"trigger"},"82":{"name":"Next preset","type":"trigger"},"93":{"name":"Tap (Delay/Tap footswitch)","type":"trigger"},"97":{"name":"Hold (Reverb footswitch)","type":"trigger"},"100":{"name":"Remote expression","type":"continuous","min":0,"max":127},"101":{"name":"Delay","type":"ranges","ranges":[{"from":0,"to":64,"label":"Bypass"},{"from":65,"to":127,"label":"Engage"}]},"102":{"name":"Toggle delay","type":"trigger"},"103":{"name":"Reverb","type":"ranges","ranges":[{"from":0,"to":64,"label":"Bypass"},{"from":65,"to":127,"label":"Engage"}]},"104":{"name":"Toggle reverb","type":"trigger"},"105":{"name":"Recall preset, both bypassed","type":"number","min":0,"max":127},"106":{"name":"Recall preset, delay on","type":"number","min":0,"max":127},"107":{"name":"Recall preset (sources disagree which sides turn on)","type":"number","min":0,"max":127,"checked":"conflict","note":"Maker: both on. OpenMIDI: reverb only"},"108":{"name":"Recall preset (sources disagree which sides turn on)","type":"number","min":0,"max":127,"checked":"conflict","note":"Maker: reverb only. OpenMIDI: both on"}},"remappable":true,"checkedDefault":"maker"},"sources":[{"title":"Collider MIDI Implementation Guide","url":"https://s3.us-west-2.amazonaws.com/assets.ernieball.com/sa/files/manuals/collider-midi-guide-2.pdf"},{"title":"Collider User Guide","url":"https://media.rockboard.de/Artikell_PDF/Manual_PDF/Source%20Audio/EN/SR_SA_263_OS_CO_Manual_EN.pdf"},{"title":"OpenMIDI (Apache-2.0)","url":"https://github.com/Morningstar-Engineering/openmidi"}]},
+{"id":"source-audio-eq2","maker":"Source Audio","model":"EQ2","aliases":["EQ2"],"midi":{"defaultChannel":1,"setChannel":"Neuro editor, Hardware Options","pc":{"first":0,"last":127,"label":"Preset {n}","offset":1,"numbering":"inferred","note":"Maker says presets 1-128 map to PC 1-128. Assumes the first PC, sent as 0, is preset 1"},"cc":{"0":{"name":"Master volume","type":"continuous","min":0,"max":127,"loLabel":"silent","hiLabel":"+12 dB","note":"64 is unity"},"1":{"name":"Input 1 trim","type":"continuous","min":0,"max":127,"loLabel":"silent","hiLabel":"+6 dB","note":"64 is unity"},"2":{"name":"Input 2 trim","type":"continuous","min":0,"max":127,"loLabel":"silent","hiLabel":"+6 dB","note":"64 is unity"},"3":{"name":"Channel 1 band 1 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"4":{"name":"Channel 1 band 2 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"5":{"name":"Channel 1 band 3 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"6":{"name":"Channel 1 band 4 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"7":{"name":"Channel 1 band 5 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"8":{"name":"Channel 1 band 6 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"9":{"name":"Channel 1 band 7 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"10":{"name":"Channel 1 band 8 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"11":{"name":"Channel 1 band 9 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"12":{"name":"Channel 1 band 10 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"13":{"name":"Channel 2 band 1 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"14":{"name":"Channel 2 band 2 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"15":{"name":"Channel 2 band 3 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"16":{"name":"Channel 2 band 4 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"17":{"name":"Channel 2 band 5 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"18":{"name":"Channel 2 band 6 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"19":{"name":"Channel 2 band 7 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"20":{"name":"Channel 2 band 8 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"21":{"name":"Channel 2 band 9 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"22":{"name":"Channel 2 band 10 level","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"23":{"name":"Channel 1 band 1 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"24":{"name":"Channel 1 band 2 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"25":{"name":"Channel 1 band 3 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"26":{"name":"Channel 1 band 4 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"27":{"name":"Channel 1 band 5 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"28":{"name":"Channel 1 band 6 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"29":{"name":"Channel 1 band 7 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"30":{"name":"Channel 1 band 8 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"31":{"name":"Channel 1 band 9 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"32":{"name":"Channel 1 band 10 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"33":{"name":"Channel 2 band 1 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"34":{"name":"Channel 2 band 2 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"35":{"name":"Channel 2 band 3 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"36":{"name":"Channel 2 band 4 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"37":{"name":"Channel 2 band 5 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"38":{"name":"Channel 2 band 6 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"39":{"name":"Channel 2 band 7 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"40":{"name":"Channel 2 band 8 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"41":{"name":"Channel 2 band 9 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"42":{"name":"Channel 2 band 10 frequency","type":"continuous","min":0,"max":127,"loLabel":"20 Hz","hiLabel":"20 kHz"},"43":{"name":"Channel 1 band 1 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"44":{"name":"Channel 1 band 2 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"45":{"name":"Channel 1 band 3 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"46":{"name":"Channel 1 band 4 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"47":{"name":"Channel 1 band 5 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"48":{"name":"Channel 1 band 6 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"49":{"name":"Channel 1 band 7 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"50":{"name":"Channel 1 band 8 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"51":{"name":"Channel 1 band 9 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"52":{"name":"Channel 1 band 10 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"53":{"name":"Channel 2 band 1 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"54":{"name":"Channel 2 band 2 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"55":{"name":"Channel 2 band 3 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"56":{"name":"Channel 2 band 4 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"57":{"name":"Channel 2 band 5 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"58":{"name":"Channel 2 band 6 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"59":{"name":"Channel 2 band 7 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"60":{"name":"Channel 2 band 8 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"61":{"name":"Channel 2 band 9 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"62":{"name":"Channel 2 band 10 width (Q)","type":"continuous","min":0,"max":95,"loLabel":"0.5","hiLabel":"10"},"69":{"name":"Channel 1 gain","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"70":{"name":"Channel 2 gain","type":"continuous","min":0,"max":36,"loLabel":"-18 dB","hiLabel":"+18 dB"},"71":{"name":"Channel 1 input high pass","type":"continuous","min":0,"max":28,"loLabel":"10 Hz","hiLabel":"80 Hz"},"72":{"name":"Channel 2 input high pass","type":"continuous","min":0,"max":28,"loLabel":"10 Hz","hiLabel":"80 Hz"},"73":{"name":"Routing","type":"ranges","ranges":[{"from":0,"to":0,"label":"Auto detect"},{"from":1,"to":1,"label":"Mono in, stereo out"},{"from":2,"to":2,"label":"Stereo in, stereo out"},{"from":3,"to":3,"label":"Stereo in, mono out"}],"note":"Value 4 exists but its label was cut off in the copy read"},"80":{"name":"Previous preset","type":"trigger"},"82":{"name":"Next preset","type":"trigger"},"83":{"name":"Tuner on","type":"trigger","note":"Any other CC turns the tuner off"},"94":{"name":"Remote switch","type":"trigger","note":"Does whatever the remote switch is set to in the Neuro editor. Latching only"},"100":{"name":"Remote expression","type":"continuous","min":0,"max":127},"101":{"name":"Effect","type":"ranges","ranges":[{"from":0,"to":63,"label":"Bypass"},{"from":64,"to":127,"label":"Engage"}]},"102":{"name":"Toggle bypass","type":"trigger"},"103":{"name":"Recall preset, bypassed","type":"number","min":0,"max":127},"104":{"name":"Recall preset, engaged","type":"number","min":0,"max":127}},"remappable":true,"checkedDefault":"maker"},"sources":[{"title":"EQ2 MIDI Mapping Guide","url":"https://s3.us-west-2.amazonaws.com/assets.ernieball.com/sa/files/manuals/eq2-midi-mapping-2.pdf"},{"title":"EQ2 User Guide","url":"https://cdn.shopify.com/s/files/1/0938/1593/0953/files/eq2_user_manual_compressed.pdf?v=1752634717"}]}
+];
+// The sample rig's pedals are invented, like the rest of the sample.
+const SAMPLE_DB = [["Drive", {1: "Drive", 2: "Boost"}], ["Delay", {20: "Delay", 22: ["Mix"]}], ["Reverb", {30: "Reverb", 31: "Freeze"}], ["Modulation", {40: "Chorus", 41: "Tremolo"}],
+  ["Looper", {50: "!Record", 51: "!Stop", 52: "!Clear loop", 53: "!Undo", 54: "Half speed", 55: "Reverse"}], ["Volume", {7: ["Volume"]}]].map(([n, cc]) => ({id: "sample-" + n.toLowerCase(), maker: "Made up", model: n, aliases: [n], sources: [], midi: {pc: null, checkedDefault: "maker",
+  cc: Object.fromEntries(Object.entries(cc).map(([k, v]) => [k, Array.isArray(v) ? {name: v[0], type: "continuous", min: 0, max: 127} : v[0] === "!" ? {name: v.slice(1), type: "trigger"} : {name: v, type: "ranges", ranges: [{from: 0, to: 63, label: "off"}, {from: 64, to: 127, label: "on"}]}]))}}));
+// Turns one MIDI message into plain words using a record from dist/pedal-midi.json.
+// Plain browser JavaScript with no dependencies. Works in Node too.
+//
+// message: {kind: "cc" | "pc", channel: 1-16, number, value}   (value only for cc, numbers as sent: 0-127)
+// rig:     optional {name, labels: {"13": "Halberd"}, assigned: {"80": "Track play/stop"}, mode: "Mode 2"}
+//          name is what the owner calls the pedal, labels names what sits in a switcher loop,
+//          assigned holds functions the owner set on controls that have none by default.
+// Returns {text, raw, known, checked}. When known is false, text is the raw message, never a guess.
+function describeMidi(pedal, message, rig = {}) {
+  const raw = message.kind === "pc"
+    ? `MIDI PC ${message.number} on MIDI Ch. ${message.channel}`
+    : `MIDI CC ${message.number}=${message.value} on MIDI Ch. ${message.channel}`;
+  const unknown = { text: raw, raw, known: false, checked: null };
+  if (!pedal) return unknown;
+  const own = (object, key) => (object && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
+  const who = rig.name || pedal.model;
+  const result = (what, checked) => ({ text: `${who}: ${what}`, raw, known: true, checked });
+
+  if (message.kind === "pc") {
+    const pc = pedal.midi.pc;
+    if (!pc || message.number < pc.first || message.number > pc.last) return unknown;
+    const what = own(pc.special, message.number) || pc.label.replace("{n}", message.number + pc.offset);
+    const mode = pc.bankOf ? ` (${pc.bankOf[message.number % pc.bankOf.length]})` : "";
+    return result(`recall ${what}${mode}`, pc.numbering);
+  }
+
+  const mode = (pedal.midi.modes || []).find((m) => m.name === rig.mode);
+  const control = own(mode ? mode.cc : pedal.midi.cc, message.number);
+  if (!control) return unknown;
+  const checked = control.checked || pedal.midi.checkedDefault;
+  const name = own(rig.labels, message.number) || control.name;
+  const v = message.value;
+
+  if (control.type === "trigger") return result(name, checked);
+  if (control.type === "assignable") {
+    const job = own(rig.assigned, message.number);
+    return job ? result(job, "owner") : unknown;
+  }
+  if (control.type === "ranges") {
+    const hit = control.ranges.find((r) => v >= r.from && v <= r.to);
+    return hit ? result(`${name}, ${hit.label}`, checked) : unknown;
+  }
+  if (v < control.min || v > control.max) return unknown;
+  if (control.type === "number") {
+    return result(`${name} ${v * (control.multiply || 1)}${control.unit ? " " + control.unit : ""}`, checked);
+  }
+  const share = Math.round(((v - control.min) / (control.max - control.min)) * 100);
+  return result(`${name} at ${share}%`, checked);
+}
+const PEDALS = (() => {
+  const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const match = (db, name) => { const n = norm(name); return n ? db.find(p => [...p.aliases, p.model, `${p.maker} ${p.model}`].some(a => norm(a) === n)) || null : null; };
+  const LESS = ["inferred", "conflict", "community"]; // shown as "likely", because the source isn't firm
+  const ccMap = (p, rig) => { const m = (p.midi.modes || []).find(x => x.name === (rig || {}).mode); return m ? m.cc : p.midi.cc; };
+  const own = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+  // One Morningstar message in plain words, or null when it isn't known. Never a guess.
+  function explain(p, m, rig, isBank) {
+    if (!p) return null; rig = rig || {}; const dd = m.data, who = rig.name || p.model;
+    if (m.t === 1 || m.t === 2) {
+      if (m.t === 1 && p.midi.pc && p.midi.pc.numbering === "unknown") return null;
+      const r = describeMidi(p, {kind: m.t === 1 ? "pc" : "cc", channel: m.c, number: dd[0], value: dd[1]}, rig), c = m.t === 2 ? own(ccMap(p, rig), dd[0]) : null;
+      return r.known ? {text: r.text + (LESS.includes(r.checked) ? " (likely)" : ""), danger: !!(c && c.danger)} : null;
+    }
+    if (isBank) return null;
+    if (m.t === 32) { const c = own(ccMap(p, rig), dd[1]); const n = c && (c.type === "assignable" ? own(rig.assigned, dd[1]) : own(rig.labels, dd[1]) || c.name); return n ? {text: `${who}: step through ${n} values`, danger: !!c.danger} : null; }
+    if (m.t === 33 && p.midi.pc) { const w = {1: "preset up", 2: "preset down"}[dd[0] >> 4]; return w ? {text: `${who}: ${w}`, danger: false} : null; }
+    return null;
+  }
+  return {match, explain, ccMap, norm};
+})();
+/*PEDALS-END*/
 
 /*SIM-START*/
 const SIM = (() => {
@@ -523,7 +927,7 @@ const UI = (() => {
   const C = CORE, g = C.g, A = SIM.A;
   let D = null, M = null, b = 0, page = 0, tog = {}, lastLoc = null, bpm = 120, taps = [], lastPressed = null;
   let expPos = {}, expMask = {}, firstMove = {}, sent = {}, selSlot = null, flashKey = null, bankCol = {bg: 0, tx: 7};
-  let colorStore = {}, longMs = 600, ranOnce = {}, booted = false;
+  let colorStore = {}, longMs = 600, ranOnce = {}, booted = false, sample = false, srcName = "";
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const MAX = 60 * 1024 * 1024;
@@ -542,7 +946,7 @@ const UI = (() => {
     r.onload = () => open(r.result, file.name);
     r.readAsText(file);
   }
-  function open(text, name) {
+  function open(text, name, isSample) {
     let d;
     try { d = JSON.parse(text); } catch (e) { return status("That file isn't valid JSON. Make a fresh backup in the Editor.", "bad"); }
     if (!d || typeof d !== "object" || !d.data || !Array.isArray(d.data.bankArray)) return status("This isn't a Morningstar all-banks backup. Back up ALL banks in the Editor's Controller Backup tab.", "bad");
@@ -551,6 +955,9 @@ const UI = (() => {
     const lines = rep.lines.map(x => `<li>${esc(x)}</li>`).join("") + rep.warns.map(x => `<li><b>Warning:</b> ${esc(x)}</li>`).join("");
     status(`<b>${esc(name)}</b>: ${esc(rep.model)}<ul class="small">${lines}</ul><b>${esc(rep.verdict)}</b>`, rep.level);
     if (rep.stop) return;
+    sample = !!isSample; srcName = name; warns = rep.warns;
+    if (sample) status("<b>Sample rig: made up, for looking around.</b> The pedals and MIDI numbers are invented, so don't copy them to your controller. Click a switch below, then try the other tabs.", "ok");
+    cmp = {old: sample ? {d: C.sampleRig(true), name: "Sample rig, earlier version"} : cmp.old && cmp.old.name === "Sample rig, earlier version" ? null : cmp.old, new: {d, name, warn: rep.warns}};
     try { start(d); } catch (e) { console.error(e); status("This file has an unexpected layout. This page can't read it safely.", "bad"); }
   }
 
@@ -570,9 +977,10 @@ const UI = (() => {
   }
 
   /* ---------- log ---------- */
-  function row(cls, from, to, msg) {
+  function row(cls, from, to, msg, m, isBank) {
     const tr = document.createElement("tr"); tr.className = cls + " new";
-    tr.innerHTML = `<td>${new Date().toTimeString().slice(0, 8)}</td><td>${esc(from)}</td><td>${esc(to)}</td><td>${esc(msg)}</td>`;
+    tr.innerHTML = `<td>${new Date().toTimeString().slice(0, 8)}</td><td>${esc(from)}</td><td>${esc(to)}</td><td>${m ? plainHTML(m, isBank) : esc(msg)}</td>`;
+    const pl = m && plain(m, isBank); if (pl) tr.dataset.pl = pl.text;
     const l = $("log"); l.prepend(tr); while (l.children.length > 200) l.lastChild.remove();
   }
   const note = (msg, from) => row("int", from || "controller", "internal", msg);
@@ -592,7 +1000,7 @@ const UI = (() => {
     if (!hit.length) note(`no messages in ${C.TOGGLE_POS[ps]}`, from);
     for (const m of hit) {
       const t = m.t, dd = m.data;
-      row("", from, chName(m.c), C.decode(m));
+      row("", from, chName(m.c), C.decode(m), m);
       if (t === 2) sent[m.c + ":cc" + dd[0]] = dd[1];
       else if (t === 1) sent[m.c + ":pc"] = dd[0];
       else if (t === 34) C.multiCh(dd).forEach(c => { sent[c + ":pc"] = dd[0]; });
@@ -621,7 +1029,7 @@ const UI = (() => {
     for (const m of C.active(g(banks()[bi], "bankMsgArray", []))) {
       if (!when.includes(m.a)) continue;
       const once = bi + ":" + m.m + ":" + m.a; if (m.a === 3 || m.a === 4) { if (ranOnce[once]) continue; ranOnce[once] = true; }
-      const from = `B${bi + 1} ${C.bankWhen(m)}`, dd = m.data; row("", from, chName(m.c), C.decodeBank(m));
+      const from = `B${bi + 1} ${C.bankWhen(m)}`, dd = m.data; row("", from, chName(m.c), C.decodeBank(m), m, true);
       if (m.t === 1) sent[m.c + ":pc"] = dd[0];
       else if (m.t === 2) sent[m.c + ":cc" + dd[0]] = dd[1];
       else if (m.t === 6) setToggle(m, bi);
@@ -909,7 +1317,8 @@ const UI = (() => {
     const mask = expMask[b + ":" + k];
     return e.msgArray.map((m, j) => ({m, j})).filter(x => x.m.t !== 0 && (mask === undefined || mask.has(x.j)));
   }
-  const expDesc = m => m.t === 1 ? `CC ${m.data[0]} ${m.data[1]}–${m.data[2]} (${chName(m.c)})` : m.t === 6 ? `on first move: CC ${m.data[0]} = ${m.data[1]} (${chName(m.c)}, not verified)` : `type ${m.t} (not simulated)`;
+  const expName = m => { const r = rigs[m.c], p = r && pedDb().find(x => x.id === r.pedal), c = p && PEDALS.ccMap(p, r)[m.data[0]]; return c && c.type !== "assignable" ? `${p.model} ${r.labels[m.data[0]] || c.name} · ` : ""; };
+  const expDesc = m => m.t === 1 ? expName(m) + `CC ${m.data[0]} ${m.data[1]}–${m.data[2]} (${chName(m.c)})` : m.t === 6 ? `on first move: CC ${m.data[0]} = ${m.data[1]} (${chName(m.c)}, not verified)` : `type ${m.t} (not simulated)`;
   function buildExp() {
     const host = $("exps"); host.innerHTML = "";
     for (const k of expInputs()) {
@@ -939,12 +1348,13 @@ const UI = (() => {
   }
   function fit(sel, min) { document.querySelectorAll(sel).forEach(el => { let fs = parseFloat(getComputedStyle(el).fontSize), n = 0; el.style.fontSize = ""; fs = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && fs > min && n++ < 40) { fs -= .5; el.style.fontSize = fs + "px"; } }); }
   function draw() {
+    drawPlay();
     if (!D) return;
     const bk = banks()[b], per = M.per_page, n = pagesOf(b);
     $("bank").value = b;
     $("pinfo").textContent = `bank ${b + 1}, page ${page + 1} of ${n}${g(bk, "pageLimit", 0) ? "" : " (no page limit set)"}`;
     const ent = C.active(g(bk, "bankMsgArray", []));
-    $("enter").textContent = ent.length ? "Bank messages: " + ent.map(m => `${C.bankWhen(m)}: ${C.decodeBank(m)}`).join(" | ") : "";
+    $("enter").textContent = ent.length ? "Bank messages: " + ent.map(m => `${C.bankWhen(m)}: ${withPlain(m, true)}`).join(" | ") : "";
     const k0 = expInputs()[0], expTxt = k0 === undefined ? "EXP –" : `EXP${k0 + 1}: ${Math.round(100 * (expPos[k0] || 0) / 127)}%`;
     const lp = lastPressed && preset(lastPressed.bi, lastPressed.i), ln = lp && lp.longName ? esc(disp(lp.longName)) : "&nbsp;";
     const bstyle = g(bk, "isColorEnabled", true) ? `background:${C.colorCss(bankCol.bg)};color:${C.colorCss(bankCol.tx)}` : "";
@@ -974,9 +1384,10 @@ const UI = (() => {
     const by = {};
     Object.keys(sent).forEach(k => { const [c, cc] = k.split(":"); (by[c] = by[c] || []).push([cc === "pc" ? -1 : +cc.slice(2), sent[k]]); });
     const chs = Object.keys(by).sort((x, y) => x - y);
-    $("rig").innerHTML = chs.length ? chs.map(c => `<div class="grp"><h4>${esc(chName(+c))}</h4><div class="chips">${by[c].sort((x, y) => x[0] - y[0]).map(([n, v]) => `<span class="chip${n >= 0 && v >= 64 ? " on" : ""}">${n < 0 ? "PC " + v : `CC ${n} = ${v}`}</span>`).join("")}</div></div>`).join("")
+    $("rig").innerHTML = chs.length ? chs.map(c => `<div class="grp"><h4>${esc(chName(+c))}</h4><div class="chips">${by[c].sort((x, y) => x[0] - y[0]).map(([n, v]) => `<span class="chip${n >= 0 && v >= 64 ? " on" : ""}">${chipName(+c, n, v)}${n < 0 ? "PC " + v : `CC ${n} = ${v}`}</span>`).join("")}</div></div>`).join("")
       : `<div class="help">Nothing sent yet. Press a switch.</div>`;
   }
+  const chipName = (c, n, v) => { const x = plain({t: n < 0 ? 1 : 2, c, data: n < 0 ? [v] : [n, v]}, false); return x ? `<b>${esc(x.text.replace(/^[^:]*: /, ""))}</b> ` : ""; };
   function drawColors() {
     const grid = $("colGrid"), lab = $("colSel");
     if (selSlot === null) { grid.innerHTML = ""; lab.textContent = "Click a name on the screens to pick that switch."; return; }
@@ -990,28 +1401,216 @@ const UI = (() => {
     grid.innerHTML = `<span></span>${K.map(k => `<span class="hd">${k[1]}</span>`).join("")}` +
       ["off", "on"].map(p => `<span class="hd">${p === "off" ? "Off" : "On"}</span>` + K.map(k => `<select data-p="${p}" data-k="${k[0]}" aria-label="${p} ${k[1]}">${opt(cur[p][k[0]])}</select>`).join("")).join("");
   }
-  function saveColors() { try { localStorage.setItem("msColors", JSON.stringify(colorStore)); } catch (e) {} }
+  function saveColors() { if (sample) return; try { localStorage.setItem("msColors", JSON.stringify(colorStore)); } catch (e) {} }
 
   /* ---------- start ---------- */
   function start(d) {
     D = d; M = C.modelOf(d); b = 0; page = 0; tog = {}; lastLoc = null; bpm = 120; taps = []; lastPressed = null;
     ranOnce = {}; booted = false; expPos = {}; expMask = {}; firstMove = {}; sent = {}; selSlot = null; bankCol = {bg: 0, tx: 7};
     try { const v = d.data.controller_settings.data.controller_settings.data.longPressTime; longMs = v > 0 ? v * 100 : 600; } catch (e) { longMs = 600; }
-    try { colorStore = JSON.parse(localStorage.getItem("msColors") || "{}"); } catch (e) { colorStore = {}; }
+    try { colorStore = sample ? {} : JSON.parse(localStorage.getItem("msColors") || "{}"); } catch (e) { colorStore = {}; }
     const verified = C.DECODE_VERIFIED.has(d.deviceModel);
     $("simwarn").textContent = verified ? "" : "Message names use rules proven on the MC6 Pro only. Compare with the Editor.";
     const inUse = (x, i) => x.presetArray.some(p => C.active(p.msgArray).length) || C.active(g(x, "bankMsgArray", [])).length;
     $("bank").innerHTML = banks().map((x, i) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}${inUse(x, i) ? "" : " (empty)"}</option>`).join("");
     const usedB = banks().map((x, i) => [x, i]).filter(([x, i]) => inUse(x, i));
     $("sheetbank").innerHTML = `<option value="all">All banks in use (${usedB.length})</option>` + usedB.map(([x, i]) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}</option>`).join("");
+    $("stagebank").innerHTML = $("sheetbank").innerHTML;
     $("sheetnote").textContent = verified ? "Every message on every switch, decoded. Use it to check what's on your controller, or hand it to Claude."
       : "Message names here use rules proven on the MC6 Pro only. Compare bank 1 with the Editor before trusting this sheet.";
     $("rules").innerHTML = SIM.RULES.map(r => `<li>${esc(r)}</li>`).join("");
-    $("log").innerHTML = "";
+    $("log").innerHTML = ""; loadRigs();
     buildController(); buildExp();
     $("app").hidden = false;
     note(`Power on · ${M.name}`); gotoBank(0, 0);
-    drawSheet(); drawChecks(); prompt();
+    drawSheet(); drawChecks(); prompt(); drawCompare(); loadSet(); drawSearch(); drawPedals(); $("stage").innerHTML = ""; if (stageOn()) drawStage();
+  }
+
+  /* ---------- compare two backups ---------- */
+  let cmp = {old: null, new: null}, cmpText = "";
+  function readBackup(text, name) { // {d, name, warn} or {err}
+    let d; try { d = JSON.parse(text); } catch (e) { return {err: "That file isn't valid JSON."}; }
+    if (!d || typeof d !== "object" || !d.data || !Array.isArray(d.data.bankArray)) return {err: "That isn't a Morningstar all-banks backup."};
+    try { const rep = C.inspect(text, d); return rep.stop ? {err: rep.verdict} : {d, name, warn: rep.warns}; } catch (e) { return {err: "That file has an unexpected layout."}; }
+  }
+  function pickCompare(side, file) {
+    if (!file) return;
+    for (const s of ["old", "new"]) if (cmp[s] && /^Sample rig/.test(cmp[s].name)) cmp[s] = null; // never mix the sample with a real file
+    const fail = m => { cmp[side] = {err: m, name: file.name}; drawCompare(); };
+    if (file.size > MAX) return fail("That file is too big to be a controller backup.");
+    const r = new FileReader(); r.onerror = () => fail("Your browser couldn't read that file.");
+    r.onload = () => { cmp[side] = {...readBackup(r.result, file.name), name: file.name}; drawCompare(); }; r.readAsText(file);
+  }
+  function drawCompare() {
+    for (const s of ["old", "new"]) { const x = cmp[s]; $("cmp-" + s).innerHTML = !x ? "No file yet" : esc(x.name) + (x.err ? `<br><b>${esc(x.err)}</b>` : "") + (x.warn || []).map(w => `<br><b>Warning:</b> ${esc(w)}`).join(""); }
+    const out = $("cmpout"), a = cmp.old, z = cmp.new; cmpText = ""; $("cmpCopy").hidden = true;
+    if (!a || !z || a.err || z.err) { out.innerHTML = `<p class="dim">Choose both files to see what changed.</p>`; return; }
+    let r; try { r = C.compare(a.d, z.d, (m, isBank) => (plain(m, isBank) || {}).text); } catch (e) { console.error(e); out.innerHTML = `<div class="box bad">These files couldn't be compared. One has an unexpected layout.</div>`; return; }
+    if (r.error) { out.innerHTML = `<div class="box bad">${esc(r.error)}</div>`; return; }
+    if (r.same) { out.innerHTML = `<div class="box ok"><b>No differences.</b> Every bank, switch, message and setting matches.</div>`; return; }
+    cmpText = C.compareText(r, a.name, z.name); $("cmpCopy").hidden = false;
+    const plural = (n, w) => `${n} ${w}${n === 1 ? "" : w.endsWith("ch") ? "es" : "s"}`, li = l => `<li class="${{"-": "del", "+": "add"}[l[0]] || "chg"}"><b>${{"-": "Removed", "+": "Added"}[l[0]] || "Changed"}</b> ${esc(l[1])}</li>`;
+    const nset = r.settings.length + r.notes.length;
+    let h = `<div class="box"><b>${plural(r.switches, "switch")} changed, in ${plural(r.banks.length, "bank")} with changes.</b> ${nset ? `${plural(nset, "controller or file setting")} changed.` : "Controller settings match."}</div>`;
+    for (const k of r.banks) h += `<h3>Bank ${k.n}: ${esc(k.name)}</h3>` + k.items.map(t => `<div class="cmpitem"><b>${esc(disp(t.where))}</b><ul>${t.lines.map(li).join("")}</ul></div>`).join("");
+    if (nset) h += `<h3>Controller and file settings</h3><div class="cmpitem"><ul>${[...r.notes, ...r.settings].map(s => li(["~", s])).join("")}</ul></div>`;
+    out.innerHTML = h;
+  }
+
+  /* ---------- stage sheet: one printed page per bank ---------- */
+  const STAGE_CAPS = [...Array(32).keys()].reverse(), BANK_CAP = 8, STAGE_TEXT = [26, 23, 20, 18, 16, 14, 12];
+  const chShort = c => { const n = chName(c).replace(/^ch \d+ ?/, ""); return n || `ch ${c}`; };
+  const stageSay = (s, m, isBank) => { const p = m && plain(m, isBank); return p ? p.text : stageRaw(s); };
+  const stageRaw = s => s.replace(/ \(ch (\d+)\)/, (_, c) => `, ${chShort(+c)}`).replace(/^Bank Jump to bank (\d+)/, (_, n) => { const k = banks()[n - 1]; return `Go to bank ${n}${k && k.bankName ? " " + k.bankName : ""}`; });
+  // "ML5: Loop A, on" then "ML5: Loop B, on" prints the pedal name once
+  const noRepeat = l => l.map((x, i) => { const w = (/^[^:]{1,40}: /.exec(x) || [])[0]; return w && i && l[i - 1].startsWith(w) ? x.slice(w.length) : x; });
+  function stageCell(p, cap, inner) {
+    if (!C.stageUsed(p)) return `<div class="stcell none"><i>${C.SWITCHES[p.presetNum]}</i></div>`;
+    let left = cap, more = 0; const lines = [];
+    for (const [k, l] of C.stageLines(p, stageSay)) { const take = l.slice(0, left); left -= take.length; more += l.length - take.length; if (take.length) lines.push(`<div><b>${esc(k)}:</b> ${noRepeat(take).map(esc).join(" · ")}</div>`); }
+    if (more) lines.push(`<div class="stmore">+ ${more} more message${more === 1 ? "" : "s"}, see the programming sheet</div>`);
+    const on = p.toToggle && p.toggleName && p.toggleName !== p.shortName ? ` <small>/ ${esc(disp(p.toggleName))}</small>` : "";
+    const body = `<h5><i>${C.SWITCHES[p.presetNum]}</i> ${esc(disp(p.shortName || "(no name)"))}${on}</h5>${lines.join("")}`;
+    return inner ? body : `<div class="stcell" data-p="${p.presetNum}" style="--led:${C.colorCss(p.ledColor)}">${body}</div>`;
+  }
+  function stagePage(bk, i) {
+    const per = M.per_page, half = per / 2, lim = g(bk, "pageLimit", 0), bm = C.active(bk.bankMsgArray || []);
+    let h = `<header><b>${i + 1}</b> ${esc(disp(bk.bankName || "(no name)"))}<small>Bank up ${esc(M.bank_up)}, bank down ${esc(M.bank_down)}</small></header>`;
+    if (bm.length) h += `<div class="stbank">${bm.slice(0, BANK_CAP).map(m => esc(`${C.bankWhen(m)}: ${stageSay(C.decodeBank(m), m, true)}`)).join(" · ")}${bm.length > BANK_CAP ? ` · + ${bm.length - BANK_CAP} more, see the programming sheet` : ""}</div>`;
+    const pages = []; for (let q = 0; q * per < bk.presetArray.length; q++) { const set = bk.presetArray.slice(q * per, q * per + per); if (set.some(C.stageUsed)) pages.push([q, set]); }
+    for (const [q, set] of pages) h += (pages.length > 1 || q ? `<div class="stpg">Page ${q + 1}${lim && q >= lim ? " (past this bank's page limit: aux switches or Engage Preset only)" : ""}</div>` : "") +
+      `<div class="stgrid" style="grid-template-columns:repeat(${half},minmax(0,1fr))">${[...set.slice(half), ...set.slice(0, half)].map(p => stageCell(p, 32)).join("")}</div>`;
+    return h + `<footer>${esc(M.name)} · ${esc(srcName)} · Preview of the backup file, not proof. Test on your controller.</footer>`;
+  }
+  function drawStage() {
+    const host = $("stage"), v = $("stagebank").value; host.innerHTML = "";
+    banks().forEach((bk, i) => {
+      if (v !== "all" ? +v !== i : !(bk.presetArray.some(p => C.active(p.msgArray).length) || C.active(bk.bankMsgArray || []).length)) return;
+      const el = document.createElement("section"); el.className = "stage-page"; host.appendChild(el);
+el.innerHTML = stagePage(bk, i);
+      // Every cell has a fixed size, so each one is shortened on its own until it fits
+      const over = c => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1;
+      // Use the biggest text that shows everything. At the smallest size, shorten what still doesn't fit
+      for (const px of STAGE_TEXT) { el.style.setProperty("--fs", px + "px"); if (![...el.querySelectorAll(".stcell")].some(over)) break; }
+      el.querySelectorAll(".stcell[data-p]").forEach(c => { for (const cap of STAGE_CAPS) { if (!over(c)) break; c.innerHTML = stageCell(bk.presetArray[+c.dataset.p], cap, true); } });
+    });
+    $("stagenote").textContent = `${host.children.length} page${host.children.length === 1 ? "" : "s"}, landscape. Laid out like the controller: ${M.per_page / 2} switches on top, ${M.per_page / 2} below.`;
+  }
+  const stageOn = () => $("t-stage").classList.contains("on");
+
+  /* ---------- pedals: which one is on each MIDI channel ---------- */
+  // rigs[channel] = {pedal, mode, labels, assigned}. Remembered per channel, and only reused while the channel keeps its name in the backup.
+  let rigs = {}, rigFrom = {};
+  const pedDb = () => (sample ? SAMPLE_DB : PEDAL_DB);
+  const chOnly = c => chName(c).replace(/^ch \d+ ?/, "");
+  const onChannel = (t, isBank) => t === 1 || t === 2 || (!isBank && (t === 32 || t === 33));
+  function plain(m, isBank) { const r = rigs[m.c]; return r && r.pedal && onChannel(m.t, isBank) ? PEDALS.explain(pedDb().find(p => p.id === r.pedal), m, r, isBank) : null; }
+  const withPlain = (m, isBank) => { const p = plain(m, isBank), raw = isBank ? C.decodeBank(m) : C.decode(m); return p ? `${p.text} · ${raw}` : raw; };
+  const plainHTML = (m, isBank) => { const p = plain(m, isBank), raw = esc(isBank ? C.decodeBank(m) : C.decode(m)); return p ? `<b class="pl">${esc(p.text)}</b> <span class="dim">${raw}</span>` : raw; };
+  function loadRigs() {
+    let old = {}; if (!sample) try { old = JSON.parse(localStorage.getItem("msPedals")) || {}; } catch (e) {}
+    rigs = {}; rigFrom = {};
+    for (let c = 1; c <= 16; c++) { const o = old[c], n = chOnly(c);
+      if (o && o.name === n && (!o.pedal || pedDb().some(p => p.id === o.pedal))) { rigs[c] = {pedal: o.pedal || "", mode: o.mode || "", labels: o.labels || {}, assigned: o.assigned || {}}; rigFrom[c] = "saved"; }
+      else { const p = PEDALS.match(pedDb(), n); rigs[c] = {pedal: p ? p.id : "", mode: "", labels: {}, assigned: {}}; if (p) rigFrom[c] = "name"; } }
+  }
+  function saveRigs() { if (!sample) try { const o = {}; for (const c in rigs) if (rigFrom[c] === "saved") o[c] = {...rigs[c], name: chOnly(+c)}; localStorage.setItem("msPedals", JSON.stringify(o)); } catch (e) {} }
+  function channelUse() { // every distinct pedal message in the file, by channel
+    const use = {}, add = (m, isBank) => { if (onChannel(m.t, isBank)) (use[m.c] = use[m.c] || new Map()).set(`${m.t}:${m.data[0]}:${m.data[1]}`, m); };
+    banks().forEach(k => { C.active(k.bankMsgArray || []).forEach(m => add(m, true)); k.presetArray.forEach(p => C.active(p.msgArray).forEach(m => add(m, false))); (k.expPresetArray || []).forEach(e => C.active(e.msgArray).forEach(m => { if (m.t === 1) (use[m.c] = use[m.c] || new Map()); })); });
+    return use;
+  }
+  function drawPedals() {
+    const use = channelUse(), db = [...pedDb()].sort((x, y) => (x.maker + x.model).localeCompare(y.maker + y.model)), chs = Object.keys(use).map(Number).sort((x, y) => x - y);
+    let h = "";
+    for (const c of chs) {
+      const r = rigs[c], p = db.find(x => x.id === r.pedal), ms = [...use[c].values()], known = ms.filter(m => plain(m, false)).length;
+      h += `<div class="box ped"><div class="pedhead"><b>Channel ${c}</b> ${chOnly(c) ? `<span class="dim">called "${esc(chOnly(c))}" in your backup</span>` : ""}</div><select data-c="${c}" data-f="pedal" aria-label="Pedal on channel ${c}"><option value="">Not listed or not sure</option>${db.map(x => `<option value="${x.id}"${x.id === r.pedal ? " selected" : ""}>${esc(sample ? x.model : `${x.maker} ${x.model}`)}</option>`).join("")}</select>`;
+      if (p) {
+        h += ` <span class="small dim">${ms.length ? `${known} of ${ms.length} different message${ms.length === 1 ? "" : "s"} explained` : "Only an expression pedal uses this channel"}${rigFrom[c] === "name" ? ". Matched by name, so check it's right" : ""}</span>`;
+        if (p.midi.modes) h += `<label>MIDI mode</label><select data-c="${c}" data-f="mode"><option value="">Standard</option>${p.midi.modes.map(x => `<option${x.name === r.mode ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
+        const cc = PEDALS.ccMap(p, r), nums = [...new Set(ms.filter(m => m.t === 2 || m.t === 32).map(m => (m.t === 2 ? m.data[0] : m.data[1])))].sort((x, y) => x - y);
+        const loopCC = new Set(nums.filter(n => cc[n] && cc[n].loop)), ask = nums.filter(n => cc[n] && (cc[n].type === "assignable" || loopCC.has(n)));
+        if (ask.length) h += `<details class="fold small"${ask.some(n => cc[n].type === "assignable") ? " open" : ""}><summary>Name what you set yourself (${ask.length})</summary>${ask.map(n => { const f = cc[n].type === "assignable" ? "assigned" : "labels"; return `<label>${esc(cc[n].name)} (CC ${n})</label><input data-c="${c}" data-f="${f}" data-n="${n}" maxlength="40" value="${esc(r[f][n] || "")}" placeholder="${f === "labels" ? "Pedal in this loop" : "What this does on your pedal"}">`; }).join("")}</details>`;
+        if (p.midi.remappable) h += `<div class="small dim">This pedal's CC numbers can be changed. These are the maker's defaults.</div>`;
+        if (p.sources.length) h += `<div class="small dim">Sources: ${p.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(", ")}</div>`;
+      }
+      h += `</div>`;
+    }
+    $("peds").innerHTML = h || `<p class="dim">No pedal messages in this file.</p>`;
+  }
+  function pedChanged(e) {
+    const t = e.target, c = +t.dataset.c, f = t.dataset.f; if (!f) return;
+    if (f === "pedal") rigs[c] = {pedal: t.value, mode: "", labels: {}, assigned: {}}; else if (f === "mode") rigs[c].mode = t.value; else if (t.value.trim()) rigs[c][f][t.dataset.n] = t.value.trim(); else delete rigs[c][f][t.dataset.n];
+    rigFrom[c] = "saved"; saveRigs(); if (f === "pedal" || f === "mode") drawPedals();
+    $("log").innerHTML = ""; drawSheet(); drawChecks(); drawCompare(); drawSearch(); $("stage").innerHTML = ""; draw();
+  }
+
+  /* ---------- search ---------- */
+  const goTab = t => document.querySelector(`#tabs [data-t="${t}"]`).click();
+  function openSwitch(bi, i) { goTab("sim"); gotoBank(bi, i === undefined ? 0 : Math.floor(i / M.per_page)); if (i !== undefined) { selSlot = i % M.per_page; flash(bi, i); } draw(); $("bank").scrollIntoView({block: "start"}); }
+  function drawSearch() {
+    const q = $("q").value.trim(), host = $("found"); if (!q) { host.innerHTML = ""; $("foundn").textContent = ""; return; }
+    const names = c => chName(c).replace(/^ch \d+ ?/, ""), l = C.search(D, q, names, (m, isBank) => (plain(m, isBank) || {}).text), MAXR = 200;
+    $("foundn").textContent = l.length ? `${l.length} match${l.length === 1 ? "" : "es"}${l.length > MAXR ? `, showing the first ${MAXR}` : ""}` : "No matches in this file.";
+    host.innerHTML = l.slice(0, MAXR).map(r => `<button type="button" class="hit" data-b="${r.bank}" data-i="${r.i ?? ""}"><b>${r.bank + 1} ${esc(disp(banks()[r.bank].bankName))} · ${esc(disp(r.who))}</b><span>${esc([r.when, r.msg].filter(Boolean).join(": "))}</span></button>`).join("");
+  }
+
+  /* ---------- gig check ---------- */
+  let gig = [], warns = [];
+  const LEVEL = {1: ["Fix before the gig", "bad"], 2: ["Check these", "warn"], 3: ["Good to know", ""]};
+  function drawGig() {
+    gig = C.gigCheck(D, warns, m => { const p = plain(m); return p && p.danger ? p.text : ""; });
+    let h = "", lv = 0; const n1 = gig.filter(x => x.level === 1).length;
+    h += `<div class="box ${gig.length ? (n1 ? "bad" : "warn") : "ok"}"><b>${n1 ? `${n1} kind${n1 === 1 ? "" : "s"} of problem to fix before the gig.` : gig.length ? "Nothing urgent found." : "No problems found."}</b> <span class="small">Worst first. This reads your file. It can't check cables, power or your pedals, so still run through the set on the controller.</span>${gig.length ? `<div class="btns gigbtn"><button type="button" class="small" data-g="all">Copy a prompt to fix ${n1 ? "the urgent ones" : "these"}</button><span class="small dim" id="gigCopied"></span></div>` : ""}</div>`;
+    gig.forEach((x, k) => {
+      if (x.level !== lv) { lv = x.level; h += `<h3>${LEVEL[lv][0]}</h3>`; }
+      const li = p => `<li>${p.bank === undefined ? "" : `<button type="button" class="lnk" data-b="${p.bank}" data-i="${p.i ?? ""}">${esc(disp(p.where))}</button>`}${p.detail ? `${p.bank === undefined ? "" : ": "}${esc(p.detail)}` : ""}</li>`;
+      const few = x.places.slice(0, 5), more = x.places.slice(5);
+      h += `<div class="box ${LEVEL[lv][1]}"><b>${esc(x.title)}</b>${x.places.length > 1 ? ` <span class="dim small">${x.places.length} places</span>` : ""}<div class="small">${esc(x.why)}</div><ul class="small">${few.map(li).join("")}</ul>${more.length ? `<details class="fold small"><summary>${more.length} more</summary><ul>${more.map(li).join("")}</ul></details>` : ""}<div class="small"><b>Fix:</b> ${esc(x.fix)}</div><div class="btns gigbtn"><button type="button" class="small" data-g="${k}">Copy prompt for Claude</button></div></div>`;
+    });
+    return h;
+  }
+
+  /* ---------- rehearsal mode ---------- */
+  let set = [], setAt = 0, playing = false;
+  const inUseB = i => { const x = banks()[i]; return !!x && (x.presetArray.some(p => C.active(p.msgArray).length) || C.active(g(x, "bankMsgArray", [])).length > 0); };
+  const bankLabel = i => `${i + 1}: ${disp(banks()[i].bankName || "(no name)")}`;
+  function saveSet() { if (!sample) try { localStorage.setItem("msSet", JSON.stringify(set.map(i => ({n: i, name: banks()[i].bankName})))); } catch (e) {} }
+  function loadSet() {
+    const all = banks().map((x, i) => i).filter(inUseB); let old = null, lost = []; set = []; setAt = 0;
+    if (!sample) try { old = JSON.parse(localStorage.getItem("msSet")); } catch (e) {}
+    if (Array.isArray(old)) for (const o of old) { // banks move between backups, so match by name when the number no longer fits
+      const hit = banks()[o.n] && banks()[o.n].bankName === o.name && inUseB(o.n) ? o.n : all.find(i => o.name && banks()[i].bankName === o.name); if (hit === undefined) lost.push(o.name || `bank ${o.n + 1}`); else set.push(hit); }
+    if (!set.length) { set = all; lost = []; }
+    $("setnote").textContent = lost.length ? `Not in this backup, so left out: ${lost.join(", ")}` : "";
+    $("setadd").innerHTML = all.map(i => `<option value="${i}">${esc(bankLabel(i))}</option>`).join(""); drawSet();
+  }
+  function drawSet() {
+    $("setlist").innerHTML = set.map((x, k) => `<li><span>${esc(bankLabel(x))}</span><button type="button" class="small" data-m="-1" data-k="${k}" aria-label="Move ${esc(bankLabel(x))} up"${k ? "" : " disabled"}>▲</button><button type="button" class="small" data-m="1" data-k="${k}" aria-label="Move ${esc(bankLabel(x))} down"${k < set.length - 1 ? "" : " disabled"}>▼</button><button type="button" class="small" data-m="0" data-k="${k}" aria-label="Remove ${esc(bankLabel(x))}">✕</button></li>`).join("") || `<li class="dim">Empty. Add a bank below.</li>`;
+    $("btnPlay").disabled = !set.length;
+  }
+  function play() {
+    if (!set.length) return; playing = true; setAt = 0; const per = M.per_page, half = per / 2, host = $("rhgrid"); host.innerHTML = "";
+    host.style.gridTemplateColumns = `repeat(${half},minmax(0,1fr))`;
+    for (const k of [...Array(per).keys()].map(x => (x + half) % per)) { const el = document.createElement("div"); el.className = "rhcell"; el.innerHTML = `<button type="button" class="rhsw" id="rh${k}"></button><div class="holdbar"><i></i></div>`; host.appendChild(el);
+      bindSwitch(el.firstChild, el.querySelector(".holdbar i"), () => page * per + k, "R" + C.SWITCHES[k], null, false); }
+    $("rh").hidden = false; document.body.classList.add("rhon"); gotoBank(set[0], 0); $("rhNext").focus();
+    const f = $("rh").requestFullscreen; if (f) try { const r = f.call($("rh")); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  }
+  function stopPlay() { if (!playing) return; playing = false; Object.keys(cancelers).filter(k => /^R[A-X]$/.test(k)).forEach(k => { cancelers[k](); delete cancelers[k]; }); $("rh").hidden = true; document.body.classList.remove("rhon"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); draw(); }
+  function step(dl) { const to = setAt + dl; if (to < 0 || to >= set.length) return; setAt = to; gotoBank(set[to], 0); }
+  function drawPlay() {
+    if (!playing) return;
+    if (set[setAt] !== b) { const near = set.map((x, k) => [x, k]).filter(z => z[0] === b).sort((x, y) => Math.abs(x[1] - setAt) - Math.abs(y[1] - setAt))[0]; if (near) setAt = near[1]; } // a switch jumped to another bank in the set
+    const on = set[setAt] === b, nx = set[setAt + 1], pv = set[setAt - 1], n = pagesOf(b), way = (x) => { const w = C.wayTo(D, b, x); return w ? ` (${w})` : ""; };
+    $("rhname").textContent = disp(banks()[b].bankName || `Bank ${b + 1}`);
+    $("rhpos").textContent = `${on ? `${setAt + 1} of ${set.length}` : "Not in your set"} · bank ${b + 1}${n > 1 ? ` · page ${page + 1} of ${n}` : ""}`;
+    $("rhnext").textContent = !on ? `Back to the set: ${bankLabel(set[setAt])}${way(set[setAt])}` : nx === undefined ? "Last one in the set" : `Next: ${bankLabel(nx)}${way(nx)}`;
+    $("rhPrev").disabled = pv === undefined; $("rhNext").disabled = on && nx === undefined; $("rhPage").hidden = n < 2;
+    for (let k = 0; k < M.per_page; k++) { const i = page * M.per_page + k, el = $("rh" + k), s = shown(b, i), live = s && C.stageUsed(s.p); el.classList.toggle("none", !live); el.classList.toggle("lit", !!live && s.on);
+      el.style.cssText = live ? `color:${C.colorCss(s.tx)};background:${C.colorCss(s.bg)};--led:${C.colorCss(s.st)}` : ""; el.innerHTML = `<small>${C.SWITCHES[k]}</small><span>${live ? esc(disp(s.name || "(no name)")) : ""}</span>`; el.setAttribute("aria-label", `Switch ${C.SWITCHES[k]} ${live ? s.name : "empty"}`); }
+    const last = [...$("log").children].slice(0, 12).filter(r => !r.classList.contains("int")).slice(0, 3); $("rhlog").textContent = last.length ? "Sent: " + last.reverse().map(r => { if (r.dataset.pl) return r.dataset.pl; const t = r.children[3].textContent, c = /\(ch (\d+)\)/.exec(t), n = c ? chShort(+c[1]) : ""; return n && !/^ch \d+$/.test(n) ? `${t} ${n}` : t; }).join(" · ") : "";
   }
 
   /* ---------- sheet, checks, prompt (unchanged from the draft) ---------- */
@@ -1025,9 +1624,9 @@ const UI = (() => {
       const bm = C.active(bk.bankMsgArray || []);
       if (!rows.length && !bm.length) return;
       h += `<h3>Bank ${i + 1}: ${esc(bk.bankName)}</h3>`;
-      if (bm.length) h += `<div class="small">Bank messages: ${bm.map(m => esc(`${C.bankWhen(m)}: ${C.decodeBank(m)}`)).join(" | ")}</div>`;
+      if (bm.length) h += `<div class="small">Bank messages: ${bm.map(m => esc(C.bankWhen(m)) + ": " + plainHTML(m, true)).join(" | ")}</div>`;
       h += `<table><tr><th>Switch</th><th>Page, foot switch</th><th>Name / toggle name</th><th>Toggle mode</th><th>Action</th><th>Pos</th><th>Message</th></tr>`;
-      for (const [p, m] of rows) h += `<tr><td>${C.SWITCHES[p.presetNum]}</td><td>${Math.floor(p.presetNum / per) + 1}, ${C.SWITCHES[p.presetNum % per]}</td><td>${esc(p.shortName)} / ${esc(p.toggleName)}</td><td>${p.toToggle ? "on" : "off"}</td><td>${esc(C.ACTIONS[m.a] || m.a)}</td><td>${C.TOGGLE_POS[m.tg] || m.tg}</td><td>${esc(C.decode(m))}</td></tr>`;
+      for (const [p, m] of rows) h += `<tr><td>${C.SWITCHES[p.presetNum]}</td><td>${Math.floor(p.presetNum / per) + 1}, ${C.SWITCHES[p.presetNum % per]}</td><td>${esc(p.shortName)} / ${esc(p.toggleName)}</td><td>${p.toToggle ? "on" : "off"}</td><td>${esc(C.ACTIONS[m.a] || m.a)}</td><td>${C.TOGGLE_POS[m.tg] || m.tg}</td><td>${plainHTML(m)}</td></tr>`;
       h += `</table>`;
     });
     $("sheet").innerHTML = h || "<p>No messages in this selection.</p>";
@@ -1041,10 +1640,10 @@ const UI = (() => {
       <li>All match? The sheet and simulator can be trusted for this file. Anything different? Stop using them and tell Claude what differs.</li>
       <li>Bank 1 empty? Program switch A in the Editor with one CC message (CC 1, value 127, channel 1, Press), save, back up again and compare.</li></ol></div>`;
     h += `<div class="box small">Banks you can reach from bank 1 using bank jump messages: ${c.reach.join(", ")}.<br>Not checked here: bank up (${esc(M.bank_up)}) and bank down (${esc(M.bank_down)}). Check those on the controller.</div>`;
-    h += c.issues.length ? `<div class="box warn"><b>${c.issues.length} thing(s) worth a look</b><ul>${c.issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="box ok">No warnings from these checks.</div>`;
+    h = h.replace(/<div class="box small">Banks you can reach/, () => drawGig() + `<div class="box small">Banks you can reach`);
     $("checks").innerHTML = h;
   }
-  function prompt() { if (!D) return; $("ptext").value = C.prompt(D, {fw: $("fw").value, browser: $("browser").value, goal: $("goal").value, pedals: $("pedals").value}); }
+  function prompt() { if (!D) return; if (sample) { $("ptext").value = "Open your own backup first. This tab writes a prompt about your controller, and the sample rig isn't yours."; return; } $("ptext").value = C.prompt(D, {fw: $("fw").value, browser: $("browser").value, goal: $("goal").value, pedals: $("pedals").value}); }
   function copy(text) {
     const done = () => { $("copied").textContent = "Copied."; setTimeout(() => $("copied").textContent = "", 2500); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done)); else fallback(text, done);
@@ -1055,7 +1654,8 @@ const UI = (() => {
     const drop = $("drop"), file = $("file");
     drop.onclick = () => file.click();
     drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
-    file.onchange = () => load(file.files[0]);
+    file.onchange = () => { load(file.files[0]); file.value = ""; };
+    $("btnSample").onclick = () => { const d = C.sampleRig(false); open(JSON.stringify(d), "Sample rig", true); };
     ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
     ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
     drop.addEventListener("drop", e => load(e.dataTransfer.files[0]));
@@ -1066,6 +1666,22 @@ const UI = (() => {
     $("btnPower").onclick = () => start(D);
     $("btnClear").onclick = () => { $("log").innerHTML = ""; };
     $("sheetbank").onchange = drawSheet;
+    $("stagebank").onchange = drawStage; $("btnPrint").onclick = () => window.print();
+    for (const [s, n] of [["old", "Old"], ["new", "New"]]) { const inp = $(`cmp${n}File`); $(`cmp${n}Btn`).onclick = () => inp.click(); inp.onchange = () => { pickCompare(s, inp.files[0]); inp.value = ""; }; }
+    $("peds").onchange = pedChanged;
+    $("q").oninput = drawSearch;
+    const jumpTo = e => { const x = e.target.closest("[data-b]"); if (x) openSwitch(+x.dataset.b, x.dataset.i === "" ? undefined : +x.dataset.i); };
+    $("found").onclick = jumpTo;
+    $("checks").onclick = e => { const x = e.target.closest("[data-g]"); if (!x) return jumpTo(e); const top = gig.filter(z => z.level === 1);
+      copy(C.gigPrompt(D, x.dataset.g === "all" ? (top.length ? top : gig) : [gig[+x.dataset.g]])); const was = x.textContent; x.textContent = "Copied. Paste it into Claude"; setTimeout(() => { x.textContent = was; }, 2500); };
+    $("setlist").onclick = e => { const x = e.target.closest("[data-k]"); if (!x) return; const k = +x.dataset.k, m = +x.dataset.m; if (m) [set[k], set[k + m]] = [set[k + m], set[k]]; else set.splice(k, 1); saveSet(); drawSet(); };
+    $("btnAdd").onclick = () => { if ($("setadd").value === "") return; set.push(+$("setadd").value); saveSet(); drawSet(); };
+    $("btnAll").onclick = () => { set = banks().map((x, i) => i).filter(inUseB); saveSet(); drawSet(); };
+    $("btnPlay").onclick = play; $("rhExit").onclick = stopPlay; $("rhPrev").onclick = () => step(-1); $("rhNext").onclick = () => { if (set[setAt] !== b) gotoBank(set[setAt], 0); else step(1); }; $("rhPage").onclick = () => setPage(1, "page button");
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stopPlay(); });
+    document.addEventListener("keydown", e => { if (!playing) return; if (e.key === "Escape") return stopPlay(); const f = {ArrowRight: "rhNext", ArrowDown: "rhNext", PageDown: "rhNext", ArrowLeft: "rhPrev", ArrowUp: "rhPrev", PageUp: "rhPrev"}[e.key]; if (f) { e.preventDefault(); if (!$(f).disabled) $(f).click(); } });
+    $("cmpSwap").onclick = () => { cmp = {old: cmp.new, new: cmp.old}; drawCompare(); };
+    $("cmpCopy").onclick = () => { copy(cmpText); $("cmpCopied").textContent = "Copied."; setTimeout(() => $("cmpCopied").textContent = "", 2500); };
     ["auxModel", "auxConn", "auxCount", "auxSide"].forEach(id => $(id).addEventListener("change", () => { if (D) auxChanged(); }));
     $("colGrid").addEventListener("change", e => { const s = e.target; if (selSlot === null) return; const k = `${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`;
       colorStore[k] = colorStore[k] || {}; colorStore[k][s.dataset.p] = colorStore[k][s.dataset.p] || {}; colorStore[k][s.dataset.p][s.dataset.k] = +s.value; saveColors(); draw(); });
@@ -1076,8 +1692,9 @@ const UI = (() => {
     document.querySelectorAll("#tabs button").forEach(t => t.onclick = () => {
       document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === t));
       document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t.dataset.t));
+      document.body.classList.toggle("printstage", t.dataset.t === "stage"); if (t.dataset.t === "stage") drawStage();
     });
-    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (!$("t-sim").classList.contains("on")) return; const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
+    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (playing || !$("t-sim").classList.contains("on")) return; const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
     document.addEventListener("keyup", e => { const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.up(); } });
     const pre = document.getElementById("preload");
     if (pre) {

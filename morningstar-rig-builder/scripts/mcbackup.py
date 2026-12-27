@@ -21,7 +21,7 @@ import html
 import json
 import sys
 
-VERSION = "3.5"  # keep in step with viewer.html (tab title, badge, footer) and the ZIP name
+VERSION = "3.8"  # keep in step with viewer.html (tab title, badge, footer) and the ZIP name
 VERIFIED = {(6, 1)}  # (deviceModel, schemaVersion) proven byte-for-byte and by hash
 # From the official user manuals at help.morningstar.io (read 2026-12-07) and the
 # device model IDs in Morningstar's SysEx documentation (MC6PRO 0x06, MC8PRO 0x08, MC4PRO 0x09).
