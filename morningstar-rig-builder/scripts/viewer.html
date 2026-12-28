@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>v4.0 Morningstar rig viewer (free, read-only)</title>
+<title>v4.2 Morningstar rig viewer (free, read-only)</title>
 <style>
 :root{color-scheme:dark;--bg:#111317;--panel:#191c22;--line:#2c313b;--text:#e7e9ee;--dim:#8c94a3;--dimmer:#8790a0;--accent:#f2a33a;--link:#6aa9ff;--ok:#5ee08a;--warnc:#ffcc4d;--badc:#ff6363;
 --warn:#3a3218;--warnline:#7a6420;--bad:#3a1818;--badline:#8a3030;--okbg:#163018;--okline:#2f7a3a;
@@ -185,7 +185,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}button{touch-action:manipulation
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{padding:0 20px 20px}
 .top{max-width:1280px;margin:0 auto;padding:12px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
-.top h1{font-size:24px;line-height:1.2;margin:0}.pitch{margin:0;color:#c4cad5;font-size:14px}
+.top h1{font-size:24px;line-height:1.2;margin:0}.pitch{margin:2px 0 0;color:#c4cad5;font-size:14px}.pitch b{color:var(--text);font-size:16px}
 .filebar{display:flex;gap:8px;align-items:center;min-width:0}
 #btnFile{display:flex;align-items:center;gap:8px;min-width:0;max-width:380px;background:none;font-size:14px;min-height:40px}#fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--dim)}.pill:empty{display:none}
@@ -233,10 +233,10 @@ body.over::after{content:"Drop your backup file";position:fixed;inset:0;z-index:
 .ctlcol{container-type:inline-size}.ctlcol .pn{font-size:clamp(14px,4cqw,23px);padding:4px 5px}.pdcap .t{margin:2px 0 10px;color:#b4bbc8}.ctlcol .mid{font-size:clamp(8px,2.05cqw,12px)}.ctlcol .mid b{font-size:clamp(11px,3.1cqw,18px)}
 #rhlog{font-size:clamp(17px,2.6vw,26px);font-weight:600;color:#fff;white-space:normal;line-height:1.25;height:2.5em;min-height:0}.rhtop button{min-height:52px;min-width:72px;font-size:17px}
 @media (max-width:1100px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 16px}.nowname{font-size:36px}.lights{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.find input{width:200px!important}}
-@media (min-width:700px) and (max-width:899px){.pitch,#pinfo{display:none}.find input{width:170px!important}}
+@media (min-width:700px) and (max-width:899px){.pitch span,#pinfo{display:none}.find input{width:170px!important}}
 @media (max-width:699px){.play{grid-template-columns:minmax(0,1fr);grid-template-areas:"now" "lights" "ctl" "midi";grid-template-rows:none;gap:10px}}
 @media (max-width:699px){
-body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}main{padding:0 12px 12px}.top{padding:8px 12px;gap:4px}.top h1{font-size:19px}.ver{font-size:12px;padding:0 8px}.pitch{display:none}.filebar{width:100%}#btnFile{flex:1;justify-content:space-between;max-width:none}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}main{padding:0 12px 12px}.top{padding:8px 12px;gap:4px}.top h1{font-size:19px}.ver{font-size:12px;padding:0 8px}.pitch{margin:0 0 4px;line-height:1.3}.pitch b{font-size:14px}.pitch span{display:none}.filebar{width:100%}#btnFile{flex:1;justify-content:space-between;max-width:none}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#16191f;border-top:1px solid #39404d;border-bottom:0;padding:0 6px env(safe-area-inset-bottom)}.tabs button{flex:1;padding:14px 4px 13px;border-bottom:0;border-top:3px solid transparent;font-size:16px}
 .subs{flex-wrap:nowrap;overflow-x:auto;margin:2px -12px 0;padding:4px 12px;scrollbar-width:none}.subs::-webkit-scrollbar{display:none}.subs button{white-space:nowrap;min-height:42px;flex:none}
 .navrow{gap:6px;margin:2px 0 8px;flex-wrap:nowrap}.navrow select{flex:1 1 0;min-width:0;max-width:none}.navrow button{padding:6px 9px;font-size:14px;white-space:nowrap}.navrow .btns{flex-wrap:nowrap;gap:6px}#pinfo{display:none}
@@ -262,12 +262,22 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 @media (hover:none){button:hover{border-color:var(--line)}.pri:hover{background:var(--accent);border-color:var(--accent)}.light.lit:hover{border-color:var(--accent)}}
 @media (pointer:coarse){#keyhelp .kb{display:none}}
 @media print{body.printstage>:not(main){display:none!important}body.printstage{padding:0}}
+/* Editing and the change list */
+.chgbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0 0;padding:8px 14px;border:1px solid var(--accent);border-radius:10px;background:#2a2115;font-size:14px}.chgbar b{font-size:16px}.chgbar .btns{margin:0 0 0 auto}.chgbar button{min-height:40px}
+.nowbtn{white-space:nowrap}#edBank{min-height:42px}.chgitem{margin:8px 0}.tick{display:flex!important;gap:10px;align-items:flex-start;margin:6px 0!important;padding:4px 0;font-weight:400;cursor:pointer;overflow-wrap:anywhere}.tick input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}.tick:has(input:checked) span{color:var(--dim);text-decoration:line-through}.edf .tick:has(input:checked) span{color:inherit;text-decoration:none}.warntx{color:var(--warnc)}
+#ed{width:min(680px,calc(100vw - 24px));padding:0;overflow:hidden}#ed[open]{display:flex;flex-direction:column}#ed .dlgtop{padding:14px 20px 10px;border-bottom:1px solid var(--line)}#ed .dlgtop small{display:block;font-size:13px;color:var(--dim);font-weight:400}#edbody{overflow:auto;padding:12px 20px 16px;flex:1 1 auto;min-height:0}#edbody h3{margin:18px 0 8px}
+.edfoot{border-top:1px solid var(--line);padding:10px 20px;display:grid;gap:8px}.edfoot .btns{margin:0;justify-content:flex-end;align-items:center}.edfoot button{min-height:44px}.edfoot .box{margin:0}
+.edf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;align-items:end}.edf label{margin:0;display:grid;gap:3px;min-width:0}.edf label>span{font-size:13px;color:#b4bbc8}.edf select,.edf input:not([type=checkbox]){width:100%;min-height:42px;min-width:0;margin:0;font-size:16px}.edf .tick{align-items:center;min-height:42px}.edf .tick span{color:inherit;margin-left:2px;font-size:15px}
+.edmsg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#171a20;display:grid;gap:8px;min-width:0}.edmtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.edmtop b{font-size:17px;overflow-wrap:anywhere;min-width:0}.edpair{border-color:var(--accent)}.edadd,.edtools{align-items:center}.edadd button{min-height:42px}.edtools{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.edcol{margin-top:12px}[aria-invalid=true]{border-color:#d43d3d!important}
+@media (max-width:699px){.edfoot .btns>span{display:none}.edfoot .btns:last-child button{flex:1}#ed{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;margin:0}#ed .dlgtop,#edbody{padding-left:14px;padding-right:14px}.edfoot{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}.edf{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.chgbar{margin-top:6px;padding:6px 10px}#chgtx{flex-basis:100%;order:3;font-size:13px}}
+@media (min-width:560px) and (max-width:950px) and (max-height:500px){.chgbar{padding:4px 10px;flex-wrap:nowrap}#ed{height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0}#ed .dlgtop{padding:6px 14px}.edfoot{padding:6px 14px}}
+@media print{body.printchg{background:#fff;color:#000}body.printchg main{padding:0;max-width:none}body.printchg>:not(main),body.printchg main>:not(#app),body.printchg #app>:not(#t-changes),body.printchg #t-changes .btns{display:none!important}body.printchg .box{background:none;border:1px solid #999;color:#000;break-inside:avoid}body.printchg *{color:#000!important}body.printchg .tick input{appearance:none;background:#fff;border:1.5px solid #000}body.printchg .tick input:checked{background:#999}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-<div class="brand"><h1>Morningstar <span>rig viewer</span> <b class="ver">v4.0</b></h1><p class="pitch">Know exactly what every switch does before you step on stage.</p></div>
+<div class="brand"><h1>Morningstar <span>rig viewer</span> <b class="ver">v4.2</b></h1><p class="pitch"><b>Test your switcher without your switcher.</b> <span>Nothing you press here changes it.</span></p></div>
 <div class="filebar"><button id="btnFile" type="button" aria-expanded="false" aria-controls="status"><b id="fname">No rig loaded</b> <span class="pill" id="fpill"></span></button><button id="btnLoad" class="pri" type="button">Load your own rig</button></div>
 </header>
 <main>
@@ -282,8 +292,10 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 <button type="button" data-g="play" data-t="sim" class="on">Simulator</button>
 <button type="button" data-g="check" data-t="checks">Gig check</button><button type="button" data-g="check" data-t="compare">Compare backups</button>
 <button type="button" data-g="gig" data-t="set">Rehearse</button><button type="button" data-g="gig" data-t="stage">Stage sheet</button>
-<button type="button" data-g="setup" data-t="ped">Pedals</button><button type="button" data-g="setup" data-t="aux">Aux switch</button><button type="button" data-g="setup" data-t="colors">Colors</button><button type="button" data-g="setup" data-t="sheet">Programming sheet</button><button type="button" data-g="setup" data-t="prompt">Help from Claude</button>
+<button type="button" data-g="setup" data-t="ped">Pedals</button><button type="button" data-g="setup" data-t="aux">Aux switch</button><button type="button" data-g="setup" data-t="changes" id="subChg">Change list</button><button type="button" data-g="setup" data-t="sheet">Programming sheet</button><button type="button" data-g="setup" data-t="prompt">Help from Claude</button>
 </nav>
+
+<div class="chgbar" id="chgbar" hidden><b id="chgn" role="status"></b><span id="chgtx"></span><div class="btns"><button type="button" class="pri" id="chgSee">Change list</button><button type="button" id="chgUndo">Undo</button></div></div>
 
 <section class="tab on" id="t-sim">
 <div class="navrow">
@@ -302,6 +314,7 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 <div id="ctrl"></div>
 <div id="aux"></div>
 <section class="exps" id="exps"></section>
+<div class="btns" id="editrow"><button type="button" id="edBank">Edit this bank</button></div>
 <div class="help" id="keyhelp"></div>
 <div class="help">Preview only. It sends no MIDI and can't know how your pedals respond.</div>
 </div>
@@ -373,17 +386,18 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 </section>
 </section>
 
-<section class="tab narrow" id="t-colors">
-<h2>Try switch colors</h2>
-<p class="small dim">Try colors here, then set them in the Editor. This only changes this page, not your file or controller.</p>
-<section class="panel colors" id="colorPanel">
-<div class="btns"><select id="colBank" aria-label="Bank"></select><select id="colSw" aria-label="Switch"></select></div>
-<div class="swatches" id="colShow"></div>
-<div class="grid" id="colGrid"></div>
-<div class="help" id="colSel"></div>
-<div class="btns"><button class="small" id="colReset" type="button">Reset this switch</button><button class="small" id="colCopy" type="button">Copy all color choices</button></div>
-<textarea id="colOut" readonly hidden aria-label="Color choices"></textarea>
-</section>
+<section class="tab narrow" id="t-changes">
+<h2>Change list</h2>
+<div id="chgempty"><p>Nothing changed yet. On the Play tab, tap a switch's name, then <b>Edit</b>. Try it out, and every change lands here as a step to type into the Morningstar Editor.</p></div>
+<div id="chgfull">
+<p><b id="chghead"></b><br><span id="chgfile" class="small dim"></span></p>
+<div class="btns"><button type="button" class="pri" id="chgCopy">Copy as text</button><button type="button" id="chgPrint">Print</button><button type="button" id="chgClear">Undo everything</button><span class="small dim" id="chgCopied" role="status"></span></div>
+<div id="chgsure" class="box warn" hidden>Remove every edit and go back to the file you opened? <div class="btns"><button type="button" id="chgYes">Yes, remove them all</button><button type="button" id="chgNo">Keep my edits</button></div></div>
+<ol><li>Back up <b>all banks</b> in the <a href="https://editor-mkii.morningstar.io/" target="_blank" rel="noopener">Morningstar Editor</a> first. That file is your way back.</li><li>Type the steps in, one bank at a time. Tick each one as you go.</li><li>Save the bank in the Editor, then press each switch and watch the Editor's MIDI Monitor.</li></ol>
+<div id="chgwarn" class="box warn small" hidden></div>
+<div id="chglist"></div>
+<p class="small dim" id="chgsave"></p>
+</div>
 </section>
 
 <section class="tab" id="t-sheet">
@@ -410,7 +424,7 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 <p class="small"><b>Unofficial, free and at your own risk.</b> Not affiliated with Morningstar Engineering or Anthropic. A restore overwrites everything on your controller, so back up first.</p>
 <details><summary>Full disclaimer and privacy</summary>
 <p><b>Disclaimer.</b> This shows what I did on my own gear. It's general information shared for free, not professional advice. I'm not an expert. I'm not affiliated with, endorsed by or sponsored by Morningstar Engineering or Anthropic. Morningstar and Claude are their owners' trademarks. Claude makes mistakes, and so do I. Nothing here is guaranteed to work on your setup. A restore overwrites everything on your controller, so back up first. Check all power, wiring and settings against your gear's own manuals before you connect anything. You use any of this at your own risk, and I'm not responsible for lost settings, damaged gear or anything else that results. I don't offer support or program controllers for others.</p>
-<p><b>Your file stays on your device.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. (The page's security settings block all network connections. You can save this page and use it offline.)</p>
+<p><b>Your file stays on your device.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. Your edits stay in this browser. (The page's security settings block all network connections. You can save this page and use it offline.)</p>
 </details>
 <details><summary>If something goes wrong with your controller</summary>
 <ol>
@@ -420,7 +434,7 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 <li>Still stuck: email help@morningstarfx.com with your model, firmware, the error and a screenshot.</li>
 </ol>
 </details>
-<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 4.0, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
+<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 4.2, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
 </footer>
 
 <dialog id="loader" aria-labelledby="loadh">
@@ -439,6 +453,14 @@ body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12
 <p class="small dim">Editor won't connect? <a href="https://help.morningstar.io/en/article/editor-connection-troubleshooting-ohtgf5/" target="_blank" rel="noopener">Morningstar's troubleshooting page</a>.</p>
 <button id="btnSample" type="button">Back to the demo rig</button>
 </div>
+</dialog>
+
+<dialog id="ed" aria-labelledby="edh">
+<div class="dlgtop"><div><h2 id="edh"></h2><small id="edwhere"></small></div><button id="edX" type="button" aria-label="Close" style="min-width:44px;min-height:44px">✕</button></div>
+<div id="edbody"></div>
+<div class="edfoot"><div id="ederr" class="box bad small" role="alert" hidden></div>
+<div id="edask" class="box warn small" hidden>You have changes that aren't kept yet. <div class="btns"><button type="button" id="eddrop">Throw them away</button><button type="button" id="edkeep">Keep editing</button></div></div>
+<div class="btns"><span class="small dim">Changes this page only, not your controller.</span><button type="button" id="edCancel">Cancel</button><button type="button" class="pri" id="edSave">Keep and try it</button></div></div>
 </dialog>
 
 <div id="rh" hidden role="dialog" aria-modal="true" aria-label="Rehearsal mode">
@@ -751,6 +773,23 @@ const CORE = (() => {
     r.same = !r.banks.length && !r.settings.length && !r.notes.length;
     return r;
   }
+  /* ---------- change list: what to type into the Editor, one message slot at a time ---------- */
+  function changeSteps(oldD, newD, explain = () => "") {
+    const out = [], per = (modelOf(newD) || {per_page: 6}).per_page, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const tell = (m, isBank) => { const x = explain(m, isBank); return `${isBank ? decodeBank(m) : decode(m)}, ${isBank ? `runs: ${bankWhen(m)}` : `action ${act(m.a)}, toggle position ${pos(m.tg)}`}${x ? ` (${x})` : ""}`; };
+    const msgs = (a, z, isBank, l) => z.forEach((m, i) => { const w = a[i]; if (same(w, m)) return; const n = `${isBank ? "Bank message" : "Message"} ${i + 1}: `, was = g(w, "t", 0), is = g(m, "t", 0);
+      if (was || is) l.push(n + (!is ? `clear it. It was ${tell(w, isBank)}` : !was ? `add ${tell(m, isBank)}` : `change to ${tell(m, isBank)}. It was ${tell(w, isBank)}`)); });
+    const fields = (a, z, skip, l) => { for (const k in z) if (!skip.includes(k) && !same(a[k], z[k])) l.push(`${FIELD[k] || cap(k)}: change ${showVal(k, a[k])} to ${showVal(k, z[k])}`); };
+    newD.data.bankArray.forEach((k, bi) => {
+      const o = oldD.data.bankArray[bi], items = []; if (o === k) return;
+      const bank = []; fields(o, k, ["presetArray", "expPresetArray", "bankMsgArray"], bank); msgs(o.bankMsgArray || [], k.bankMsgArray || [], true, bank);
+      if (bank.length) items.push({where: "The bank itself", steps: bank});
+      k.presetArray.forEach((p, i) => { const l = []; fields(o.presetArray[i], p, ["msgArray"], l); msgs(o.presetArray[i].msgArray, p.msgArray, false, l); if (!l.length) return;
+        const pg = Math.floor(i / per) + 1; items.push({where: `Switch ${SWITCHES[i]}${i >= per ? ` (page ${pg}, foot switch ${SWITCHES[i % per]})` : ""}`, name: p.shortName || "", i, steps: l, late: g(k, "pageLimit", 0) > 0 && pg > k.pageLimit}); });
+      if (items.length) out.push({bank: bi, n: bi + 1, name: k.bankName || "", items});
+    });
+    return out;
+  }
   function compareText(r, oldName, newName) {
     const out = [`# Compare backups`, `Old: ${oldName}`, `New: ${newName}`, ""];
     if (r.error) return [...out, r.error].join("\n");
@@ -916,7 +955,7 @@ const per = m0.per_page, lim = g(k, "pageLimit", 0) || m0.pages, hit = [];
     return "no direct switch";
   }
 
-  return {gigCheck, gigPrompt, search, wayTo, compare, compareText, sampleRig, stageUsed, stageLines, ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g, toggleMask, expSlotsOf, multiCh, bankWhen, JUMP_PAGE};
+  return {gigCheck, gigPrompt, search, wayTo, compare, compareText, changeSteps, sampleRig, stageUsed, stageLines, ACTIONS, TOGGLE_POS, MODELS, DECODE_VERIFIED, SWITCHES, PALETTE, colorName, colorCss, colorKnown, javaHash, modelOf, modelName, decode, decodeBank, inspect, sheetMarkdown, checks, prompt, active, g, toggleMask, expSlotsOf, multiCh, bankWhen, JUMP_PAGE};
 })();
 if (typeof module !== "undefined") module.exports = CORE;
 /*CORE-END*/
@@ -1044,7 +1083,7 @@ const UI = (() => {
   const C = CORE, g = C.g, A = SIM.A;
   let D = null, M = null, b = 0, page = 0, tog = {}, lastLoc = null, bpm = 120, taps = [], lastPressed = null;
   let expPos = {}, expMask = {}, firstMove = {}, sent = {}, selSlot = null, flashKey = null, bankCol = {bg: 0, tx: 7};
-  let colorStore = {}, longMs = 600, ranOnce = {}, booted = false, sample = false, srcName = "";
+  let longMs = 600, ranOnce = {}, booted = false, sample = false, srcName = "";
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const MAX = 60 * 1024 * 1024;
@@ -1059,7 +1098,7 @@ const UI = (() => {
   function refuse(msg) { $("loaderr").textContent = msg; $("loaderr").hidden = false; if ($("preload")) { status(esc(msg), "bad"); fileOpen(true); } else showLoader(true); }
 
   function load(file) {
-    if (!file) return; $("loaderr").hidden = true;
+    if (!file || ed) return; $("loaderr").hidden = true;
     if (!/\.json$/i.test(file.name)) return refuse("That isn't a .json file. Choose the backup file the Morningstar Editor saved.");
     if (file.size > MAX) return refuse("That file is too big to be a controller backup.");
     const r = new FileReader();
@@ -1074,7 +1113,7 @@ const UI = (() => {
     let rep;
     try { rep = C.inspect(text, d); } catch (e) { return refuse("This file has an unexpected layout. This page can't read it safely."); }
     if (rep.stop) return refuse(rep.verdict);
-    const before = {D, sample, srcName, warns, cmp, html: $("status").innerHTML, bar: $("btnFile").dataset.name || "", pc: $("fpill").className, pt: $("fpill").textContent, M};
+    const before = {D, O, edits, undo, ticked, sample, srcName, warns, cmp, html: $("status").innerHTML, bar: $("btnFile").dataset.name || "", pc: $("fpill").className, pt: $("fpill").textContent, M};
     const lines = rep.lines.map(x => `<li>${esc(x)}</li>`).join("") + rep.warns.map(x => `<li><b>Warning:</b> ${esc(x)}</li>`).join("");
     status(`<b>${esc(name)}</b>: ${esc(rep.model)}<ul class="small">${lines}</ul><b>${esc(rep.verdict)}</b>`, rep.level);
     sample = !!isSample; srcName = name; warns = rep.warns;
@@ -1082,7 +1121,7 @@ const UI = (() => {
     M = C.modelOf(d); $("btnLoad").textContent = sample ? "Load your own rig" : "Change rig"; bar(sample ? "Demo rig" : name, sample ? "" : rep.level, sample ? "Made up" : rep.warns.length ? `${rep.warns.length} warning${rep.warns.length === 1 ? "" : "s"}` : rep.level === "ok" ? "File OK" : "Check first");
     cmp = {old: sample ? {d: C.sampleRig(true), name: "Sample rig, earlier version"} : cmp.old && cmp.old.name === "Sample rig, earlier version" ? null : cmp.old, new: {d, name, warn: rep.warns}};
     try { start(d); } catch (e) {
-      console.error(e); ({D, sample, srcName, warns, cmp, M} = before); $("status").innerHTML = before.html; bar(before.bar, before.pc.replace("pill ", ""), before.pt); if (D) start(D); else $("app").hidden = true;
+      console.error(e); ({D, O, edits, undo, ticked, sample, srcName, warns, cmp, M} = before); $("status").innerHTML = before.html; bar(before.bar, before.pc.replace("pill ", ""), before.pt); if (D) start(D, true); else $("app").hidden = true;
       return refuse("This file has an unexpected layout. This page can't read it safely.");
     }
     fileOpen(!sample && rep.warns.length > 0); document.body.classList.toggle("try", sample); showLoader(false); if (booted && !isSample && !$("preload")) goTab("sim");
@@ -1097,8 +1136,7 @@ const UI = (() => {
   const pos2 = (bi, i) => !!tog[tkey(bi, i)];
   function shown(bi, i) {
     const p = preset(bi, i); if (!p) return null;
-    const on = pos2(bi, i), o = (colorStore[`${bi + 1}/${C.SWITCHES[i]}`] || {})[on ? "on" : "off"] || {};
-    const tx = o.text ?? (on ? p.nameToggleColor : p.nameColor), bg = o.bg ?? (on ? p.toggleBackgroundColor : p.backgroundColor), st = o.strip ?? (on ? p.ledToggleColor : p.ledColor);
+    const on = pos2(bi, i), tx = on ? p.nameToggleColor : p.nameColor, bg = on ? p.toggleBackgroundColor : p.backgroundColor, st = on ? p.ledToggleColor : p.ledColor;
     const name = on && p.toggleName ? p.toggleName : p.shortName;
     return {p, on, name, tx, bg, st, unk: [tx, bg, st].some(c => !C.colorKnown(c))};
   }
@@ -1142,12 +1180,12 @@ const UI = (() => {
     let h, led = "";
     if (look) {
       const {bi, i} = look, p = preset(bi, i), s = shown(bi, i), l = C.stageLines(p, (_, m) => sayLine(m)); led = C.colorCss(s.st);
-      h = `<div class="nowcap"><span>${esc(switchName(i))}, everything it does</span><button type="button" class="small" data-look="x">Close</button></div><div class="nowname">${esc(disp(p.shortName || "(no name)"))}</div>`;
+      h = `<div class="nowcap"><span>${esc(switchName(i))}, everything it does</span><span class="nowbtn">${canEdit() ? `<button type="button" class="small pri" data-look="e">Edit</button> ` : ""}<button type="button" class="small" data-look="x">Close</button></span></div><div class="nowname">${esc(disp(p.shortName || "(no name)"))}</div>`;
       h += l.length ? l.map(([k, x]) => { const z = /^(.*?)(?: \((.*)\))?$/.exec(k); return `<dl class="say many"><dt class="when">${esc(HOW[z[1]] || z[1])}${z[2] ? `, ${esc(z[2].replace("Pos ", "position "))}` : ""}</dt></dl>${sayHTML(x.map(y => ({...y, who: y.who || "Controller"})))}`; }).join("") : `<p>This switch has no messages. It does nothing.</p>`;
-      h += `<div class="nowmore"><button type="button" class="small" data-look="c">Try other colors</button></div>`;
+      h += `${look.saved ? `<div class="nowmore">Kept on this page. Press it to test.</div>` : ""}`;
     } else if (!act) {
       const p = preset(b, 1), n = sample && p ? disp(p.shortName) : "";
-      h = `<div class="nowcap"><span>${sample ? "Demo rig, made up for looking around" : "Your rig is ready"}</span></div><div class="nowname">Press a switch</div><p>${n ? `Try <b>B</b> for ${esc(n)}. ` : ""}Tap it, or hold it for a long press.</p><p class="dim">Tap a name on a screen to see all it does.</p>`;
+      h = `<div class="nowcap"><span>${sample ? "Demo rig, made up for looking around" : "Your rig is ready"}</span></div><div class="nowname">Press a switch</div><p>${n ? `Try <b>B</b> for ${esc(n)}. ` : ""}Tap it, or hold it for a long press.</p><p class="dim">Tap a name on a screen to see all it does${canEdit() ? " or change it" : ""}.</p>`;
     } else {
       const main = act.lines.filter(l => l.ch || /several channels/.test(l.raw)).map(l => l.ch ? l : {...l, who: "Several"}), ctl = act.lines.filter(l => !l.ch && !/several channels|^Bank Jump|^Toggle Page|^Bank (Up|Down)|^Go to page/.test(l.raw));
       const s = act.i !== undefined ? shown(act.bi, act.i) : null; if (s) led = C.colorCss(s.st);
@@ -1157,7 +1195,7 @@ const UI = (() => {
       else if (act.done && !act.at && !ctl.length) h += `<p>${esc(act.none || "Nothing sent. This switch has no message for that.")}</p>`;
       if (ctl.length) h += `<p class="nowctl">Inside the controller: ${esc([...new Set(ctl.map(l => l.what))].join(", "))}</p>`;
       if (act.i !== undefined && act.done && act.bi === b) { const more = [...new Set(C.active(preset(act.bi, act.i).msgArray).map(m => m.a))].filter(a => !act.ran.has(a) && ![2, 4, 6, 8, 9].includes(a)).map(a => HOW[C.ACTIONS[a]] || C.ACTIONS[a]).filter(Boolean);
-        h += `<div class="nowmore">${more.length ? `<span>Also set up: ${esc(more.join(", ").toLowerCase())}</span>` : ""}<button type="button" class="lnk" data-look="s">Everything this switch does</button></div>`; }
+        h += `<div class="nowmore">${more.length ? `<span>Also set up: ${esc(more.join(", ").toLowerCase())}</span>` : ""}<button type="button" class="lnk" data-look="s">Everything this switch does</button>${canEdit() ? `<button type="button" class="lnk" data-look="e">Edit it</button>` : ""}</div>`; }
     }
     const key = (act && !look ? act.n : "") + h; if (key === nowHTML) return;
     const el = $("now"), top = el.scrollTop, same = nowHTML && look === el._look && act && el._n === act.n; nowHTML = key; el._look = look; el._n = act && act.n;
@@ -1170,6 +1208,173 @@ const UI = (() => {
     const key = (act ? act.n : "") + h; if (key === lightsHTML) return; lightsHTML = key;
     const el = $("lights"), x = el.scrollLeft; el.innerHTML = h; el.scrollLeft = x;
     const lit = el.querySelector(".lit"); if (lit && el.scrollWidth > el.clientWidth) { const l = lit.offsetLeft - el.offsetLeft; if (l < x || l + lit.offsetWidth > x + el.clientWidth) el.scrollLeft = l - 12; }
+  }
+
+  /* ---------- editing: a working copy on this page. The file you opened and your controller never change ---------- */
+  // O = the file as opened. D = the working copy. edits = every changed switch ("0/1") or bank ("0/bank"), as it should be.
+  let O = null, edits = {}, undo = [], ed = null, clip = null, ticked = new Set(), saveOK = true, editNote = "";
+  const twin = x => JSON.parse(JSON.stringify(x)), canEdit = () => !$("preload"), BANK_KEYS = ["bankName", "pageLimit", "backgroundColor", "textColor", "bankMsgArray"];
+  const pickKeys = (o, l) => Object.fromEntries(l.filter(k => k in o).map(k => [k, twin(o[k])]));
+  const original = key => { const [x, i] = key.split("/"), k = O.data.bankArray[x]; return i === "bank" ? pickKeys(k, BANK_KEYS) : twin(k.presetArray[i]); };
+  // Banks are copied before their first change, so the original stays exactly as it was read
+  const workOn = d => ({...d, data: {...d.data, bankArray: [...d.data.bankArray]}});
+  function put(key, v) { const [x, i] = key.split("/"), l = D.data.bankArray, k = l[x] = {...l[x], presetArray: [...l[x].presetArray]}; if (i === "bank") Object.assign(k, twin(v)); else { k.presetArray[i] = twin(v); delete tog[tkey(+x, +i)]; } }
+  const editKey = () => String(O.hash ?? srcName);
+  function saveEdits() {
+    if (sample) return;
+    try { const all = JSON.parse(localStorage.getItem("msEdits") || "{}"); delete all[editKey()]; if (Object.keys(edits).length) all[editKey()] = {edits, ticked: [...ticked]}; const ks = Object.keys(all); while (ks.length > 5) delete all[ks.shift()]; localStorage.setItem("msEdits", JSON.stringify(all)); saveOK = true; } catch (e) { saveOK = false; }
+  }
+  const sameShape = (a, z) => typeof a === typeof z && Array.isArray(a) === Array.isArray(z) && (a === null || typeof a !== "object" ? true : z !== null && Object.keys(a).length === Object.keys(z).length && Object.keys(a).every(k => k in z && sameShape(a[k], z[k])));
+  function loadEdits() {
+    edits = {}; undo = []; ticked = new Set(); editNote = ""; saveOK = true; if (sample || !canEdit()) return;
+    try { const s = (JSON.parse(localStorage.getItem("msEdits") || "{}"))[editKey()]; if (!s) return;
+      for (const k in s.edits) if (/^\d+\/(\d+|bank)$/.test(k) && sameShape(original(k), s.edits[k])) { edits[k] = s.edits[k]; put(k, edits[k]); }
+      ticked = new Set(s.ticked || []); if (Object.keys(edits).length) editNote = "Your edits from last time are back."; } catch (e) { edits = {}; }
+  }
+  function commit(key, v) {
+    undo.push(JSON.stringify(edits)); if (undo.length > 100) undo.shift(); if (JSON.stringify(v) === JSON.stringify(original(key))) delete edits[key]; else edits[key] = twin(v);
+    put(key, v); afterEdit();
+  }
+  function setEdits(next) { for (const k in {...edits, ...next}) put(k, next[k] || original(k)); edits = next; afterEdit(); }
+  function undoEdit() { if (undo.length) setEdits(JSON.parse(undo.pop())); }
+  function afterEdit() {
+    editNote = ""; saveEdits(); act = null; look = null; selSlot = null; touched = new Set(); $("log").innerHTML = ""; if (page >= pagesOf(b)) page = 0;
+    const bk = banks()[b]; if (bk.backgroundColor !== 127) bankCol.bg = bk.backgroundColor; if (bk.textColor !== 127) bankCol.tx = bk.textColor;
+    try { if (!sample && localStorage.getItem("msSet")) saveSet(); } catch (e) {} // the set remembers banks by name
+    bankLists(); findChannels(); $("setadd").innerHTML = banks().map((x, i) => i).filter(inUseB).map(i => `<option value="${i}">${esc(bankLabel(i))}</option>`).join(""); drawSet();
+    drawSheet(); drawChecks(); prompt(); drawSearch(); drawPedals(); if (stageOn()) drawStage(); drawChanges(); draw();
+  }
+  function bankLists() {
+    const inUse = x => x.presetArray.some(p => C.active(p.msgArray).length) || C.active(g(x, "bankMsgArray", [])).length, keep = ["sheetbank", "stagebank"].map(i => $(i).value);
+    $("bank").innerHTML = banks().map((x, i) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}${inUse(x) ? "" : " (empty)"}</option>`).join(""); $("bank").value = b;
+    const usedB = banks().map((x, i) => [x, i]).filter(([x]) => inUse(x));
+    $("sheetbank").innerHTML = $("stagebank").innerHTML = `<option value="all">All banks in use (${usedB.length})</option>` + usedB.map(([x, i]) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}</option>`).join("");
+    ["sheetbank", "stagebank"].forEach((i, k) => { $(i).value = keep[k]; if (!$(i).value) $(i).value = "all"; });
+  }
+
+  /* ---------- change list ---------- */
+  const stepsNow = () => C.changeSteps(O, D, (m, isBank) => (plain(m, isBank) || {}).text);
+  const countSteps = l => l.reduce((n, k) => n + k.items.reduce((x, t) => x + t.steps.length, 0), 0), plur = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const stepKey = (k, t, s) => `${k.n}|${t.i ?? "bank"}|${s}`;
+  function drawChanges() {
+    if (!canEdit()) { $("chgbar").hidden = true; return; }
+    const l = stepsNow(), n = countSteps(l), left = l.flatMap(k => k.items.flatMap(t => t.steps.filter(s => !ticked.has(stepKey(k, t, s))))).length;
+    $("chgbar").hidden = !n && !undo.length; $("chgn").textContent = n ? plur(n, "change") : "No changes"; $("chgtx").textContent = editNote || (n ? "Only on this page. Your controller hasn't changed." : "Back to your original file."); $("chgUndo").disabled = !undo.length; $("chgSee").hidden = !n || $("t-changes").classList.contains("on");
+    $("chgempty").hidden = n > 0; $("chgfull").hidden = !n; if (!n) return;
+    $("chghead").textContent = `${plur(n, "step")} to type${left < n ? `, ${left} left` : ""}`; $("chgfile").textContent = sample ? "Made from the demo rig, so this is only for practice. Don't type it into your controller." : `Made from ${srcName}. If you've changed the controller since that backup, load a fresh one first.`;
+    $("chgsave").textContent = sample ? "Edits to the demo rig aren't kept when you close the page." : saveOK ? "Your edits are kept in this browser for this file." : "This browser won't keep your edits after you close the page, so copy or print the list now.";
+    const dag = /†/.test(JSON.stringify(l)), odd = !C.DECODE_VERIFIED.has(D.deviceModel);
+    $("chgwarn").hidden = !dag && !odd; $("chgwarn").textContent = [odd ? "Message names are proven on the MC6 Pro only. If a step doesn't match what the Editor offers, stop and ask." : "", dag ? "† means the name comes from other owners' published work, not a hardware test. Check it in the Editor before you type it." : ""].filter(Boolean).join(" ");
+    $("chglist").innerHTML = l.map(k => `<h3>Bank ${k.n}: ${esc(disp(k.name || "(no name)"))}</h3>` + k.items.map(t => `<div class="box chgitem"><b>${esc(t.where)}${t.name ? `, ${esc(disp(t.name))}` : ""}</b>${t.steps.map(s => { const y = stepKey(k, t, s); return `<label class="tick"><input type="checkbox" data-y="${esc(y)}"${ticked.has(y) ? " checked" : ""}><span>${esc(s)}</span></label>`; }).join("")}${t.late ? `<div class="small warntx">This switch is past the bank's page limit, so only an aux switch or another switch can trigger it.</div>` : ""}</div>`).join("")).join("");
+  }
+  function changesText() {
+    const l = stepsNow(), out = [`Planned changes: ${M.name}`, `Made from: ${srcName}`, "Type these into the Morningstar Editor, one bank at a time. Back up first. Nothing here has touched the controller."];
+    if (!$("chgwarn").hidden) out.push($("chgwarn").textContent);
+    for (const k of l) { out.push("", `Bank ${k.n}: ${k.name}`); for (const t of k.items) { out.push(`  ${t.where}${t.name ? `, ${t.name}` : ""}`); t.steps.forEach(s => out.push(`    [ ] ${s}`)); if (t.late) out.push("    Note: past the bank's page limit."); } }
+    return out.join("\n") + "\n";
+  }
+
+  /* ---------- the edit window ---------- */
+  const KINDS = {2: "Control a pedal (CC)", 1: "Recall a preset (PC)", 13: "Go to a bank", 14: "Change page", 22: "Flip this switch", 24: "Tap tempo", 27: "Press another switch"};
+  const ACT_PICK = [1, 2, 3, 4, 5, 6, 7, 8, 9], EMPTY = () => ({data: Array(18).fill(0), c: 1, t: 0, a: 0, tg: 2});
+  const wipe = m => { Object.assign(m, EMPTY()); if ("mi" in m) m.mi = ""; };
+  const opts = (l, v) => l.map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(n)}</option>`).join("");
+  const pedalOn = c => { const r = rigs[c]; return (r && pedDb().find(x => x.id === r.pedal)) || null; };
+  const chanList = () => [...Array(16).keys()].map(x => { const c = x + 1, p = pedalOn(c); return [c, `Channel ${c}${p ? `: ${p.model}` : chOnly(c) ? `: ${chOnly(c)}` : ""}`]; });
+  const ccName = (c, n) => { const p = pedalOn(c), r = rigs[c], x = p && PEDALS.ccMap(p, r)[n]; return x ? (r.assigned[n] || r.labels[n] || x.name) : ""; };
+  const ccList = c => { const p = pedalOn(c); return p ? Object.entries(PEDALS.ccMap(p, rigs[c])).map(([n, x]) => [+n, `${ccName(c, n)} (CC ${n})${x.danger ? ", can overwrite or reset" : ""}`]).sort((x, y) => x[0] - y[0]) : []; };
+  const rangeVal = r => r.from === 0 ? 0 : r.to === 127 ? 127 : Math.round((r.from + r.to) / 2);
+  const ccDef = (c, n) => { const p = pedalOn(c); return (p && PEDALS.ccMap(p, rigs[c])[n]) || null; };
+  const onOff = (c, n) => { const x = ccDef(c, n), f = re => { const r = x && x.type === "ranges" && x.ranges.find(z => re.test(z.label)); return r ? rangeVal(r) : null; }; return [f(/^(on|engage)$/i) ?? 127, f(/^(off|bypass)$/i) ?? 0]; };
+  const firstChan = () => { const u = edMsgs().find(m => m.t === 1 || m.t === 2); return u ? u.c : chans[0] || 1; };
+  const edMsgs = () => ed.isBank ? ed.d.bankMsgArray : ed.d.msgArray;
+  function cardHTML(m, s) {
+    const kinds = ed.isBank ? {2: KINDS[2], 1: KINDS[1]} : KINDS, known = m.t in kinds, f = (k, label, inner) => `<label><span>${label}</span>${inner}</label>`, sel = (k, l, v) => `<select data-f="${k}">${opts(l, v)}</select>`, num = (k, v, lo = 0, hi = 127) => `<input type="number" inputmode="numeric" data-f="${k}" value="${v}" min="${lo}" max="${hi}">`;
+    const say = sayLine(m, ed.isBank), whenL = ed.isBank ? Object.entries({1: "On enter", 2: "On exit", 3: "On enter (once)", 4: "On exit (once)"}) : ACT_PICK.map(a => [a, HOW[C.ACTIONS[a]] === C.ACTIONS[a] ? C.ACTIONS[a] : `${HOW[C.ACTIONS[a]]} (${C.ACTIONS[a]})`]);
+    if (!whenL.some(([k]) => +k === m.a)) whenL.push([m.a, ed.isBank ? C.bankWhen(m) : C.ACTIONS[m.a] || `Action ${m.a}`]);
+    let h = f("a", "When", sel("a", whenL, m.a));
+    if (!ed.isBank && (ed.d.toToggle || m.tg !== 2)) h += f("tg", "Toggle position", sel("tg", [[2, "Both"], [0, "1, first press"], [1, "2, next press"], ...(m.tg > 2 ? [[m.tg, C.TOGGLE_POS[m.tg] || m.tg]] : [])], m.tg));
+    h += f("t", "Do this", sel("t", [...(known ? [] : [[m.t, "Keep it as it is"]]), ...Object.entries(kinds)], m.t));
+    if (known && (m.t === 1 || m.t === 2)) h += f("c", "Pedal", sel("c", chanList(), m.c));
+    if (known && m.t === 2) {
+      const l = ccList(m.c), here = l.some(([n]) => n === m.data[0]) && !ed.other.has(s), x = ccDef(m.c, m.data[0]);
+      if (l.length) h += f("cc", "Control", sel("cc", [...l, ["other", "Another CC number"]], here ? m.data[0] : "other")); if (!here) h += f("ccn", "CC number", num("ccn", m.data[0]));
+      if (here && x && x.type === "ranges") { const r = x.ranges.findIndex(z => m.data[1] >= z.from && m.data[1] <= z.to); h += f("rv", "Set it to", sel("rv", [...(r < 0 ? [["", `Value ${m.data[1]}`]] : []), ...x.ranges.map((z, k) => [k, `${z.label} (value ${k === r ? m.data[1] : rangeVal(z)})`])], r < 0 ? "" : r)); }
+      else h += f("v", "Value", num("v", m.data[1]));
+    }
+    if (known && m.t === 1) h += f("pc", "PC number", num("pc", m.data[0]));
+    if (known && !ed.isBank && m.t === 13) h += f("jb", "Bank", sel("jb", [...banks().map((k, i) => [i, `${i + 1}: ${disp(k.bankName || "(no name)")}`]), ["last", "The last bank you used"]], m.data[1] >= 126 ? "last" : m.data[0]));
+    if (known && !ed.isBank && m.t === 14) h += f("pg", "Page", sel("pg", [[1, "Next page"], [2, "Previous page"], ...(m.data[0] > 2 ? [[m.data[0], `Page ${m.data[0] - 2}`]] : [])], m.data[0]));
+    if (known && !ed.isBank && m.t === 27) { const tb = m.data[1] >= 64 ? ed.bi : m.data[0]; h += f("eb", "Bank", sel("eb", banks().map((k, i) => [i, `${i + 1}: ${disp(k.bankName || "(no name)")}`]), tb)) + f("es", "Switch", sel("es", banks()[Math.min(tb, banks().length - 1)].presetArray.map((p, i) => [i, `${C.SWITCHES[i]}: ${disp(p.shortName || "(no name)")}`]), m.data[1] & 63)) + f("ea", "As if you did", sel("ea", [1, 2, 3, 5].map(a => [a, HOW[C.ACTIONS[a]]]).concat([1, 2, 3, 5].includes(m.data[2]) ? [] : [[m.data[2], C.ACTIONS[m.data[2]] || m.data[2]]]), m.data[2])); }
+    return `<div class="edmsg" data-s="${s}"><div class="edmtop"><b>${esc(sayHead(say))}</b><button type="button" class="small" data-e="del" aria-label="Remove message ${s + 1}">Remove</button></div><div class="edf">${h}</div><div class="small dim">Message ${s + 1}<span class="edraw">${esc(rawTail(say))}</span></div></div>`;
+  }
+  const swatch = (n, tx, bg, st, w) => `<span><small class="dim">${w}</small><div style="color:${C.colorCss(tx)};background:${C.colorCss(bg)};--led:${C.colorCss(st)}">${esc(disp(n || "(no name)"))}</div></span>`;
+  const colorOpts = (v, skip) => C.PALETTE.map((n, k) => n ? `<option value="${k}"${k === v ? " selected" : ""}>${k} ${esc(C.colorName(k))}</option>` : "").join("") + (skip ? `<option value="127"${v === 127 ? " selected" : ""}>Keep the previous bank's color</option>` : "") + (C.colorKnown(v) || (skip && v === 127) ? "" : `<option value="${v}" selected>${v} ${esc(C.colorName(v))}*</option>`);
+  function drawEd(focus) {
+    const d = ed.d, ms = edMsgs(), on = ms.map((m, s) => [m, s]).filter(([m]) => m.t), sel = k => `<select data-k="${k}" aria-label="${esc(k)}">${colorOpts(d[k], ed.isBank)}</select>`, open = $("ed").querySelector("details.edcol")?.open;
+    $("edh").textContent = ed.isBank ? `Edit bank ${ed.bi + 1}` : `Edit switch ${C.SWITCHES[ed.i]}`; $("edwhere").textContent = ed.isBank ? "" : `Bank ${ed.bi + 1}: ${disp(banks()[ed.bi].bankName || "(no name)")}`;
+    let h = "";
+    if (ed.isBank) h += `<div class="edf"><label><span>Bank name</span><input data-n="bankName" value="${esc(d.bankName)}" maxlength="32" autocomplete="off"></label>${"pageLimit" in d ? `<label><span>Pages you can reach</span><select data-n="pageLimit">${opts([[0, `All ${M.pages}`], ...[...Array(M.pages).keys()].map(x => [x + 1, `Only ${x + 1}`])], d.pageLimit)}</select></label>` : ""}</div>`;
+    else h += `<div class="edf"><label><span>Name on the screen</span><input data-n="shortName" value="${esc(d.shortName)}" maxlength="32" autocomplete="off"></label><label class="tick"><input type="checkbox" data-n="toToggle"${d.toToggle ? " checked" : ""}><span>Each press flips it on or off (Toggle mode)</span></label>${d.toToggle || d.toggleName ? `<label><span>Name after it flips</span><input data-n="toggleName" value="${esc(d.toggleName)}" maxlength="32" autocomplete="off"></label>` : ""}</div>`;
+    h += `<details class="edcol fold"${open ? " open" : ""}><summary>Colors</summary>` + (ed.isBank ? `<div class="edf"><label><span>Background</span>${sel("backgroundColor")}</label><label><span>Text</span>${sel("textColor")}</label></div>`
+      : `<div class="swatches">${swatch(d.shortName, d.nameColor, d.backgroundColor, d.ledColor, "Off, position 1")}${swatch(d.toggleName || d.shortName, d.nameToggleColor, d.toggleBackgroundColor, d.ledToggleColor, "On, position 2")}</div><div class="colors"><div class="grid"><span></span><span class="hd">Text</span><span class="hd">Background</span><span class="hd">Strip</span><span class="hd">Off</span>${sel("nameColor")}${sel("backgroundColor")}${sel("ledColor")}<span class="hd">On</span>${sel("nameToggleColor")}${sel("toggleBackgroundColor")}${sel("ledToggleColor")}</div></div>`) + `</details>`;
+    h += `<h3>${ed.isBank ? "Sent by the bank itself" : "What it does"}</h3>${on.length ? on.map(([m, s]) => cardHTML(m, s)).join("") : `<p class="dim">Nothing yet. Add something below.</p>`}`;
+    h += `<div class="btns edadd"><span>Add:</span>${ed.isBank ? `<button type="button" data-e="cc">Control a pedal</button><button type="button" data-e="pc">Recall a preset</button>` : `<button type="button" data-e="pair">Turn something on and off</button><button type="button" data-e="cc">Control a pedal</button><button type="button" data-e="pc">Recall a preset</button><button type="button" data-e="jump">Go to a bank</button>`}</div>`;
+    if (ed.pair) { const c = ed.pair.c, l = ccList(c); h += `<div class="edmsg edpair"><b>Turn something on and off</b><div class="edf"><label><span>Pedal</span><select data-p="c">${opts(chanList(), c)}</select></label>${l.length ? `<label><span>Control</span><select data-p="n">${opts(l, ed.pair.n)}</select></label>` : `<label><span>CC number</span><input type="number" inputmode="numeric" data-p="n" value="${ed.pair.n}" min="0" max="127"></label>`}</div><p class="small dim">Adds two messages, value ${onOff(c, ed.pair.n)[0]} on the first press and ${onOff(c, ed.pair.n)[1]} on the next, and turns Toggle mode on.</p><div class="btns"><button type="button" class="pri" data-e="pairok">Add both</button><button type="button" data-e="pairno">Cancel</button></div></div>`; }
+    if (!ed.isBank) h += `<div class="btns edtools"><button type="button" class="small" data-e="copy">Copy this switch</button><button type="button" class="small" data-e="paste"${clip ? "" : " disabled"}>Paste over it</button><button type="button" class="small" data-e="clear">Clear this switch</button></div>`;
+    const bad = [...$("edbody").querySelectorAll('.edmsg[data-s] [aria-invalid="true"]')].map(x => [`[data-s="${x.closest(".edmsg").dataset.s}"] [data-f="${x.dataset.f}"]`, x.value]); // a wrong number stays on screen until it's fixed
+    $("edbody").innerHTML = h; for (const [q, v] of bad) { const x = $("edbody").querySelector(q); if (x) { x.value = v; x.setAttribute("aria-invalid", "true"); } }
+    if (focus) { const x = $("edbody").querySelector(focus); if (x) x.focus(); } $("ederr").hidden = true; $("edask").hidden = true;
+  }
+  function openEd(bi, i) { // i left out = the bank itself
+    if (!canEdit()) return; const isBank = i === undefined; ed = {isBank, bi, i, d: isBank ? pickKeys(banks()[bi], BANK_KEYS) : twin(preset(bi, i)), other: new Set(), pair: null};
+    ed.was = JSON.stringify(ed.d); drawEd(); const x = $("ed"); if (x.showModal) x.showModal(); else x.setAttribute("open", ""); x.scrollTop = 0; $("edbody").scrollTop = 0;
+  }
+  function closeEd() { ed = null; const x = $("ed"); if (x.close) x.close(); else x.removeAttribute("open"); }
+  function leaveEd() { if (ed && JSON.stringify(ed.d) !== ed.was) { $("edask").hidden = false; $("edkeep").focus(); } else closeEd(); }
+  function saveEd() {
+    const d = ed.d, bad = []; for (const k of ed.isBank ? ["bankName"] : ["shortName", "toggleName"]) if (/[^\x20-\x7e]/.test(d[k])) bad.push("Names can use plain keyboard characters only, no accents or emoji.");
+    if ([...$("edbody").querySelectorAll(".edmsg[data-s] input[type=number]")].some(x => !okNum(x))) bad.push("CC, PC and value fields need a whole number from 0 to 127.");
+    if (ed.pair) bad.push("Finish or cancel the on and off pair first.");
+    if (bad.length) { $("ederr").textContent = [...new Set(bad)].join(" "); $("ederr").hidden = false; $("edask").hidden = true; return; }
+    const {bi, i, isBank} = ed, same = JSON.stringify(d) === ed.was; closeEd(); if (same) return;
+    commit(`${bi}/${isBank ? "bank" : i}`, d); if (!isBank) { selSlot = i % M.per_page; look = {bi, i, saved: true}; document.body.classList.remove("try"); draw(); } $("now").scrollIntoView({block: "nearest"});
+  }
+  function addMsg(o) { const l = edMsgs(), s = l.findIndex(m => !m.t); if (s < 0) { $("ederr").textContent = `All ${l.length} message slots are used. Remove one first.`; $("ederr").hidden = false; return -1; } Object.assign(l[s], EMPTY(), {a: 1}, o, {data: [...o.data, ...Array(18 - o.data.length).fill(0)]}); return s; }
+  function edClick(e) {
+    const x = e.target.closest("[data-e]"); if (!x) return; const k = x.dataset.e, c = firstChan(), cc1 = c2 => (ccList(c2)[0] || [0])[0]; let s = null;
+    if (k === "del") { s = +x.closest(".edmsg").dataset.s; wipe(edMsgs()[s]); ed.other.delete(s); x.closest(".edmsg").remove(); return drawEd("[data-e=cc]"); }
+    if (k === "cc") s = addMsg({t: 2, c, data: [cc1(c), onOff(c, cc1(c))[0]]}); if (k === "pc") s = addMsg({t: 1, c, data: [0]}); if (k === "jump") s = addMsg({t: 13, data: [0, 0, 6]});
+    if (k === "pair") { ed.pair = {c, n: cc1(c)}; return drawEd("[data-p=c]"); } if (k === "pairno") { ed.pair = null; return drawEd("[data-e=pair]"); }
+    if (k === "pairok") { const n = +ed.pair.n, v = onOff(ed.pair.c, n); if (!Number.isInteger(n) || n < 0 || n > 127) return; if (edMsgs().filter(m => !m.t).length < 2) { $("ederr").textContent = "This needs two free message slots. Remove a message first."; $("ederr").hidden = false; return; }
+      s = addMsg({t: 2, c: ed.pair.c, tg: 0, data: [n, v[0]]}); addMsg({t: 2, c: ed.pair.c, tg: 1, data: [n, v[1]]}); ed.d.toToggle = true; ed.pair = null; }
+    if (k === "copy") { clip = JSON.stringify(ed.d); x.textContent = "Copied"; $("edbody").querySelector("[data-e=paste]").disabled = false; return; }
+    if (k === "paste") { const z = JSON.parse(clip), keep = pickKeys(ed.d, ["presetNum", "bankNum", "isExp"]); ed.d = {...z, ...keep}; ed.other = new Set(); return drawEd("[data-n=shortName]"); }
+    if (k === "clear") { ed.d.shortName = ed.d.toggleName = ""; ed.d.toToggle = false; ed.d.msgArray.forEach(m => wipe(m)); ed.other = new Set(); return drawEd("[data-n=shortName]"); }
+    if (s !== null && s >= 0) { drawEd(`[data-s="${s}"] [data-f=${k === "jump" ? "jb" : "c"}]`); const y = $("edbody").querySelector(`[data-s="${s}"]`); if (y) y.scrollIntoView({block: "nearest"}); }
+  }
+  // Typing never redraws the window, so the next tap always lands
+  const okNum = t => t.value !== "" && Number.isInteger(+t.value) && +t.value >= 0 && +t.value <= 127;
+  function edInput(e) {
+    const t = e.target; if (t.dataset.n && t.type !== "checkbox" && t.tagName === "INPUT") { ed.d[t.dataset.n] = t.value; return; }
+    if (t.type !== "number") return; if (t.dataset.p) { ed.pair.n = t.value; return; }
+    const box = t.closest(".edmsg"), m = edMsgs()[+box.dataset.s]; t.setAttribute("aria-invalid", String(!okNum(t))); if (!okNum(t)) return;
+    m.data[{ccn: 0, pc: 0, v: 1}[t.dataset.f]] = +t.value; const say = sayLine(m, ed.isBank); box.querySelector("b").textContent = sayHead(say); box.querySelector(".edraw").textContent = rawTail(say);
+  }
+  const sayHead = l => [l.who, l.what].filter(Boolean).join(": "), rawTail = l => l.raw ? ` · ${l.raw}` : "";
+  function edChange(e) {
+    const t = e.target, v = t.value; if (t.dataset.n) { ed.d[t.dataset.n] = t.type === "checkbox" ? t.checked : t.dataset.n === "pageLimit" ? +v : v; if (t.tagName === "INPUT" && t.type !== "checkbox") return; return drawEd(`[data-n=${t.dataset.n}]`); }
+    if (t.dataset.k) { ed.d[t.dataset.k] = +v; return drawEd(`[data-k=${t.dataset.k}]`); }
+    if (t.dataset.p) { if (t.type === "number") return; if (t.dataset.p === "c") { ed.pair.c = +v; ed.pair.n = (ccList(+v)[0] || [0])[0]; } else ed.pair.n = v; return drawEd(`[data-p=${t.dataset.p}]`); }
+    const f = t.dataset.f; if (!f) return; const s = +t.closest(".edmsg").dataset.s, m = edMsgs()[s], dd = m.data, whole = +v; if (t.type === "number") return; // edInput has it
+    const setCC = n => { dd[0] = n; const x = ccDef(m.c, n); if (x && x.type === "ranges" && !x.ranges.some(z => dd[1] >= z.from && dd[1] <= z.to)) dd[1] = rangeVal(x.ranges[x.ranges.length - 1]); if (x && x.type === "trigger") dd[1] = 127; };
+    if (f === "a" || f === "tg") m[f] = +v;
+    if (f === "t") { const c = m.t === 1 || m.t === 2 ? m.c : firstChan(); m.t = +v; m.data = Array(18).fill(0); m.c = 1; ed.other.delete(s); if (m.t === 2) { m.c = c; const n = (ccList(c)[0] || [0])[0]; m.data[0] = n; m.data[1] = onOff(c, n)[0]; } if (m.t === 1) m.c = c; if (m.t === 13) m.data[2] = 6; if (m.t === 14) m.data[0] = 1; if (m.t === 27) { m.data[0] = ed.bi; m.data[2] = 1; } }
+    if (f === "c") { m.c = whole; ed.other.delete(s); if (m.t === 2 && ccList(whole).length && !ccDef(whole, dd[0])) { setCC(ccList(whole)[0][0]); } }
+    if (f === "cc") { if (v === "other") ed.other.add(s); else { ed.other.delete(s); setCC(whole); } } if (f === "rv" && v !== "") dd[1] = rangeVal(ccDef(m.c, dd[0]).ranges[whole]);
+    if (f === "jb") { dd[0] = v === "last" ? 0 : whole; dd[1] = v === "last" ? 126 : 0; dd[2] = 6; } if (f === "pg") dd[0] = whole;
+    if (f === "eb") { dd[1] &= 63; dd[0] = whole; } if (f === "es") { if (dd[1] >= 64) dd[0] = ed.bi; dd[1] = whole; } if (f === "ea") dd[2] = whole;
+    drawEd(`[data-s="${s}"] [data-f="${f === "cc" && v === "other" ? "ccn" : f}"]`);
   }
 
   /* ---------- running messages ---------- */
@@ -1582,44 +1787,22 @@ const UI = (() => {
       : `<div class="help">Nothing sent yet. Press a switch.</div>`;
   }
   const chipName = (c, n, v) => { const x = plain({t: n < 0 ? 1 : 2, c, data: n < 0 ? [v] : [n, v]}, false); return x ? `<b>${esc(x.text.replace(/^[^:]*: /, ""))}</b> ` : ""; };
-  function drawColors() {
-    const grid = $("colGrid"), lab = $("colSel");
-    const {bi, i} = colAt, s0 = preset(bi, i); $("colBank").value = bi;
-    $("colSw").innerHTML = banks()[bi].presetArray.map((p, k) => `<option value="${k}">${C.SWITCHES[k]}: ${esc(disp(p.shortName || "(no name)"))}</option>`).join(""); $("colSw").value = i;
-    const key = `${bi + 1}/${C.SWITCHES[i]}`, o = colorStore[key] || {};
-    const cur = {off: {text: o.off?.text ?? s0.nameColor, bg: o.off?.bg ?? s0.backgroundColor, strip: o.off?.strip ?? s0.ledColor},
-      on: {text: o.on?.text ?? s0.nameToggleColor, bg: o.on?.bg ?? s0.toggleBackgroundColor, strip: o.on?.strip ?? s0.ledToggleColor}};
-    lab.textContent = "Off is the switch in position 1. On is the switch toggled, position 2.";
-    $("colShow").innerHTML = [["off", s0.shortName, "Off"], ["on", s0.toggleName || s0.shortName, "On"]].map(([p, n, w]) => `<span><small class="dim">${w}</small><div style="color:${C.colorCss(cur[p].text)};background:${C.colorCss(cur[p].bg)};--led:${C.colorCss(cur[p].strip)}">${esc(disp(n || "(no name)"))}</div></span>`).join("");
-    const opt = v => C.PALETTE.map((n, k) => n ? `<option value="${k}"${k === v ? " selected" : ""}>${k} ${esc(C.colorName(k))}</option>` : "").join("") + (C.colorKnown(v) ? "" : `<option value="${v}" selected>${v} ${esc(C.colorName(v))}*</option>`);
-    const K = [["text", "Text"], ["bg", "Background"], ["strip", "Strip"]];
-    grid.innerHTML = `<span></span>${K.map(k => `<span class="hd">${k[1]}</span>`).join("")}` +
-      ["off", "on"].map(p => `<span class="hd">${p === "off" ? "Off" : "On"}</span>` + K.map(k => `<select data-p="${p}" data-k="${k[0]}" aria-label="${p} ${k[1]}">${opt(cur[p][k[0]])}</select>`).join("")).join("");
-  }
-  let colAt = {bi: 0, i: 0};
-  function saveColors() { if (sample) return; try { localStorage.setItem("msColors", JSON.stringify(colorStore)); } catch (e) {} }
-
   /* ---------- start ---------- */
-  function start(d) {
-    D = d; M = C.modelOf(d); b = 0; page = 0; tog = {}; lastLoc = null; bpm = 120; taps = []; lastPressed = null;
+  function start(d, keep) { // keep = same rig again, with its edits
+    if (!keep) { O = d; D = workOn(d); loadEdits(); } M = C.modelOf(D); b = 0; page = 0; tog = {}; lastLoc = null; bpm = 120; taps = []; lastPressed = null;
     ranOnce = {}; booted = false; expPos = {}; expMask = {}; firstMove = {}; sent = {}; selSlot = null; bankCol = {bg: 0, tx: 7};
     try { const v = d.data.controller_settings.data.controller_settings.data.longPressTime; longMs = v > 0 ? v * 100 : 600; } catch (e) { longMs = 600; }
-    try { colorStore = sample ? {} : JSON.parse(localStorage.getItem("msColors") || "{}"); } catch (e) { colorStore = {}; }
     const verified = C.DECODE_VERIFIED.has(d.deviceModel);
     $("simwarn").hidden = verified; $("simwarn").textContent = "Message names use rules proven on the MC6 Pro only. Compare them with the Editor.";
-    const inUse = (x, i) => x.presetArray.some(p => C.active(p.msgArray).length) || C.active(g(x, "bankMsgArray", [])).length;
-    $("bank").innerHTML = banks().map((x, i) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}${inUse(x, i) ? "" : " (empty)"}</option>`).join("");
-    const usedB = banks().map((x, i) => [x, i]).filter(([x, i]) => inUse(x, i));
-    $("sheetbank").innerHTML = `<option value="all">All banks in use (${usedB.length})</option>` + usedB.map(([x, i]) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}</option>`).join("");
-    $("stagebank").innerHTML = $("sheetbank").innerHTML;
+    $("sheetbank").innerHTML = $("stagebank").innerHTML = ""; bankLists();
     $("sheetnote").textContent = verified ? "Every message on every switch, decoded. Use it to check what's on your controller, or hand it to Claude."
       : "Message names here use rules proven on the MC6 Pro only. Compare bank 1 with the Editor before trusting this sheet.";
     $("rules").innerHTML = SIM.RULES.map(r => `<li>${esc(r)}</li>`).join("");
-    $("log").innerHTML = ""; loadRigs(); act = look = null; lastSaid = {}; nowHTML = lightsHTML = ""; findChannels(); $("q").value = ""; colAt = {bi: 0, i: 0};
+    $("log").innerHTML = ""; loadRigs(); act = look = null; lastSaid = {}; nowHTML = lightsHTML = ""; findChannels(); $("q").value = "";
     buildController(); buildExp();
     $("app").hidden = false;
     note(`Power on · ${M.name}`); gotoBank(0, 0); touched = new Set(); draw();
-    $("colBank").innerHTML = $("bank").innerHTML; drawColors();
+    $("subChg").hidden = $("editrow").hidden = !canEdit(); drawChanges();
     drawSheet(); drawChecks(); prompt(); drawCompare(); loadSet(); drawSearch(); drawPedals(); $("stage").innerHTML = ""; if (stageOn()) drawStage();
   }
 
@@ -1677,7 +1860,7 @@ const UI = (() => {
     const pages = []; for (let q = 0; q * per < bk.presetArray.length; q++) { const set = bk.presetArray.slice(q * per, q * per + per); if (set.some(C.stageUsed)) pages.push([q, set]); }
     for (const [q, set] of pages) h += (pages.length > 1 || q ? `<div class="stpg">Page ${q + 1}${lim && q >= lim ? " (past this bank's page limit: aux switches or Engage Preset only)" : ""}</div>` : "") +
       `<div class="stgrid" style="grid-template-columns:repeat(${half},minmax(0,1fr))">${[...set.slice(half), ...set.slice(0, half)].map(p => stageCell(p, 32)).join("")}</div>`;
-    return h + `<footer>${esc(M.name)} · ${esc(srcName)} · Preview of the backup file, not proof. Test on your controller.</footer>`;
+    return h + `<footer>${esc(M.name)} · ${esc(srcName)}${Object.keys(edits).length ? " plus your edits on the page" : ""} · Preview of the backup file, not proof. Test on your controller.</footer>`;
   }
   function drawStage() {
     const host = $("stage"), v = $("stagebank").value; host.innerHTML = "";
@@ -1753,9 +1936,9 @@ el.innerHTML = stagePage(bk, i);
   function goTab(t) {
     const s = document.querySelector(`#subs [data-t="${t}"]`), gr = s.dataset.g; GROUP_AT[gr] = t;
     document.querySelectorAll("#tabs button").forEach(x => { const on = x.dataset.g === gr; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
-    document.querySelectorAll("#subs button").forEach(x => { x.hidden = x.dataset.g !== gr; x.classList.toggle("on", x === s); if (x === s) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+    document.querySelectorAll("#subs button").forEach(x => { x.hidden = x.dataset.g !== gr || (x === $("subChg") && !canEdit()); x.classList.toggle("on", x === s); if (x === s) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
     $("subs").hidden = gr === "play"; document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t));
-    document.body.classList.toggle("printstage", t === "stage"); if (t === "stage") drawStage(); if (t === "sim" && D) draw(); // text is measured on screen, so draw again once it shows
+    document.body.classList.toggle("printstage", t === "stage"); document.body.classList.toggle("printchg", t === "changes"); if (O) drawChanges(); if (t === "stage") drawStage(); if (t === "sim" && D) draw(); // text is measured on screen, so draw again once it shows
   }
   function openLook(k) { const i = page * M.per_page + k; selSlot = k; look = {bi: b, i}; draw(); }
   function openSwitch(bi, i) { goTab("sim"); $("q").value = ""; drawSearch(); $("q").blur(); visit(bi, "Opened from the page", i === undefined ? 0 : Math.floor(i / M.per_page)); if (i !== undefined) { selSlot = i % M.per_page; look = {bi, i}; flash(bi, i); } draw(); scrollTo(0, 0); }
@@ -1774,7 +1957,7 @@ el.innerHTML = stagePage(bk, i);
     let h = "", lv = 0; const n1 = gig.filter(x => x.level === 1).length;
     const n2 = gig.filter(x => x.level === 2).length, sure = C.DECODE_VERIFIED.has(D.deviceModel);
     $("badge").hidden = !n1 && !(sure && !n1); $("badge").className = "badge" + (n1 ? "" : " good"); $("badge").textContent = n1 || "✓"; $("badge").setAttribute("aria-label", n1 ? `${n1} to fix` : "nothing urgent");
-    h += `<div class="verdict ${n1 ? "bad" : sure ? "ok" : "warn"}"><b class="v">${n1 ? `Fix ${n1} thing${n1 === 1 ? "" : "s"} first` : sure ? "Ready to gig" : "Compare bank 1 first"}</b><p>${n1 ? "Worst first below." : sure ? (n2 ? `Nothing urgent in this file. ${n2} thing${n2 === 1 ? " is" : "s are"} worth a look.` : "No problems found in this file.") : `Nothing urgent found, but message names are proven on the MC6 Pro only.`} <span class="small">This can't check cables, power or your pedals, so still run through the set on the controller.</span></p>${n1 + n2 ? `<div class="btns gigbtn"><button type="button" class="small" data-g="all">Copy a prompt to fix ${n1 ? "the urgent ones" : "these"}</button><span class="small dim" id="gigCopied"></span></div>` : ""}</div>`;
+    h += `<div class="verdict ${n1 ? "bad" : sure ? "ok" : "warn"}"><b class="v">${n1 ? `Fix ${n1} thing${n1 === 1 ? "" : "s"} first` : sure ? "Ready to gig" : "Compare bank 1 first"}</b><p>${n1 ? "Worst first below." : sure ? (n2 ? `Nothing urgent in this file. ${n2} thing${n2 === 1 ? " is" : "s are"} worth a look.` : "No problems found in this file.") : `Nothing urgent found, but message names are proven on the MC6 Pro only.`} <span class="small">This can't check cables, power or your pedals, so still run through the set on the controller.${Object.keys(edits).length ? " It includes the changes you made on this page." : ""}</span></p>${n1 + n2 ? `<div class="btns gigbtn"><button type="button" class="small" data-g="all">Copy a prompt to fix ${n1 ? "the urgent ones" : "these"}</button><span class="small dim" id="gigCopied"></span></div>` : ""}</div>`;
     gig.forEach((x, k) => {
       if (x.level !== lv) { lv = x.level; h += lv === 3 ? `<details class="fine"><summary>${LEVEL[lv][0]} (${gig.filter(z => z.level === 3).length})</summary>` : `<h3>${LEVEL[lv][0]}</h3>`; }
       const li = p => `<li>${p.bank === undefined ? "" : `<button type="button" class="lnk" data-b="${p.bank}" data-i="${p.i ?? ""}">${esc(disp(p.where))}</button>`}${p.detail ? `${p.bank === undefined ? "" : ": "}${esc(p.detail)}` : ""}</li>`;
@@ -1840,7 +2023,7 @@ el.innerHTML = stagePage(bk, i);
   }
 
   /* ---------- sheet, checks, prompt (unchanged from the draft) ---------- */
-  function sheetText() { const v = $("sheetbank").value; return C.sheetMarkdown(D, v === "all" ? undefined : +v); }
+  function sheetText() { const v = $("sheetbank").value; return (Object.keys(edits).length ? "Includes edits made on the page that are not in the backup file.\n\n" : "") + C.sheetMarkdown(D, v === "all" ? undefined : +v); }
   function drawSheet() {
     const v = $("sheetbank").value, only = v === "all" ? undefined : +v, per = M.per_page;
     let h = "";
@@ -1869,7 +2052,7 @@ el.innerHTML = stagePage(bk, i);
     h = h.replace(/<div class="box small">Banks you can reach/, () => drawGig() + `<div class="box small">Banks you can reach`);
     $("checks").innerHTML = h;
   }
-  function prompt() { if (!D) return; if (sample) { $("ptext").value = "Open your own backup first. This tab writes a prompt about your controller, and the sample rig isn't yours."; return; } $("ptext").value = C.prompt(D, {fw: $("fw").value, browser: $("browser").value, goal: $("goal").value, pedals: $("pedals").value}); }
+  function prompt() { if (!D) return; if (sample) { $("ptext").value = "Open your own backup first. This tab writes a prompt about your controller, and the sample rig isn't yours."; return; } $("ptext").value = C.prompt(O, {fw: $("fw").value, browser: $("browser").value, goal: $("goal").value, pedals: $("pedals").value}); }
   function copy(text) {
     const done = () => { $("copied").textContent = "Copied."; setTimeout(() => $("copied").textContent = "", 2500); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done)); else fallback(text, done);
@@ -1882,7 +2065,7 @@ el.innerHTML = stagePage(bk, i);
     $("btnFile").onclick = () => fileOpen($("status").hidden); $("btnSheet").onclick = () => { copy(sheetText()); const x = $("btnSheet"); x.textContent = "Copied"; setTimeout(() => { x.textContent = "Copy sheet as text"; }, 2500); };
     const midi = on => { document.body.classList.toggle("midi", on); $("midi").hidden = !on; $("btnMidi").setAttribute("aria-expanded", String(on)); $("btnMidi").textContent = on ? "Hide MIDI" : "Show MIDI"; try { localStorage.setItem("msMidi", on ? "1" : ""); } catch (e) {} };
     $("btnMidi").onclick = () => midi($("midi").hidden); try { if (localStorage.getItem("msMidi")) midi(true); } catch (e) {}
-    $("now").onclick = e => { const x = e.target.closest("[data-look]"); if (!x) return; const k = x.dataset.look; if (k === "x") { look = null; selSlot = null; } else if (k === "s") look = {bi: act.bi, i: act.i}; else { colAt = {bi: look.bi, i: look.i}; goTab("colors"); drawColors(); scrollTo(0, 0); return; } draw(); };
+    $("now").onclick = e => { const x = e.target.closest("[data-look]"); if (!x) return; const k = x.dataset.look; if (k === "x") { look = null; selSlot = null; } else if (k === "s") look = {bi: act.bi, i: act.i}; else { const x = look || act; openEd(x.bi, x.i); return; } draw(); };
     $("lights").onclick = e => { const x = e.target.closest("[data-c]"); if (x) { $("q").value = `ch ${x.dataset.c}`; drawSearch(); $("foundbox").scrollIntoView({block: "nearest"}); } };
     $("qClear").onclick = () => { $("q").value = ""; drawSearch(); }; $("q").onkeydown = e => { if (e.key === "Escape") { $("q").value = ""; drawSearch(); } };
     $("keyhelp").onclick = e => { if (e.target.id === "addAux") goTab("aux"); };
@@ -1896,14 +2079,14 @@ el.innerHTML = stagePage(bk, i);
     ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
     // Drop a file anywhere. On the compare tab, a drop on one of the two boxes fills that box
     const side = e => e.target.closest && e.target.closest("[data-side]"), files = e => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files"); let deep = 0;
-    const over = on => document.body.classList.toggle("over", on && !$("loader").open && !$("preload"));
+    const over = on => document.body.classList.toggle("over", on && !$("loader").open && !ed && !$("preload"));
     window.addEventListener("dragenter", e => { if (files(e)) { deep++; over(!side(e)); } }); window.addEventListener("dragleave", e => { if (files(e) && --deep <= 0) { deep = 0; over(false); } });
     window.addEventListener("dragover", e => e.preventDefault());
     window.addEventListener("drop", e => { e.preventDefault(); deep = 0; over(false); const f = e.dataTransfer && e.dataTransfer.files[0], s = side(e); if (!f) return; if (s) pickCompare(s.dataset.side, f); else if (!$("preload")) load(f); });
     $("bank").onchange = () => visit(+$("bank").value, "Picked from the list");
     $("pgUp").onclick = () => pageBtn(1); $("pgDn").onclick = () => pageBtn(-1);
     $("cmbUp").onclick = () => combo(1); $("cmbDn").onclick = () => combo(-1);
-    $("btnPower").onclick = () => start(D);
+    $("btnPower").onclick = () => start(D, true);
     $("btnClear").onclick = () => { $("log").innerHTML = ""; };
     $("sheetbank").onchange = drawSheet;
     $("stagebank").onchange = drawStage; $("btnPrint").onclick = () => window.print();
@@ -1920,20 +2103,19 @@ el.innerHTML = stagePage(bk, i);
     $("btnPlay").onclick = play; $("rhExit").onclick = stopPlay; $("rhPrev").onclick = () => step(-1); $("rhNext").onclick = () => { if (set[setAt] !== b) visit(set[setAt], "Your set"); else step(1); }; $("rhPage").onclick = () => pageBtn(1);
     document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stopPlay(); });
     document.addEventListener("keydown", e => { if (!playing) return; if (e.key === "Escape") return stopPlay(); const f = {ArrowRight: "rhNext", ArrowDown: "rhNext", PageDown: "rhNext", ArrowLeft: "rhPrev", ArrowUp: "rhPrev", PageUp: "rhPrev"}[e.key]; if (f) { e.preventDefault(); if (!$(f).disabled) $(f).click(); } });
+    $("chgSee").onclick = () => { goTab("changes"); scrollTo(0, 0); }; $("chgUndo").onclick = undoEdit; $("edBank").onclick = () => openEd(b);
+    $("chgCopy").onclick = () => { copy(changesText()); $("chgCopied").textContent = "Copied."; setTimeout(() => $("chgCopied").textContent = "", 2500); }; $("chgPrint").onclick = () => window.print();
+    $("chgClear").onclick = () => { $("chgsure").hidden = false; $("chgNo").focus(); }; $("chgNo").onclick = () => { $("chgsure").hidden = true; }; $("chgYes").onclick = () => { $("chgsure").hidden = true; undo.push(JSON.stringify(edits)); ticked = new Set(); setEdits({}); };
+    $("chglist").addEventListener("change", e => { const y = e.target.dataset.y; if (!y) return; if (e.target.checked) ticked.add(y); else ticked.delete(y); saveEdits(); const x = scrollY; drawChanges(); const z = [...$("chglist").querySelectorAll("[data-y]")].find(q => q.dataset.y === y); if (z) z.focus({preventScroll: true}); scrollTo(0, x); });
+    $("edbody").addEventListener("click", edClick); $("edbody").addEventListener("input", edInput); $("edbody").addEventListener("change", edChange); $("edSave").onclick = saveEd; $("edCancel").onclick = $("edX").onclick = leaveEd; $("eddrop").onclick = closeEd; $("edkeep").onclick = () => { $("edask").hidden = true; };
+    $("ed").addEventListener("cancel", e => { e.preventDefault(); leaveEd(); }); $("ed").addEventListener("close", () => { ed = null; });
     $("cmpSwap").onclick = () => { cmp = {old: cmp.new, new: cmp.old}; drawCompare(); };
     $("cmpCopy").onclick = () => { copy(cmpText); $("cmpCopied").textContent = "Copied."; setTimeout(() => $("cmpCopied").textContent = "", 2500); };
     ["auxModel", "auxConn", "auxCount", "auxSide"].forEach(id => $(id).addEventListener("change", () => { if (D) auxChanged(); }));
-    $("colBank").onchange = () => { colAt = {bi: +$("colBank").value, i: 0}; drawColors(); }; $("colSw").onchange = () => { colAt.i = +$("colSw").value; drawColors(); };
-    $("colGrid").addEventListener("change", e => { const s = e.target, k = `${colAt.bi + 1}/${C.SWITCHES[colAt.i]}`;
-      colorStore[k] = colorStore[k] || {}; colorStore[k][s.dataset.p] = colorStore[k][s.dataset.p] || {}; colorStore[k][s.dataset.p][s.dataset.k] = +s.value; saveColors(); draw(); drawColors(); });
-    $("colReset").onclick = () => { delete colorStore[`${colAt.bi + 1}/${C.SWITCHES[colAt.i]}`]; saveColors(); draw(); drawColors(); };
-    $("colCopy").onclick = () => { const ta = $("colOut"); const names = {text: "name color", bg: "background", strip: "LED/strip"};
-      const lines = Object.keys(colorStore).sort().flatMap(k => ["off", "on"].flatMap(p => Object.entries((colorStore[k] || {})[p] || {}).map(([x, v]) => `Bank ${k.split("/")[0]} switch ${k.split("/")[1]}, ${p === "off" ? "Pos 1" : "toggled"} ${names[x]}: ${v} ${C.colorName(v)}`)));
-      ta.hidden = false; ta.value = lines.join("\n") || "No color changes yet."; copy(ta.value); };
     document.querySelectorAll("#tabs button").forEach(t => t.onclick = () => { goTab(GROUP_AT[t.dataset.g] || document.querySelector(`#subs [data-g="${t.dataset.g}"]`).dataset.t); scrollTo(0, 0); });
     document.querySelectorAll("#subs button").forEach(t => t.onclick = () => { goTab(t.dataset.t); t.scrollIntoView({block: "nearest", inline: "nearest"}); });
     goTab("sim");
-    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (playing || $("loader").open || !$("t-sim").classList.contains("on")) return; if (e.key === "Escape" && look) { look = null; selSlot = null; draw(); return; } const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
+    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (playing || $("loader").open || $("ed").open || !$("t-sim").classList.contains("on")) return; if (e.key === "Escape" && look) { look = null; selSlot = null; draw(); return; } const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
     document.addEventListener("keyup", e => { const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.up(); } });
     const pre = document.getElementById("preload");
     if (pre) {
