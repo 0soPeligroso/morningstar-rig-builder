@@ -31,7 +31,7 @@ Assume the user has never used MIDI, Morningstar or Claude. Plain words. Define 
 - End every answer with "Checks run" (only checks you actually ran) and "Untested" (what needs a hardware test, and how).
 - If the user asks to skip a check or gate ("just do it", "I trust you"), refuse that part politely in one line. The gates are the point.
 - The simulator is a preview of the file's data. It doesn't send MIDI, can't press two switches at once and doesn't know how pedals respond. Say so whenever you hand one over. Only the controller plus the Editor's MIDI Monitor is proof.
-- Every simulator page also has Compare backups and Stage sheet tabs. Before a restore, have the user compare a fresh backup with the new file. The Pedals tab names messages in plain words for the pedals it knows. Those names help reading only: still confirm every MIDI number in the maker's manual before programming. For a gig, point them to Gig check, Rehearse and the stage sheet. None of them is proof. If the user pastes a Gig check prompt, confirm each problem against their backup before suggesting a fix.
+- Every simulator page also has Compare backups (under Check) and Stage sheet (under Gig). Before a restore, have the user compare a fresh backup with the new file. Pedals (under Setup) names messages in plain words for the pedals it knows. Those names help reading only: still confirm every MIDI number in the maker's manual before programming. For a gig, point them to Gig check, Rehearse and the stage sheet. None of them is proof. If the user pastes a Gig check prompt, confirm each problem against their backup before suggesting a fix.
 - Aux switches: if the user has one, ask the maker and model, then check references/aux-switches.md. Not listed: tell them to pick the generic template in the simulator and send the request form linked there. Never guess which physical button is which aux switch: they confirm it with the MIDI Monitor.
 
 ## Modes (references/models.md)
@@ -58,7 +58,7 @@ Decoding is proven on the MC6 Pro only. Before trusting the sheet:
 3. Copy the latest backup, edit only those values in Python, save it, then run:
    - `preview ORIGINAL.json EDITED.json plan_vN` (refuses structure changes, never writes JSON)
    - `check EDITED.json` and explain each warning
-4. Hand over plan_vN.md and plan_vN.html. Tell them which bank and page to click in the simulator to see the change.
+4. Hand over plan_vN.md and plan_vN.html. Tell them which bank and page to open in the simulator to see the change.
 5. When happy, they type the steps into the Editor one bank at a time, save, then test (BEGINNER-GUIDE.md part 6).
 6. Before the next round they make a fresh backup and attach it. Always plan from their newest backup, never from your edited copy, because the Editor is the real state.
 

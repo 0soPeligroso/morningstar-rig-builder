@@ -80,7 +80,7 @@ Only use numbers from the manuals I attached or the makers' official sites, with
 1. Tell Claude what you want changed, in plain words. Example: "Bank 2, switch C: turn my delay on and off."
 2. Claude restates it. Reply "yes" only if it's right.
 3. Claude gives you two files:
-   - **plan_vN.html**: the simulator with your change. Open it, pick the bank, click the switch, read the log.
+   - **plan_vN.html**: the simulator with your change. Open it, pick the bank, press the switch, and read what it does. Show MIDI has the exact messages.
    - **plan_vN.md**: the exact steps to type into the Editor.
 4. Not right? Say what's wrong and repeat. Nothing has touched your controller yet.
 5. Right? Type the steps into the Editor, one bank at a time, and save.

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>v3.8 Morningstar rig viewer (free, read-only)</title>
+<title>v4.0 Morningstar rig viewer (free, read-only)</title>
 <style>
-:root{color-scheme:dark;--bg:#111317;--panel:#191c22;--line:#2c313b;--text:#e7e9ee;--dim:#8c94a3;--dimmer:#5d6573;--accent:#f2a33a;--link:#6aa9ff;--ok:#5ee08a;--warnc:#ffcc4d;--badc:#ff6363;
+:root{color-scheme:dark;--bg:#111317;--panel:#191c22;--line:#2c313b;--text:#e7e9ee;--dim:#8c94a3;--dimmer:#8790a0;--accent:#f2a33a;--link:#6aa9ff;--ok:#5ee08a;--warnc:#ffcc4d;--badc:#ff6363;
 --warn:#3a3218;--warnline:#7a6420;--bad:#3a1818;--badline:#8a3030;--okbg:#163018;--okline:#2f7a3a;
 --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -180,58 +180,190 @@ body.printstage #stage{overflow:visible;margin:0}body.printstage .stage-page{mar
 .logbox tr.new td{animation:hl .8s ease-out}@keyframes hl{from{background:rgba(242,163,58,.18)}to{background:transparent}}
 details{border-top:1px solid var(--line);padding-top:8px}details summary{cursor:pointer;font-weight:600}
 details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
+/* ---------- v4 layout: controller first ---------- */
+body{padding-bottom:env(safe-area-inset-bottom)}button{touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:0 20px 20px}
+.top{max-width:1280px;margin:0 auto;padding:12px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.top h1{font-size:24px;line-height:1.2;margin:0}.pitch{margin:0;color:#c4cad5;font-size:14px}
+.filebar{display:flex;gap:8px;align-items:center;min-width:0}
+#btnFile{display:flex;align-items:center;gap:8px;min-width:0;max-width:380px;background:none;font-size:14px;min-height:40px}#fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--dim)}.pill:empty{display:none}
+.pill.ok{background:var(--okbg);border-color:var(--okline);color:var(--ok)}.pill.warn{background:var(--warn);border-color:var(--warnline);color:var(--warnc)}.pill.bad{background:var(--bad);border-color:var(--badline);color:#ffb0b0}
+.pri{background:var(--accent);border-color:var(--accent);color:#1a1204;font-weight:700}.pri:hover{background:#ffb95c}.big{font-size:20px;padding:14px 28px;margin:6px 0}#btnLoad{min-height:40px;white-space:nowrap}
+.tabs{gap:4px;margin:0;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 20px 7px;font-size:17px;font-weight:600;color:#b4bbc8}.tabs button:hover{color:#fff}.tabs button.on{background:none;border-color:var(--accent);color:#fff}
+.badge{display:inline-block;min-width:20px;font-size:12px;line-height:20px;border-radius:10px;text-align:center;font-weight:700;background:#d43d3d;color:#fff;padding:0 5px}.badge.good{background:var(--okline)}
+.subs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}.subs button{border-radius:999px;font-size:14px;padding:6px 14px}.subs button.on{background:#e7e9ee;color:#111317;border-color:#e7e9ee;font-weight:600}
+.tab>h2:first-child{margin:18px 0 4px;font-size:22px}
+.navrow{margin:12px 0}.navrow select{max-width:240px;font-weight:600}.navrow button,.navrow select,.navrow input{min-height:40px}.find{margin-left:auto}.find input{width:270px!important;font-size:15px!important}
+.foundtop{display:flex;justify-content:space-between;align-items:center;gap:10px}#foundbox{max-height:60vh;overflow:auto}
+.play{display:grid;grid-template-columns:minmax(0,580px) minmax(0,1fr);grid-template-areas:"ctl now" "ctl lights" "ctl midi";grid-template-rows:auto auto 1fr;gap:14px 24px;align-items:start}
+.ctlcol{grid-area:ctl;display:flex;flex-direction:column;gap:14px;min-width:0}.midicol{grid-area:midi;min-width:0}#midi{display:grid;gap:12px;margin-top:10px}#aux:empty,#exps:empty{display:none}
+/* The message: what the last press did, in plain words */
+.now{grid-area:now;min-height:250px;border:1px solid var(--line);border-left:6px solid var(--led,#3a404c);border-radius:12px;background:var(--panel);padding:14px 18px;min-width:0;overflow-wrap:anywhere}
+.nowcap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#b4bbc8;min-height:22px}
+.nowname{font-family:var(--f-display);font-weight:700;font-size:44px;line-height:1.05;margin:2px 0 8px}.nowat{font-size:20px;font-weight:600;color:var(--accent);margin:0 0 8px}
+.say{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px;line-height:1.3;align-items:baseline}.say.many{font-size:16px}
+.say dt{color:#b4bbc8;font-size:.8em;max-width:170px}.say dd{margin:0;font-weight:600}.say .raw{display:none;font:400 12px/1.4 var(--f-mono);color:var(--dim)}body.midi .say .raw{display:block}
+.say dt.when{grid-column:1/-1;max-width:none;color:var(--accent);font-weight:600;font-size:14px;margin-top:6px}
+.nowctl{font-size:13px;color:#b4bbc8;margin:10px 0 0}.nowmore{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:#c4cad5}
+.now p{margin:4px 0}
+/* Your pedals: lit = the last press reached it */
+.lights{grid-area:lights;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;min-width:0}
+.light{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 9px;align-items:center;text-align:left;padding:8px 11px;background:#15181d;border-radius:8px;min-height:56px;min-width:0}
+.light i{width:12px;height:12px;border-radius:50%;background:#33251c;box-shadow:inset 0 0 0 1px #5a4636}.light b,.light span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.light b{font-size:14px}.light span{grid-column:2;font-size:12px;color:#b4bbc8}
+.light.lit{border-color:var(--accent);background:#2a2115}.light.lit i{background:#ffb648;box-shadow:0 0 10px 2px rgba(255,170,60,.85);animation:led .5s ease-out}@keyframes led{0%{box-shadow:0 0 26px 10px rgba(255,190,90,1);background:#fff}}
+body.try .sw[data-l="B"] .knob::before{animation:tryme 1.5s ease-in-out infinite}@keyframes tryme{50%{background:var(--accent)}}
+.auxq,.pdcap{grid-template-columns:minmax(0,1fr)}.auxq select{width:100%}#btnMidi{min-height:40px}
+@container (max-width:440px){.silk{padding:0 1px;font-size:8px;letter-spacing:.02em;gap:3px}.silk::before,.silk::after{min-width:3px}.screens{gap:4%;padding:0 1%}.pdcap .lab{white-space:normal}.pdcap-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:0 4px}}
+.fine{margin:22px 0 0;color:#c4cad5}.fine p{margin:8px 0}
+/* Gig verdict */
+.verdict{border-radius:14px;padding:20px 24px;margin:16px 0;border:2px solid var(--okline);background:var(--okbg)}.verdict.bad{border-color:#d43d3d;background:var(--bad)}.verdict.warn{border-color:var(--warnline);background:var(--warn)}
+.verdict b.v{display:block;font-family:var(--f-display);font-size:44px;line-height:1.05;color:var(--ok)}.verdict.bad b.v{color:#ff8f8f}.verdict.warn b.v{color:var(--warnc)}.verdict p{margin:8px 0 0}
+.swatches{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}.swatches div{min-width:130px;border:3px solid #050506;border-radius:4px;padding:10px 12px 14px;font:700 20px Arial,Helvetica,sans-serif;text-align:center;border-bottom-width:0;box-shadow:inset 0 -6px 0 var(--led)}.swatches small{display:block;color:var(--dim);font-size:12px}
+.colors .grid select{min-height:36px}.colors .btns select{width:auto;max-width:100%;font-size:15px;padding:6px}
+footer{max-width:1280px;margin:0 auto;padding:18px 20px 26px;color:#b4bbc8;border-top:1px solid var(--line)}footer details{font-size:14px;max-width:900px}footer details{border:0;padding:4px 0}
+dialog{background:var(--panel);color:var(--text);border:1px solid #444b58;border-radius:14px;padding:18px 22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:rgba(0,0,0,.7)}
+.dlgtop{display:flex;justify-content:space-between;align-items:center;gap:10px}.dlgtop h2{margin:0}#loadClose{min-width:44px;min-height:44px}#drop{border-color:var(--accent);margin-top:10px;font-size:17px}
+body.over::after{content:"Drop your backup file";position:fixed;inset:0;z-index:60;background:rgba(17,19,23,.88);border:4px dashed var(--accent);display:grid;place-items:center;font-size:32px;font-weight:700;pointer-events:none}
+.toast{color:var(--ok)}
+/* Bigger controller and rehearsal text */
+.rhsw{font-size:clamp(19px,4.4vw,44px)}
+.ctlcol{container-type:inline-size}.ctlcol .pn{font-size:clamp(14px,4cqw,23px);padding:4px 5px}.pdcap .t{margin:2px 0 10px;color:#b4bbc8}.ctlcol .mid{font-size:clamp(8px,2.05cqw,12px)}.ctlcol .mid b{font-size:clamp(11px,3.1cqw,18px)}
+#rhlog{font-size:clamp(17px,2.6vw,26px);font-weight:600;color:#fff;white-space:normal;line-height:1.25;height:2.5em;min-height:0}.rhtop button{min-height:52px;min-width:72px;font-size:17px}
+@media (max-width:1100px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 16px}.nowname{font-size:36px}.lights{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.find input{width:200px!important}}
+@media (min-width:700px) and (max-width:899px){.pitch,#pinfo{display:none}.find input{width:170px!important}}
+@media (max-width:699px){.play{grid-template-columns:minmax(0,1fr);grid-template-areas:"now" "lights" "ctl" "midi";grid-template-rows:none;gap:10px}}
+@media (max-width:699px){
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}main{padding:0 12px 12px}.top{padding:8px 12px;gap:4px}.top h1{font-size:19px}.ver{font-size:12px;padding:0 8px}.pitch{display:none}.filebar{width:100%}#btnFile{flex:1;justify-content:space-between;max-width:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#16191f;border-top:1px solid #39404d;border-bottom:0;padding:0 6px env(safe-area-inset-bottom)}.tabs button{flex:1;padding:14px 4px 13px;border-bottom:0;border-top:3px solid transparent;font-size:16px}
+.subs{flex-wrap:nowrap;overflow-x:auto;margin:2px -12px 0;padding:4px 12px;scrollbar-width:none}.subs::-webkit-scrollbar{display:none}.subs button{white-space:nowrap;min-height:42px;flex:none}
+.navrow{gap:6px;margin:2px 0 8px;flex-wrap:nowrap}.navrow select{flex:1 1 0;min-width:0;max-width:none}.navrow button{padding:6px 9px;font-size:14px;white-space:nowrap}.navrow .btns{flex-wrap:nowrap;gap:6px}#pinfo{display:none}
+.find{position:static;margin:0;flex:none}.find input{width:44px!important;padding:8px 0!important;text-indent:44px;background:#262b34 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.5'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") 11px center/20px no-repeat}
+.navrow:has(#q:focus)>:not(.find),.navrow:has(#q:not(:placeholder-shown))>:not(.find){display:none}.navrow:has(#q:focus) .find,.navrow:has(#q:not(:placeholder-shown)) .find{flex:1}.find input:focus,.find input:not(:placeholder-shown){width:100%!important;text-indent:0;padding:8px 10px 8px 42px!important;font-size:16px!important}
+.now.open{height:auto;max-height:52vh}.now{position:sticky;top:0;z-index:6;height:150px;min-height:0;overflow:auto;padding:8px 12px;box-shadow:0 8px 14px -8px #000}.nowname{font-size:30px;margin:0 0 3px}.nowat{font-size:16px;margin:0 0 3px}.say{font-size:16px;gap:1px 10px}.say.many{font-size:14px}.nowmore{margin-top:6px;font-size:13px}
+.lights{display:flex;overflow-x:auto;gap:6px;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}.lights::-webkit-scrollbar{display:none}.light{flex:0 0 132px;min-height:50px;padding:5px 9px}
+.mc6{padding:0 8px 12px}.mc6 .jacks{margin:0 -8px 8px;height:12px}.screens{gap:3%;padding:0;margin:10px 0 4px}.silkrow{padding:0 2%;margin-bottom:8px}.scr{aspect-ratio:1.2}.ctlcol .pn{font-size:19px}.ctlcol .mid{font-size:9.5px;padding:1px 2px}.ctlcol .mid b{font-size:13px}
+#cmbDn span,#cmbUp span,#pgDn{display:none}.navrow #cmbDn,.navrow #cmbUp{min-width:44px}.silk{padding:0 1px;font-size:8px;letter-spacing:.02em;gap:3px}.silk::before,.silk::after{min-width:3px}.auxbox{padding:12px 4px;gap:8px 4px}.auxbox .knob{width:50px;height:50px}
+#setlist{padding-left:0;list-style-position:inside}#setlist li:has(button){display:flex;align-items:center;gap:6px}#setlist li:has(button) span{flex:1;min-width:0}#setlist button{margin:0}
+.pdls{aspect-ratio:auto;height:128px}#keyhelp .kb{display:none}.verdict{padding:16px}.verdict b.v{font-size:34px}.big{width:100%}#setlist button{min-width:44px;min-height:44px}button.small{min-height:40px}select{min-height:42px}
+}
+/* Phone on its side: controller left, message right, all in one screen */
+@media (min-width:560px) and (max-width:950px) and (max-height:500px){
+body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}.top{padding:4px 12px;flex-wrap:nowrap}.top h1{font-size:17px;white-space:nowrap}.ver{font-size:12px;padding:0 8px}.pitch{display:none}.filebar{width:auto}#btnFile,#btnLoad{min-height:36px;padding:4px 10px;font-size:14px}main{padding:0 12px 12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#16191f;border-top:1px solid #39404d;border-bottom:0;padding:0 6px env(safe-area-inset-bottom)}.tabs button{flex:1;padding:8px 4px 9px;border-bottom:0;border-top:3px solid transparent;font-size:15px}
+.subs{margin-top:4px}.navrow{margin:2px 0 6px;flex-wrap:nowrap}.navrow button,.navrow select,.navrow input{min-height:38px}#pinfo,#pgDn{display:none}.find input{width:190px!important}
+.play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"ctl now" "ctl lights" "ctl midi";grid-template-rows:auto auto 1fr;gap:8px 12px}.now,.now.open{position:static;height:168px;max-height:none;min-height:0;overflow:auto;padding:8px 12px}.nowname{font-size:28px;margin:0 0 3px}.say{font-size:16px}.nowmore{margin-top:6px}
+.lights{display:flex;overflow-x:auto;gap:6px;margin:0;padding:0 0 2px;scrollbar-width:none}.light{flex:0 0 128px;min-height:46px;padding:4px 8px}
+#rh{gap:6px}#rhlog{font-size:16px;height:1.25em;white-space:nowrap}#rhname{font-size:24px}.rhtop button,.rhbot button{min-height:44px}.rhtop br:first-of-type{display:inline}.rhtop span{font-size:13px!important}.rhsw{border-top-width:8px}
+.mc6{padding:0 10px 8px}.mc6 .jacks{margin:0 -10px 6px;height:8px}.mc6 .knob{width:52px;height:52px}.screens{gap:4%;padding:0 2%;margin:6px 0}.scr{aspect-ratio:1.55}.ctlcol .pn{font-size:16px;padding:1px 4px}.ctlcol .mid{padding:0 2px}.silkrow{display:none}
+}
+@media (hover:none){button:hover{border-color:var(--line)}.pri:hover{background:var(--accent);border-color:var(--accent)}.light.lit:hover{border-color:var(--accent)}}
+@media (pointer:coarse){#keyhelp .kb{display:none}}
+@media print{body.printstage>:not(main){display:none!important}body.printstage{padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<header class="top">
+<div class="brand"><h1>Morningstar <span>rig viewer</span> <b class="ver">v4.0</b></h1><p class="pitch">Know exactly what every switch does before you step on stage.</p></div>
+<div class="filebar"><button id="btnFile" type="button" aria-expanded="false" aria-controls="status"><b id="fname">No rig loaded</b> <span class="pill" id="fpill"></span></button><button id="btnLoad" class="pri" type="button">Load your own rig</button></div>
+</header>
 <main>
-<div class="narrow">
-<h1>Morningstar <span>rig viewer</span> <b class="ver">v3.8</b></h1>
-<div class="dim">Free and read-only. For MC4 Pro, MC6 Pro and MC8 Pro backups. By Nate, The Lead-In.</div>
 <div id="preloadnote"></div>
-
-<div id="howto">
-<div id="drop" tabindex="0" role="button">Drop your backup .json here, or click to choose it<br><span class="small dim">Nothing is uploaded. Your file stays on your computer.</span></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
-<div class="btns tryrow"><button id="btnSample" type="button">Try a sample rig</button><span class="small dim">No controller or backup needed. The rig is made up.</span></div>
-<details class="fold small"><summary>How to make a backup (4 steps)</summary>
-<ol>
-<li>Plug your controller's <b>USB Device</b> port into your computer.</li>
-<li>In Chrome, Opera or Brave, open the Morningstar Editor: <a href="https://editor-mkii.morningstar.io/" target="_blank" rel="noopener">editor-mkii.morningstar.io</a>. Allow MIDI access if the browser asks.</li>
-<li>Open the <b>Controller Backup</b> tab and back up <b>all banks</b>. Your browser saves a .json file.</li>
-<li>Put that file in a folder named with today's date. Never edit it. It's your way back.</li>
-</ol>
-<div class="small dim">Editor won't connect? <a href="https://help.morningstar.io/en/article/editor-connection-troubleshooting-ohtgf5/" target="_blank" rel="noopener">Morningstar's troubleshooting page</a>.</div>
-</details>
-</div>
-<div class="box warn small"><b>Unofficial, free and at your own risk.</b> Not affiliated with Morningstar Engineering or Anthropic. A restore overwrites everything on your controller, so back up first.
-<details class="fold"><summary>Full disclaimer and privacy</summary>
-<p><b>Disclaimer.</b> This shows what I did on my own gear. It's general information shared for free, not professional advice. I'm not an expert. I'm not affiliated with, endorsed by or sponsored by Morningstar Engineering or Anthropic. Morningstar and Claude are their owners' trademarks. Claude makes mistakes, and so do I. Nothing here is guaranteed to work on your setup. A restore overwrites everything on your controller, so back up first. Check all power, wiring and settings against your gear's own manuals before you connect anything. You use any of this at your own risk, and I'm not responsible for lost settings, damaged gear or anything else that results. I don't offer support or program controllers for others.</p>
-<p><b>Your file stays on your computer.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. (The page's security settings block all network connections. You can save this page and use it offline.)</p>
-</details></div>
-<div id="status"></div>
-</div>
+<div id="status" hidden></div>
 
 <div id="app" hidden>
-<div class="tabs" id="tabs">
-<button data-t="sim" class="on">Simulator</button><button data-t="ped">Pedals</button><button data-t="search">Search</button><button data-t="checks">Gig check</button><button data-t="set">Rehearse</button><button data-t="stage">Stage sheet</button><button data-t="sheet">Programming sheet</button><button data-t="compare">Compare backups</button><button data-t="prompt">Get help from Claude</button>
-</div>
+<nav class="tabs" id="tabs" aria-label="Main">
+<button type="button" data-g="play" class="on">Play</button><button type="button" data-g="check">Check <span id="badge" class="badge" hidden></span></button><button type="button" data-g="gig">Gig</button><button type="button" data-g="setup">Setup</button>
+</nav>
+<nav class="subs" id="subs" aria-label="Section" hidden>
+<button type="button" data-g="play" data-t="sim" class="on">Simulator</button>
+<button type="button" data-g="check" data-t="checks">Gig check</button><button type="button" data-g="check" data-t="compare">Compare backups</button>
+<button type="button" data-g="gig" data-t="set">Rehearse</button><button type="button" data-g="gig" data-t="stage">Stage sheet</button>
+<button type="button" data-g="setup" data-t="ped">Pedals</button><button type="button" data-g="setup" data-t="aux">Aux switch</button><button type="button" data-g="setup" data-t="colors">Colors</button><button type="button" data-g="setup" data-t="sheet">Programming sheet</button><button type="button" data-g="setup" data-t="prompt">Help from Claude</button>
+</nav>
 
 <section class="tab on" id="t-sim">
-<div class="box small">Press a switch to see what it would send: click it, or hold it for a long press. This is a preview of your backup's data. It doesn't send MIDI and doesn't know how your pedals respond. Only your controller and the Editor's <a href="https://help.morningstar.io/en/article/midi-monitor-monitoring-your-midi-messages-bga9ps/" target="_blank" rel="noopener">MIDI Monitor</a> prove anything. Screen colors are close, not exact. Colors marked * have no known name. <b id="simwarn"></b></div>
 <div class="navrow">
 <select id="bank" aria-label="Bank"></select>
-<button class="small" id="pgDn" type="button">Page down</button><button class="small" id="pgUp" type="button">Page up</button>
-<button class="small" id="cmbDn" type="button"></button><button class="small" id="cmbUp" type="button"></button>
-<button class="small" id="btnPower" type="button">Power cycle</button><button class="small" id="btnClear" type="button">Clear log</button>
+<button id="cmbDn" type="button"></button><button id="cmbUp" type="button"></button>
+<span id="pgwrap" class="btns"><button id="pgDn" type="button" aria-label="Page down">Page ▼</button><button id="pgUp" type="button" aria-label="Page up">Page ▲</button></span>
 <span id="pinfo" class="dim small"></span>
+<div class="find"><input id="q" type="search" aria-label="Find a switch, pedal or MIDI number" placeholder="Find a switch, pedal or CC 93" autocomplete="off"></div>
 </div>
-<div class="simwrap">
-<div class="col">
+<div id="foundbox" class="box" hidden><div class="foundtop"><span id="foundn" class="small dim" role="status"></span><button id="qClear" class="small" type="button">Close</button></div><div id="found"></div></div>
+<div id="simwarn" class="box warn small" hidden></div>
+<div class="play">
+<section id="now" class="now" aria-live="polite" aria-label="What just happened"></section>
+<section id="lights" class="lights" aria-label="Your pedals"></section>
+<div class="ctlcol">
 <div id="ctrl"></div>
 <div id="aux"></div>
+<section class="exps" id="exps"></section>
+<div class="help" id="keyhelp"></div>
+<div class="help">Preview only. It sends no MIDI and can't know how your pedals respond.</div>
+</div>
+<div class="midicol">
+<button id="btnMidi" type="button" aria-expanded="false" aria-controls="midi">Show MIDI</button>
+<div id="midi" hidden>
+<div class="btns"><button class="small" id="btnPower" type="button">Power cycle</button><button class="small" id="btnClear" type="button">Clear log</button></div>
+<section class="panel"><h2>MIDI log <small>newest first</small></h2>
+<div class="logbox" tabindex="0" role="region" aria-label="MIDI log"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup><tbody id="log"></tbody></table></div></section>
+<section class="panel"><h2>Rig state <small>last value sent on each MIDI channel</small></h2><div class="groups" id="rig"></div></section>
+<div id="enter" class="help"></div>
+</div>
+</div>
+</div>
+<details class="fine"><summary>How this simulator decides what happens</summary>
+<p class="small">This is a preview of your backup's data. Only your controller and the Editor's <a href="https://help.morningstar.io/en/article/midi-monitor-monitoring-your-midi-messages-bga9ps/" target="_blank" rel="noopener">MIDI Monitor</a> prove anything. Screen colors are close, not exact. Colors marked * have no known name.</p>
+<p class="small" id="lpinfo"></p>
+<ul id="rules"></ul></details>
+</section>
+
+<section class="tab narrow" id="t-checks"><div id="checks"></div></section>
+
+<section class="tab narrow" id="t-compare">
+<h2>See what changed between two backups</h2>
+<p class="small dim">Before a restore, use a fresh backup of your controller as the old file and the file you plan to restore as the new one. This shows differences only. It can't tell you a file is safe to restore.</p>
+<div class="cmpgrid">
+<div class="box" data-side="old"><h3>Old file</h3><p id="cmp-old" class="small"></p><button id="cmpOldBtn" type="button">Choose old file</button><input type="file" id="cmpOldFile" accept=".json,application/json" hidden></div>
+<div class="box" data-side="new"><h3>New file</h3><p id="cmp-new" class="small"></p><button id="cmpNewBtn" type="button">Choose new file</button><input type="file" id="cmpNewFile" accept=".json,application/json" hidden></div>
+</div>
+<div class="btns"><button id="cmpSwap" type="button">Swap old and new</button><button id="cmpCopy" type="button" hidden>Copy as text</button><span id="cmpCopied" class="small dim" role="status"></span></div>
+<div id="cmpout"></div>
+</section>
+
+<section class="tab narrow" id="t-set">
+<h2>Rehearse your set</h2>
+<p class="small dim">Full-screen switches with large names, one bank at a time. It keeps the screen awake where the browser allows it. Practice only: it sends no MIDI.</p>
+<button id="btnPlay" class="pri big" type="button">Start rehearsal</button>
+<h3>Your set, in order</h3>
+<ol id="setlist"></ol>
+<div class="btns"><select id="setadd" aria-label="Bank to add"></select><button id="btnAdd" type="button">Add to the set</button><button id="btnAll" type="button">Reset to all banks</button></div>
+<p class="small dim" id="setnote"></p>
+<p class="small dim">Arrow keys and page-turn pedals step through the set. Esc leaves. Your order is remembered in this browser.</p>
+</section>
+
+<section class="tab" id="t-stage">
+<h2>Stage sheet</h2>
+<p class="small dim">One page per bank with switch names and what each press does. In the print window, choose landscape. If nothing opens, use your browser's own Print command.</p>
+<div class="btns"><select id="stagebank" aria-label="Stage sheet bank"></select><button id="btnPrint" class="pri" type="button">Print or save as PDF</button><span id="stagenote" class="small dim"></span></div>
+<div id="stage"></div>
+</section>
+
+<section class="tab narrow" id="t-ped">
+<h2>Your pedals</h2>
+<p class="small dim">Pick the pedal on each MIDI channel, and this page explains its messages in plain words. Anything it doesn't know stays as the raw number. "Likely" means the source isn't firm. Your choices stay in this browser.</p>
+<div id="peds"></div>
+<p class="small dim">Pedal facts come from the makers' manuals, linked above, and haven't been tested on the pedals. Some entries use <a href="https://github.com/Morningstar-Engineering/openmidi" target="_blank" rel="noopener">OpenMIDI</a> by Morningstar Engineering and contributors, reworded, under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>. Pedal names are their makers' trademarks.</p>
+</section>
+
+<section class="tab narrow" id="t-aux">
+<h2>Aux switch</h2>
+<p class="small dim">Extra footswitches plugged into your controller. Pick yours and it appears under the controller on the Play tab.</p>
 <section class="panel auxpick" id="auxpick">
-<div class="auxhead">Do you have an aux switch to help control your Morningstar controller? Do you see your model below?</div>
 <div class="auxq"><label for="auxModel">Which aux switch do you have?</label><select id="auxModel"></select></div>
 <div class="auxq" id="auxSideWrap" hidden><label for="auxSide">Which side of the controller is it mounted on?</label><select id="auxSide"><option value="left">Left side</option><option value="right">Right side</option></select></div>
 <div class="auxq" id="auxConnWrap" hidden><label for="auxConn">How does it connect?</label><select id="auxConn"><option value="ladder">Resistor ladder (one cable, Omniport 1)</option><option value="trs">TRS aux (1 to 3 switches per Omniport)</option></select></div>
@@ -239,95 +371,80 @@ details ul{margin:8px 0 0;padding-left:18px;color:#c4cad5;font-size:14px}
 <div class="help" id="auxInfo"></div>
 <div class="help">Not listed? Use the generic template for now. If you share a link to the maker's page for it, their manual, and a photo or two, we'll work on adding a more accurate drawing: <a href="https://docs.google.com/forms/d/1lMvJhEHPVT6o1NZSSGnLmDWzHCMmXwJB0htVnoOyLwU/viewform" target="_blank" rel="noopener">request your aux switch</a> (no account or email needed, links only).</div>
 </section>
-<div id="enter" class="help"></div>
-<section class="exps" id="exps"></section>
-<div class="help" id="keyhelp"></div>
-</div>
-<div class="col">
-<section class="panel"><h2>Rig state <small>last value sent on each MIDI channel</small></h2><div class="groups" id="rig"></div></section>
+</section>
+
+<section class="tab narrow" id="t-colors">
+<h2>Try switch colors</h2>
+<p class="small dim">Try colors here, then set them in the Editor. This only changes this page, not your file or controller.</p>
 <section class="panel colors" id="colorPanel">
-<h2>Switch colors <small>try colors here, then set them in the Editor</small></h2>
-<div class="help" id="colSel">Click a name on the screens to pick that switch.</div>
+<div class="btns"><select id="colBank" aria-label="Bank"></select><select id="colSw" aria-label="Switch"></select></div>
+<div class="swatches" id="colShow"></div>
 <div class="grid" id="colGrid"></div>
+<div class="help" id="colSel"></div>
 <div class="btns"><button class="small" id="colReset" type="button">Reset this switch</button><button class="small" id="colCopy" type="button">Copy all color choices</button></div>
 <textarea id="colOut" readonly hidden aria-label="Color choices"></textarea>
 </section>
-<section class="panel"><h2>MIDI log <small>newest first</small></h2>
-<div class="logbox"><table><colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup><tbody id="log"></tbody></table></div></section>
-<section class="panel"><details open><summary>How this simulator decides what happens</summary><ul id="rules"></ul></details></section>
-</div>
-</div>
 </section>
 
 <section class="tab" id="t-sheet">
-<div class="box small" id="sheetnote">Every message on every switch, decoded. Use it to check what's on your controller, or hand it to Claude.</div>
-<select id="sheetbank" aria-label="Sheet bank"></select> <button onclick="UI.copy(UI.sheetText())">Copy sheet as text</button>
+<h2>Programming sheet</h2>
+<p class="small dim" id="sheetnote"></p>
+<div class="btns"><select id="sheetbank" aria-label="Sheet bank"></select> <button type="button" id="btnSheet">Copy sheet as text</button></div>
 <div id="sheet"></div>
 </section>
 
-<section class="tab narrow" id="t-ped">
-<div class="box small">Tell this page which pedal is on each MIDI channel, and it shows what each message does in plain words next to the number. Anything it doesn't know stays as the raw number. "Likely" means the source isn't firm. Your choices stay in this browser.</div>
-<div id="peds"></div>
-<p class="small dim">Pedal facts come from the makers' manuals, linked above, and haven't been tested on the pedals. Some entries use <a href="https://github.com/Morningstar-Engineering/openmidi" target="_blank" rel="noopener">OpenMIDI</a> by Morningstar Engineering and contributors, reworded, under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>. Pedal names are their makers' trademarks.</p>
-</section>
-
-<section class="tab narrow" id="t-search">
-<label for="q">Find a switch, pedal or MIDI number</label><input id="q" type="search" placeholder="for example delay, PC 12, CC 93, ch 5" autocomplete="off"> <span id="foundn" class="small dim" role="status"></span>
-<div id="found"></div>
-</section>
-
-<section class="tab narrow" id="t-set">
-<div class="box small">Put your banks in setlist order, then step through the set with big buttons. Works on a phone or tablet. This is practice only: it sends no MIDI. Your order is remembered in this browser.</div>
-<ol id="setlist"></ol>
-<div class="btns"><select id="setadd" aria-label="Bank to add"></select><button id="btnAdd" type="button">Add to the set</button><button id="btnAll" type="button">Reset to all banks</button></div>
-<p class="small dim" id="setnote"></p>
-<div class="btns"><button id="btnPlay" type="button"><b>Start rehearsal</b></button><span class="small dim">Arrow keys and page-turn pedals step through the set. Esc leaves.</span></div>
-</section>
-
-<section class="tab" id="t-stage">
-<div class="box small">One page per bank with switch names and what each press does. In the print window, choose landscape. If nothing opens, use your browser's own Print command.</div>
-<div class="btns"><select id="stagebank" aria-label="Stage sheet bank"></select><button id="btnPrint" type="button">Print or save as PDF</button><span id="stagenote" class="small dim"></span></div>
-<div id="stage"></div>
-</section>
-
-<section class="tab narrow" id="t-compare">
-<div class="box small">See exactly what changed between two backups. Before a restore, use a fresh backup of your controller as the old file and the file you plan to restore as the new one. This shows differences only. It can't tell you a file is safe to restore.</div>
-<div class="cmpgrid">
-<div class="box"><h3>Old file</h3><p id="cmp-old" class="small"></p><button id="cmpOldBtn" type="button">Choose old file</button><input type="file" id="cmpOldFile" accept=".json,application/json" hidden></div>
-<div class="box"><h3>New file</h3><p id="cmp-new" class="small"></p><button id="cmpNewBtn" type="button">Choose new file</button><input type="file" id="cmpNewFile" accept=".json,application/json" hidden></div>
-</div>
-<div class="btns"><button id="cmpSwap" type="button">Swap old and new</button><button id="cmpCopy" type="button" hidden>Copy as text</button><span id="cmpCopied" class="small dim"></span></div>
-<div id="cmpout"></div>
-</section>
-
-<section class="tab" id="t-checks"><div id="checks"></div></section>
-
 <section class="tab narrow" id="t-prompt">
-<div class="box small">Paste this into a new chat at <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> (free account works) and attach a <b>copy</b> of your backup plus your pedals' manuals. For the full step-by-step workflow, install the free skill: see the <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">project page</a>.</div>
+<h2>Get help from Claude</h2>
+<p class="small dim">Paste this into a new chat at <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> (free account works) and attach a <b>copy</b> of your backup plus your pedals' manuals. For the full step-by-step workflow, install the free skill: see the <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">project page</a>.</p>
 <label for="fw">Firmware version (exact digits like 3.14.0, or leave blank if unknown)</label><input id="fw" size="12" oninput="UI.prompt()">
 <label for="browser">Computer and browser</label><input id="browser" size="40" placeholder="for example Chrome on Windows" oninput="UI.prompt()">
 <label for="goal">What you want your controller to do, in your own words</label><textarea id="goal" rows="3" oninput="UI.prompt()"></textarea>
 <label for="pedals">Every pedal it will control, in signal order, exact model names</label><textarea id="pedals" rows="3" oninput="UI.prompt()"></textarea>
-<label>Your prompt</label><textarea id="ptext" rows="18" readonly></textarea>
-<button onclick="UI.copy(document.getElementById('ptext').value)">Copy prompt</button> <span id="copied" class="dim small"></span>
+<label for="ptext">Your prompt</label><textarea id="ptext" rows="14" readonly></textarea>
+<button type="button" class="pri" onclick="UI.copy(document.getElementById('ptext').value)">Copy prompt</button> <span id="copied" class="dim small" role="status"></span>
 </section>
 </div>
+</main>
 
-<div class="narrow">
-<h2>If something goes wrong</h2>
-<ol class="small">
+<footer>
+<p class="small"><b>Unofficial, free and at your own risk.</b> Not affiliated with Morningstar Engineering or Anthropic. A restore overwrites everything on your controller, so back up first.</p>
+<details><summary>Full disclaimer and privacy</summary>
+<p><b>Disclaimer.</b> This shows what I did on my own gear. It's general information shared for free, not professional advice. I'm not an expert. I'm not affiliated with, endorsed by or sponsored by Morningstar Engineering or Anthropic. Morningstar and Claude are their owners' trademarks. Claude makes mistakes, and so do I. Nothing here is guaranteed to work on your setup. A restore overwrites everything on your controller, so back up first. Check all power, wiring and settings against your gear's own manuals before you connect anything. You use any of this at your own risk, and I'm not responsible for lost settings, damaged gear or anything else that results. I don't offer support or program controllers for others.</p>
+<p><b>Your file stays on your device.</b> This page reads it inside your browser. It has no server, sends nothing anywhere and can't change your controller. It never makes a backup file. (The page's security settings block all network connections. You can save this page and use it offline.)</p>
+</details>
+<details><summary>If something goes wrong with your controller</summary>
+<ol>
 <li>Don't factory reset and don't update firmware. A factory reset wipes your banks.</li>
 <li>Restore your untouched backup in the Editor's Controller Backup tab.</li>
 <li>Restore failed? Close other apps that use MIDI, quit and reopen the browser, restart the computer, try again.</li>
 <li>Still stuck: email help@morningstarfx.com with your model, firmware, the error and a screenshot.</li>
 </ol>
-<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 3.8, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
+</details>
+<p class="small dim">Manuals: <a href="https://help.morningstar.io/en/article/mc4-pro-user-manual-1p5o2cp/" target="_blank" rel="noopener">MC4 Pro</a> · <a href="https://help.morningstar.io/en/article/mc6-pro-user-manual-psevjy/" target="_blank" rel="noopener">MC6 Pro</a> · <a href="https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/" target="_blank" rel="noopener">MC8 Pro</a> · <a href="https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/" target="_blank" rel="noopener">Editor</a>. Version 4.0, December 27, 2026. MIT license. Source and Claude skill on <a href="https://github.com/0soPeligroso/morningstar-rig-builder" target="_blank" rel="noopener">GitHub</a>.</p>
+</footer>
+
+<dialog id="loader" aria-labelledby="loadh">
+<div class="dlgtop"><h2 id="loadh">Load your own rig</h2><button id="loadClose" type="button" aria-label="Close">✕</button></div>
+<div id="loaderr" class="box bad" role="alert" hidden></div>
+<div id="howto">
+<div id="drop" tabindex="0" role="button"><b>Choose your backup file</b><br>or drop the .json here<br><span class="small dim">For MC4 Pro, MC6 Pro and MC8 Pro. Nothing is uploaded. Your file stays on your device.</span></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<h3>No backup file yet? It takes four steps</h3>
+<ol class="small">
+<li>Plug your controller's <b>USB Device</b> port into your computer.</li>
+<li>In Chrome, Opera or Brave, open the Morningstar Editor: <a href="https://editor-mkii.morningstar.io/" target="_blank" rel="noopener">editor-mkii.morningstar.io</a>. Allow MIDI access if the browser asks.</li>
+<li>Open the <b>Controller Backup</b> tab and back up <b>all banks</b>. Your browser saves a .json file.</li>
+<li>Put that file in a folder named with today's date. Never edit it. It's your way back.</li>
+</ol>
+<p class="small dim">Editor won't connect? <a href="https://help.morningstar.io/en/article/editor-connection-troubleshooting-ohtgf5/" target="_blank" rel="noopener">Morningstar's troubleshooting page</a>.</p>
+<button id="btnSample" type="button">Back to the demo rig</button>
 </div>
-</main>
-<div id="rh" hidden role="dialog" aria-label="Rehearsal mode">
+</dialog>
+
+<div id="rh" hidden role="dialog" aria-modal="true" aria-label="Rehearsal mode">
 <div class="rhtop"><div><b id="rhname"></b><br><span id="rhpos"></span><br><span id="rhnext"></span></div><button id="rhPage" type="button">Page</button><button id="rhExit" type="button">Exit</button></div>
-<div id="rhgrid"></div>
 <div id="rhlog"></div>
+<div id="rhgrid"></div>
 <div class="rhbot"><button id="rhPrev" type="button">Previous</button><button id="rhNext" type="button">Next</button></div>
 </div>
 <!--PRELOAD-->
@@ -486,7 +603,7 @@ const CORE = (() => {
     if (!r.hash) r.warns.push("The checksum doesn't match. This file may have been edited. Make a fresh backup in the Editor and use that.");
     if (r.warns.length) { r.level = "warn"; r.verdict = "Readable, but don't trust the simulator or sheet until each warning is explained."; }
     else if (DECODE_VERIFIED.has(d.deviceModel)) r.verdict = "Format matches. Simulator and sheet are ready.";
-    else { r.level = "warn"; r.verdict = `Format matches the MC6 Pro layout, but message names are only proven on the MC6 Pro. Before trusting anything, compare bank 1 here with bank 1 in the Editor (see the Gig check tab).`; }
+    else { r.level = "warn"; r.verdict = `Format matches the MC6 Pro layout, but message names are only proven on the MC6 Pro. Before trusting anything, compare bank 1 here with bank 1 in the Editor (see Check).`; }
     return r;
   }
 
@@ -907,7 +1024,7 @@ const SIM = (() => {
     all: code("Release All"), scroll: code("Long Press Scroll")};
   const RULES = [
     "Action order follows Morningstar's Action Type List. Short press: Press, then Release and Release All. Hold: Press, then Long Press once held, then Long Press Release and Release All when you let go.",
-    "Long press time comes from your controller settings (Long Press Time). Your file's value is shown above the switches.",
+    "Long press time comes from your controller settings (Long Press Time). Your file's value is shown above this list.",
     "A switch with any double tap messages waits 0.3 s before sending Press, to see if a second tap comes (Morningstar: 'a slight delay'. The 0.3 s is a guess). Double tap: Double Tap, then Double Tap Release. Double tap and hold: Long Double Tap, then Long Double Tap Release.",
     "Bank Jump and Toggle Page run at the end of the press, when you let go (Morningstar: Bank Jump runs at the end of the cycle. Verified on Nate's MC6 Pro for long press bank jumps).",
     "Toggle Mode: the switch's position is read when you press it and flips once when you let go, if any of its messages ran (Nate's MC6 Pro: flips on any action, long press included).",
@@ -935,30 +1052,40 @@ const UI = (() => {
   const chName = c => { try { const x = D.data.controller_settings.data.midi_channels.data[c - 1].data.name; return x ? `ch ${c} ${x}` : `ch ${c}`; } catch (e) { return `ch ${c}`; } };
 
   function status(html, cls) { $("status").innerHTML = `<div class="box ${cls}">${html}</div>`; }
+  function fileOpen(on) { $("status").hidden = !on; $("btnFile").setAttribute("aria-expanded", String(on)); }
+  function bar(name, cls, label) { const day = /_(20\d\d)(\d\d)(\d\d)_\d{6}/.exec(name); $("fname").textContent = day && M ? `${M.name}, ${day[1]}-${day[2]}-${day[3]}` : name; $("btnFile").title = name; $("btnFile").dataset.name = name; $("fpill").className = "pill " + cls; $("fpill").textContent = label; }
+  // A file that can't be opened never replaces the rig on screen
+  function showLoader(on) { const d = $("loader"); if (on) { $("btnSample").hidden = sample; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); } } else { $("loaderr").hidden = true; if (d.open) { if (d.close) d.close(); else d.removeAttribute("open"); } } }
+  function refuse(msg) { $("loaderr").textContent = msg; $("loaderr").hidden = false; if ($("preload")) { status(esc(msg), "bad"); fileOpen(true); } else showLoader(true); }
 
   function load(file) {
-    $("app").hidden = true; D = null;
-    if (!file) return;
-    if (!/\.json$/i.test(file.name)) return status("That isn't a .json file. Choose the backup file the Morningstar Editor saved.", "bad");
-    if (file.size > MAX) return status("That file is too big to be a controller backup.", "bad");
+    if (!file) return; $("loaderr").hidden = true;
+    if (!/\.json$/i.test(file.name)) return refuse("That isn't a .json file. Choose the backup file the Morningstar Editor saved.");
+    if (file.size > MAX) return refuse("That file is too big to be a controller backup.");
     const r = new FileReader();
-    r.onerror = () => status("Your browser couldn't read that file.", "bad");
+    r.onerror = () => refuse("Your browser couldn't read that file.");
     r.onload = () => open(r.result, file.name);
     r.readAsText(file);
   }
   function open(text, name, isSample) {
     let d;
-    try { d = JSON.parse(text); } catch (e) { return status("That file isn't valid JSON. Make a fresh backup in the Editor.", "bad"); }
-    if (!d || typeof d !== "object" || !d.data || !Array.isArray(d.data.bankArray)) return status("This isn't a Morningstar all-banks backup. Back up ALL banks in the Editor's Controller Backup tab.", "bad");
+    try { d = JSON.parse(text); } catch (e) { return refuse("That file isn't valid JSON. Make a fresh backup in the Editor."); }
+    if (!d || typeof d !== "object" || !d.data || !Array.isArray(d.data.bankArray)) return refuse("This isn't a Morningstar all-banks backup. Back up ALL banks in the Editor's Controller Backup tab.");
     let rep;
-    try { rep = C.inspect(text, d); } catch (e) { return status("This file has an unexpected layout. This page can't read it safely.", "bad"); }
+    try { rep = C.inspect(text, d); } catch (e) { return refuse("This file has an unexpected layout. This page can't read it safely."); }
+    if (rep.stop) return refuse(rep.verdict);
+    const before = {D, sample, srcName, warns, cmp, html: $("status").innerHTML, bar: $("btnFile").dataset.name || "", pc: $("fpill").className, pt: $("fpill").textContent, M};
     const lines = rep.lines.map(x => `<li>${esc(x)}</li>`).join("") + rep.warns.map(x => `<li><b>Warning:</b> ${esc(x)}</li>`).join("");
     status(`<b>${esc(name)}</b>: ${esc(rep.model)}<ul class="small">${lines}</ul><b>${esc(rep.verdict)}</b>`, rep.level);
-    if (rep.stop) return;
     sample = !!isSample; srcName = name; warns = rep.warns;
-    if (sample) status("<b>Sample rig: made up, for looking around.</b> The pedals and MIDI numbers are invented, so don't copy them to your controller. Click a switch below, then try the other tabs.", "ok");
+    if (sample) status("<b>Demo rig: made up, for looking around.</b> The pedals and MIDI numbers are invented, so don't copy them to your controller.", "ok");
+    M = C.modelOf(d); $("btnLoad").textContent = sample ? "Load your own rig" : "Change rig"; bar(sample ? "Demo rig" : name, sample ? "" : rep.level, sample ? "Made up" : rep.warns.length ? `${rep.warns.length} warning${rep.warns.length === 1 ? "" : "s"}` : rep.level === "ok" ? "File OK" : "Check first");
     cmp = {old: sample ? {d: C.sampleRig(true), name: "Sample rig, earlier version"} : cmp.old && cmp.old.name === "Sample rig, earlier version" ? null : cmp.old, new: {d, name, warn: rep.warns}};
-    try { start(d); } catch (e) { console.error(e); status("This file has an unexpected layout. This page can't read it safely.", "bad"); }
+    try { start(d); } catch (e) {
+      console.error(e); ({D, sample, srcName, warns, cmp, M} = before); $("status").innerHTML = before.html; bar(before.bar, before.pc.replace("pill ", ""), before.pt); if (D) start(D); else $("app").hidden = true;
+      return refuse("This file has an unexpected layout. This page can't read it safely.");
+    }
+    fileOpen(!sample && rep.warns.length > 0); document.body.classList.toggle("try", sample); showLoader(false); if (booted && !isSample && !$("preload")) goTab("sim");
   }
 
   /* ---------- presets, toggles, colors ---------- */
@@ -981,9 +1108,69 @@ const UI = (() => {
     const tr = document.createElement("tr"); tr.className = cls + " new";
     tr.innerHTML = `<td>${new Date().toTimeString().slice(0, 8)}</td><td>${esc(from)}</td><td>${esc(to)}</td><td>${m ? plainHTML(m, isBank) : esc(msg)}</td>`;
     const pl = m && plain(m, isBank); if (pl) tr.dataset.pl = pl.text;
+    if (m) heard(m, isBank);
     const l = $("log"); l.prepend(tr); while (l.children.length > 200) l.lastChild.remove();
   }
   const note = (msg, from) => row("int", from || "controller", "internal", msg);
+
+  /* ---------- what just happened, in plain words ---------- */
+  // act = the press being shown. look = a switch opened by tapping its name. Both describe the file, nothing is sent.
+  let act = null, look = null, actN = 0, lastSaid = {}, touched = new Set(), nowHTML = "", lightsHTML = "", chans = [];
+  const HOW = {"Press": "Press", "Release": "Let go", "Long Press": "Hold", "Long Press Release": "Let go after a hold", "Double Tap": "Double tap", "Double Tap Release": "Let go after a double tap",
+    "Long Double Tap": "Double tap and hold", "Long Double Tap Release": "Let go after a double tap and hold", "Release All": "Let go, every time", "Long Press Scroll": "Keep holding"};
+  const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function begin(o) { act = {n: ++actN, lines: [], ...o}; look = null; selSlot = null; touched = new Set(); if (o.how) document.body.classList.remove("try"); }
+  function sayLine(m, isBank) { // {who, what, raw, ch}. ch is empty when the message stays inside the controller
+    const raw = isBank ? C.decodeBank(m) : C.decode(m), p = plain(m, isBank);
+    if (p) { const k = p.text.indexOf(": "); const who = p.text.slice(0, k), what = p.text.slice(k + 2); return {who, what: capital(what), raw, ch: m.c}; }
+    if (/ \(ch \d+\)/.test(raw)) { const n = chShort(m.c); return {who: /^ch \d+$/.test(n) ? `Channel ${m.c}` : n, what: raw.replace(/ \(ch \d+\)/, ""), raw, ch: m.c}; }
+    return {who: "", what: raw.includes("†") ? raw : !isBank && m.t === 22 ? "Flips this switch's position" : !isBank && m.t === 14 && m.data[0] < 3 ? (m.data[0] === 1 ? "Next page" : "Previous page") : !isBank && m.t === 24 ? "Tap tempo" : disp(stageRaw(raw)), raw, ch: null};
+  }
+  function heard(m, isBank) {
+    const l = sayLine(m, isBank); if (act) act.lines.push(l);
+    if (l.ch) { touched.add(l.ch); lastSaid[l.ch] = l.what; }
+    else if (/several channels/.test(l.raw)) C.multiCh(m.data).forEach(c => { touched.add(c); lastSaid[c] = `PC ${m.data[0]}`; });
+  }
+  // Lines for one pedal are grouped under its name, in the order they were sent
+  function sayHTML(lines, cut) {
+    const g2 = []; for (const l of lines) { const x = g2.find(y => y.who === l.who); if (x) x.l.push(l); else g2.push({who: l.who, l: [l]}); }
+    const one = x => `<dt>${esc(x.who)}</dt><dd>${x.l.map(l => `<div>${esc(l.what)}<span class="raw">${esc(l.raw)}</span></div>`).join("")}</dd>`, dl = a => `<dl class="say${lines.length > 3 ? " many" : ""}">${a.map(one).join("")}</dl>`;
+    return cut && g2.length > cut + 1 ? dl(g2.slice(0, cut)) + `<details class="fold"><summary>${g2.length - cut} more</summary>${dl(g2.slice(cut))}</details>` : dl(g2);
+  }
+  const switchName = i => `${i >= M.per_page * pagesOf(b) ? "Aux switch" : "Switch"} ${C.SWITCHES[i >= M.per_page * pagesOf(b) ? i : i % M.per_page]}`;
+  function drawNow() {
+    let h, led = "";
+    if (look) {
+      const {bi, i} = look, p = preset(bi, i), s = shown(bi, i), l = C.stageLines(p, (_, m) => sayLine(m)); led = C.colorCss(s.st);
+      h = `<div class="nowcap"><span>${esc(switchName(i))}, everything it does</span><button type="button" class="small" data-look="x">Close</button></div><div class="nowname">${esc(disp(p.shortName || "(no name)"))}</div>`;
+      h += l.length ? l.map(([k, x]) => { const z = /^(.*?)(?: \((.*)\))?$/.exec(k); return `<dl class="say many"><dt class="when">${esc(HOW[z[1]] || z[1])}${z[2] ? `, ${esc(z[2].replace("Pos ", "position "))}` : ""}</dt></dl>${sayHTML(x.map(y => ({...y, who: y.who || "Controller"})))}`; }).join("") : `<p>This switch has no messages. It does nothing.</p>`;
+      h += `<div class="nowmore"><button type="button" class="small" data-look="c">Try other colors</button></div>`;
+    } else if (!act) {
+      const p = preset(b, 1), n = sample && p ? disp(p.shortName) : "";
+      h = `<div class="nowcap"><span>${sample ? "Demo rig, made up for looking around" : "Your rig is ready"}</span></div><div class="nowname">Press a switch</div><p>${n ? `Try <b>B</b> for ${esc(n)}. ` : ""}Tap it, or hold it for a long press.</p><p class="dim">Tap a name on a screen to see all it does.</p>`;
+    } else {
+      const main = act.lines.filter(l => l.ch || /several channels/.test(l.raw)).map(l => l.ch ? l : {...l, who: "Several"}), ctl = act.lines.filter(l => !l.ch && !/several channels|^Bank Jump|^Toggle Page|^Bank (Up|Down)|^Go to page/.test(l.raw));
+      const s = act.i !== undefined ? shown(act.bi, act.i) : null; if (s) led = C.colorCss(s.st);
+      h = `<div class="nowcap"><span>${esc(act.where)}${act.how ? `, ${esc(act.how)}` : ""}</span>${act.flip === undefined ? "" : `<span class="pill${act.flip ? " ok" : ""}">${act.flip ? "Switch now toggled" : "Switch back to normal"}</span>`}</div><div class="nowname">${esc(act.name)}</div>`;
+      if (act.at) h += `<div class="nowat">${esc(act.at)}</div>`;
+      if (main.length) h += sayHTML(main, 7);
+      else if (act.done && !act.at && !ctl.length) h += `<p>${esc(act.none || "Nothing sent. This switch has no message for that.")}</p>`;
+      if (ctl.length) h += `<p class="nowctl">Inside the controller: ${esc([...new Set(ctl.map(l => l.what))].join(", "))}</p>`;
+      if (act.i !== undefined && act.done && act.bi === b) { const more = [...new Set(C.active(preset(act.bi, act.i).msgArray).map(m => m.a))].filter(a => !act.ran.has(a) && ![2, 4, 6, 8, 9].includes(a)).map(a => HOW[C.ACTIONS[a]] || C.ACTIONS[a]).filter(Boolean);
+        h += `<div class="nowmore">${more.length ? `<span>Also set up: ${esc(more.join(", ").toLowerCase())}</span>` : ""}<button type="button" class="lnk" data-look="s">Everything this switch does</button></div>`; }
+    }
+    const key = (act && !look ? act.n : "") + h; if (key === nowHTML) return;
+    const el = $("now"), top = el.scrollTop, same = nowHTML && look === el._look && act && el._n === act.n; nowHTML = key; el._look = look; el._n = act && act.n;
+    el.innerHTML = h; el.classList.toggle("open", !!look); el.style.setProperty("--led", led || "#3a404c"); el.scrollTop = same ? top : 0;
+  }
+  function findChannels() { chans = Object.keys(channelUse()).map(Number).sort((x, y) => x - y); }
+  function drawLights() {
+    const h = chans.map(c => { const r = rigs[c], p = r && pedDb().find(x => x.id === r.pedal), n = p ? p.model : chShort(c).replace(/^ch (\d+)$/, "Channel $1"), on = touched.has(c);
+      return `<button type="button" class="light${on ? " lit" : ""}" data-c="${c}" title="Show every switch that reaches ${esc(n)}"><i></i><b>${esc(n)}</b><span>${esc(lastSaid[c] || "Nothing sent yet")}</span></button>`; }).join("");
+    const key = (act ? act.n : "") + h; if (key === lightsHTML) return; lightsHTML = key;
+    const el = $("lights"), x = el.scrollLeft; el.innerHTML = h; el.scrollLeft = x;
+    const lit = el.querySelector(".lit"); if (lit && el.scrollWidth > el.clientWidth) { const l = lit.offsetLeft - el.offsetLeft; if (l < x || l + lit.offsetWidth > x + el.clientWidth) el.scrollLeft = l - 12; }
+  }
 
   /* ---------- running messages ---------- */
   function where(bi, i) { const per = M.per_page; return `B${bi + 1} ${C.SWITCHES[i]} (p${Math.floor(i / per) + 1} ${C.SWITCHES[i % per]})`; }
@@ -994,7 +1181,7 @@ const UI = (() => {
     const ps = depth === 0 ? ctx.pos : (pos2(bi, i) ? 1 : 0);
     const msgs = C.active(p.msgArray).filter(m => m.a === a);
     if (!msgs.length) return;
-    if (depth === 0) ctx.ran = true;
+    if (depth === 0) { ctx.ran = true; if (act && act.ctx === ctx) act.ran.add(a); }
     const hit = msgs.filter(m => m.tg === 2 || m.tg === ps);
     const from = `${where(bi, i)} ${C.ACTIONS[a] || "action " + a}`;
     if (!hit.length) note(`no messages in ${C.TOGGLE_POS[ps]}`, from);
@@ -1046,13 +1233,14 @@ const UI = (() => {
   function endCycle(ctx) {
     const {bi, i} = ctx, p = preset(bi, i);
     if (p && p.toToggle && ctx.ran) tog[tkey(bi, i)] = !tog[tkey(bi, i)];
+    if (act && act.ctx === ctx) { act.done = true; act.name = nameOf(bi, i); if (pos2(bi, i) !== !!ctx.pos) act.flip = pos2(bi, i); }
     if (ctx.jump) { const j = ctx.jump; ctx.jump = null; doJump(j, j.from); }
     draw();
   }
   function doJump(j, from) {
-    if (j.last) { if (!lastLoc) { note("Bank Jump to last used: no previous bank yet", from); return; } gotoBank(lastLoc.b, lastLoc.p); return; }
+    if (j.last) { if (!lastLoc) { note("Bank Jump to last used: no previous bank yet", from); if (act) act.at = "Would go to the last bank you used, but there isn't one yet"; return; } gotoBank(lastLoc.b, lastLoc.p); return; }
     if (j.page !== undefined) { setPage(j.page, from); return; }
-    if (j.toPage !== undefined) { if (j.toPage < pagesOf(b)) { page = j.toPage; selSlot = null; note(`Page ${page + 1} of ${pagesOf(b)}`, from); runBank(b, [7 + page]); } draw(); return; }
+    if (j.toPage !== undefined) { if (j.toPage < pagesOf(b)) { page = j.toPage; selSlot = null; if (act) act.at = `Now on page ${page + 1} of ${pagesOf(b)}`; note(`Page ${page + 1} of ${pagesOf(b)}`, from); runBank(b, [7 + page]); } draw(); return; }
     const pg = C.JUMP_PAGE[j.pg];
     if (pg === undefined) note(`Bank Jump page value ${j.pg} is not known, showing page 1`, from);
     gotoBank(j.bank, pg && pg < pagesOf(((j.bank % 128) + 128) % 128) ? pg : 0);
@@ -1067,7 +1255,7 @@ const UI = (() => {
     bi = ((bi % 128) + 128) % 128; if (bi >= banks().length) bi = banks().length - 1;
     if (bi !== b && booted) runBank(b, [2, 4]);
     if (bi !== b || pg !== page) lastLoc = {b, p: page};
-    b = bi; page = pg || 0; selSlot = null;
+    b = bi; page = pg || 0; selSlot = null; look = null; if (act && !act.nav) act.at = `Now on bank ${b + 1}${banks()[b].bankName ? ": " + disp(banks()[b].bankName) : ""}${page ? `, page ${page + 1}` : ""}`;
     const bk = banks()[b], bc = bk.backgroundColor, tc = bk.textColor;
     if (g(bk, "isColorEnabled", true)) { if (bc !== 127) bankCol.bg = bc; if (tc !== 127) bankCol.tx = tc; }
     note(`Bank ${b + 1} "${bk.bankName}"${bc === 127 || tc === 127 ? " · bank color IGNORE: keeps the previous bank's color" : ""}`);
@@ -1076,17 +1264,21 @@ const UI = (() => {
   }
   function setPage(dl, from) {
     const n = pagesOf(b);
-    if (n < 2) { note(`Page ${dl > 0 ? "up" : "down"}: this bank has 1 page`, from); draw(); return; }
-    page = (page + dl + n) % n; selSlot = null; note(`Page ${page + 1} of ${n}`, from); runBank(b, page < 2 ? [7 + page] : []); draw();
+    if (n < 2) { note(`Page ${dl > 0 ? "up" : "down"}: this bank has 1 page`, from); if (act && !act.nav) act.at = "This bank has only one page"; draw(); return; }
+    page = (page + dl + n) % n; selSlot = null; look = null; if (act && !act.nav) act.at = `Now on page ${page + 1} of ${n}`; note(`Page ${page + 1} of ${n}`, from); runBank(b, page < 2 ? [7 + page] : []); draw();
   }
   function combo(dir) {
     const to = ((b + dir) % 128 + 128) % 128;
     note(`${dir < 0 ? M.bank_down + ": bank down" : M.bank_up + ": bank up"} · bank ${b + 1} → ${to + 1}${M.name === "MC6 Pro" ? " (wraps 1 ↔ 128)" : " (wrap not verified on this model)"}`);
-    Object.values(cancelers).forEach(f => f()); gotoBank(to, 0);
+    Object.values(cancelers).forEach(f => f()); visit(to, `Bank ${dir < 0 ? "down" : "up"}, ${dir < 0 ? M.bank_down : M.bank_up} together`);
   }
+  // A bank opened from the page, not by a switch. Its on-enter messages show as the result.
+  function visit(to, where, pg) { const k = ((to % 128) + 128) % 128, x = banks()[Math.min(k, banks().length - 1)]; begin({nav: true, where: `${where}, now on bank ${k + 1}`, name: disp(x.bankName || "(no name)"), done: true, none: "No messages are sent when you arrive here."}); gotoBank(to, pg || 0); }
+  function pageBtn(dl) { const n = pagesOf(b); begin({nav: true, where: `Page ${dl > 0 ? "up" : "down"}`, name: n < 2 ? "Only one page" : `Page ${((page + dl + n) % n) + 1} of ${n}`, done: true, none: "Changing the page sends nothing in this bank."}); setPage(dl, "page button"); }
 
   /* ---------- switch engine: tap, hold, double tap ---------- */
   const keymap = {}, cancelers = {}, held = new Set();
+  const nameOf = (bi, i) => { const s = shown(bi, i); return disp((s && s.name) || "(no name)"); };
   function bindSwitch(btn, bar, getIdx, letter, key, isMain) {
     let timer = null, raf = null, t0 = 0, longed = false, ctx = null, wait = null, second = false;
     const LP = () => longMs;
@@ -1102,15 +1294,16 @@ const UI = (() => {
       if (isMain) { held.add(letter); const c = comboHit(); if (c) { combo(c); return; } }
       btn.classList.add("down");
       if (wait) { // second tap inside the double tap window
-        clearTimeout(wait); wait = null; second = true;
-        startHold(() => run(ctx.bi, ctx.i, A.ldt, ctx)); return;
+        clearTimeout(wait); wait = null; second = true; if (act && act.ctx === ctx) act.how = "double tap";
+        startHold(() => { if (act && act.ctx === ctx) act.how = "double tap and hold"; run(ctx.bi, ctx.i, A.ldt, ctx); }); return;
       }
-      const i = getIdx(); if (i === null || !preset(b, i)) { ctx = null; if (/^AUX|^PD|^ARC/.test(letter)) note(`${letter}: nothing to simulate (see its label)`); return; }
+      const i = getIdx(); if (i === null || !preset(b, i)) { ctx = null; begin({where: `Aux ${letter}`, how: "press", name: "Not set up", done: true, none: "This page can't tell what this button does. Its label says why.", ran: new Set()}); draw(); if (/^AUX|^PD|^ARC/.test(letter)) note(`${letter}: nothing to simulate (see its label)`); return; }
       ctx = {bi: b, i, pos: pos2(b, i) ? 1 : 0, ran: false, jump: null}; second = false;
+      begin({ctx, bi: b, i, where: /^AUX|^PD|^ARC/.test(letter) ? `Aux switch ${C.SWITCHES[i]}` : `Switch ${C.SWITCHES[i % M.per_page]}${pagesOf(b) > 1 ? `, page ${page + 1}` : ""}`, how: "press", name: nameOf(b, i), ran: new Set()});
       lastPressed = {bi: b, i}; flash(b, i);
       const dt = hasDt(b, i);
       if (!dt) run(b, i, A.press, ctx);
-      startHold(() => { if (dt) run(ctx.bi, ctx.i, A.press, ctx); run(ctx.bi, ctx.i, A.long, ctx); if (dt) ctx.dtDone = true; });
+      startHold(() => { if (act && act.ctx === ctx) act.how = "hold"; if (dt) run(ctx.bi, ctx.i, A.press, ctx); run(ctx.bi, ctx.i, A.long, ctx); if (dt) ctx.dtDone = true; });
       draw();
     }
     function up() {
@@ -1140,7 +1333,7 @@ const UI = (() => {
 
   /* ---------- drawing the controller ---------- */
   function makeSw(container, kind, letter, getIdx, key, isMain, extraClass) {
-    const el = document.createElement("div"); el.className = "sw";
+    const el = document.createElement("div"); el.className = "sw"; el.dataset.l = letter;
     el.innerHTML = `<div class="holdbar"><i></i></div>`;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = (kind === "arc" ? "arc" : "knob") + (extraClass ? " " + extraClass : "");
     btn.setAttribute("aria-label", "Switch " + letter); if (kind !== "arc") btn.innerHTML = `<span class="key">${esc(letter)}</span>`;
@@ -1159,7 +1352,7 @@ const UI = (() => {
       const top = $("rowTop"), bot = $("rowBot");
       ["D", "E", "F"].forEach((l, k) => { const el = makeSw(top, "fs", l, () => page * per + 3 + k, l.toLowerCase(), true, l === "F" ? "kr" : ""); el.style.gridColumn = 1 + 2 * k; });
       ["A", "B", "C"].forEach((l, k) => { const el = makeSw(bot, "fs", l, () => page * per + k, l.toLowerCase(), true, l === "C" ? "kr" : ""); el.style.gridColumn = 1 + 2 * k; el.style.gridRow = 1; });
-      $("screens").addEventListener("click", e => { const el = e.target.closest(".pn"); if (!el || el.classList.contains("empty")) return; selSlot = +el.dataset.i; draw(); });
+      $("screens").addEventListener("click", e => { const el = e.target.closest(".pn"); if (!el || el.classList.contains("empty")) return; openLook(+el.dataset.i); });
     } else {
       ctrl.innerHTML = `<section class="plain" aria-label="${esc(M.name)}"><div class="ptitle">${esc(M.name)}: plain layout. Not a drawing of the real unit (no official diagram yet). Message names are proven on the MC6 Pro only.</div>
         <div class="plaingrid" id="pgTop"></div><div class="plainmid" id="pmid"></div><div class="plaingrid" id="pgBot"></div></section>`;
@@ -1170,10 +1363,10 @@ const UI = (() => {
         host.innerHTML = `<div class="pscr" data-i="${k}"></div>`;
         (k < half ? bot : top).appendChild(host);
         makeSw(host, "fs", l, () => page * per + k, l.toLowerCase(), true);
-        host.querySelector(".pscr").addEventListener("click", () => { selSlot = k; draw(); });
+        host.querySelector(".pscr").addEventListener("click", () => openLook(k));
       });
     }
-    $("cmbDn").textContent = `${M.bank_down} · bank ▼`; $("cmbUp").textContent = `${M.bank_up} · bank ▲`;
+    $("cmbDn").innerHTML = `<span>Bank </span>▼`; $("cmbUp").innerHTML = `<span>Bank </span>▲`; $("cmbDn").setAttribute("aria-label", "Bank down"); $("cmbUp").setAttribute("aria-label", "Bank up"); $("cmbDn").title = `Bank down, ${M.bank_down} together on the controller`; $("cmbUp").title = `Bank up, ${M.bank_up} together on the controller`;
     readAux(); loadAuxSel(); buildAuxPicker(); buildAux(); updKeyHelp();
   }
 
@@ -1303,7 +1496,8 @@ const UI = (() => {
   }
   function updKeyHelp() {
     const L = C.SWITCHES.slice(0, M.per_page), nAux = auxDrawn.length;
-    $("keyhelp").innerHTML = `Long press time from your settings: ${longMs} ms (Long Press Time ${longMs / 100}, read as tenths of a second, not verified). Keyboard: <kbd>${L.split("").join("</kbd> <kbd>")}</kbd> = switches${nAux ? `, <kbd>1</kbd>–<kbd>${Math.min(nAux, 9)}</kbd> = aux` : ""}. Hold a key to long press. Hold two switches for bank up/down: ${esc(M.bank_down)} down, ${esc(M.bank_up)} up.`;
+    $("lpinfo").textContent = `Long press time from your settings: ${longMs} ms (Long Press Time ${longMs / 100}, read as tenths of a second, not verified).`;
+    $("keyhelp").innerHTML = `<span class="kb">Keyboard: <kbd>${L.split("").join("</kbd> <kbd>")}</kbd>${nAux ? ` and <kbd>1</kbd> to <kbd>${Math.min(nAux, 9)}</kbd> for aux` : ""}. </span>Press ${esc(M.bank_down.replace("+", " and "))} together for bank down, ${esc(M.bank_up.replace("+", " and "))} for bank up.${nAux ? "" : ` <button type="button" class="lnk" id="addAux">Add your aux switch</button>`}`;
   }
 
   /* ---------- expression ---------- */
@@ -1317,24 +1511,24 @@ const UI = (() => {
     const mask = expMask[b + ":" + k];
     return e.msgArray.map((m, j) => ({m, j})).filter(x => x.m.t !== 0 && (mask === undefined || mask.has(x.j)));
   }
-  const expName = m => { const r = rigs[m.c], p = r && pedDb().find(x => x.id === r.pedal), c = p && PEDALS.ccMap(p, r)[m.data[0]]; return c && c.type !== "assignable" ? `${p.model} ${r.labels[m.data[0]] || c.name} · ` : ""; };
-  const expDesc = m => m.t === 1 ? expName(m) + `CC ${m.data[0]} ${m.data[1]}–${m.data[2]} (${chName(m.c)})` : m.t === 6 ? `on first move: CC ${m.data[0]} = ${m.data[1]} (${chName(m.c)}, not verified)` : `type ${m.t} (not simulated)`;
+  const expName = m => { const r = rigs[m.c], p = r && pedDb().find(x => x.id === r.pedal), c = p && PEDALS.ccMap(p, r)[m.data[0]]; if (!c || c.type === "assignable") return ""; const n = r.labels[m.data[0]] || c.name; return n === p.model ? `${n} · ` : `${p.model} ${n} · `; };
+  const expDesc = m => m.t === 1 ? expName(m) + `CC ${m.data[0]} ${m.data[1]} to ${m.data[2]} (${expName(m) ? `ch ${m.c}` : chName(m.c)})` : m.t === 6 ? `on first move: CC ${m.data[0]} = ${m.data[1]} (${chName(m.c)}, not verified)` : `type ${m.t} (not simulated)`;
   function buildExp() {
     const host = $("exps"); host.innerHTML = "";
     for (const k of expInputs()) {
       const d = document.createElement("div"); d.className = "exp";
-      d.innerHTML = `<h3>Expression ${k + 1}</h3><div class="tgt" id="ext${k}"></div><input type="range" min="0" max="127" value="${expPos[k] || 0}" id="exr${k}" aria-label="Expression ${k + 1} position"><div class="ends"><span>heel</span><span id="exv${k}"></span><span>toe</span></div>`;
+      d.innerHTML = `<h3>Expression ${k + 1}</h3><input type="range" min="0" max="127" value="${expPos[k] || 0}" id="exr${k}" aria-label="Expression ${k + 1} position"><div class="ends"><span>heel</span><span id="exv${k}"></span><span>toe</span></div><div class="tgt" id="ext${k}"></div>`;
       host.appendChild(d);
       d.querySelector("input").addEventListener("input", e => moveExp(k, +e.target.value));
     }
   }
   function moveExp(k, v) {
-    expPos[k] = v; const from = `Expression ${k + 1}`;
+    expPos[k] = v; const from = `Expression ${k + 1}`; begin({where: from, how: "moving", name: `${Math.round(100 * v / 127)}%`, done: true, none: expSlots(k).length ? "Same value as before, so nothing new is sent." : "Nothing is assigned to this pedal in this bank."});
     for (const {m} of expSlots(k)) {
       if (m.t === 1) {
         const val = Math.round(m.data[1] + (m.data[2] - m.data[1]) * v / 127), key = m.c + ":cc" + m.data[0];
-        if (sent[key] !== val) { sent[key] = val; row("", from, chName(m.c), `CC ${m.data[0]} = ${val} (ch ${m.c})`); }
-      } else if (m.t === 6 && !firstMove[b + ":" + k]) { firstMove[b + ":" + k] = true; sent[m.c + ":cc" + m.data[0]] = m.data[1]; row("", from, chName(m.c), `CC ${m.data[0]} = ${m.data[1]} (ch ${m.c}) on first move, not verified`); }
+        if (sent[key] !== val) { sent[key] = val; row("", from, chName(m.c), "", {t: 2, c: m.c, data: [m.data[0], val]}); }
+      } else if (m.t === 6 && !firstMove[b + ":" + k]) { firstMove[b + ":" + k] = true; sent[m.c + ":cc" + m.data[0]] = m.data[1]; row("", from, chName(m.c), `CC ${m.data[0]} = ${m.data[1]} (ch ${m.c}) on first move, not verified`); act.lines.push({who: chShort(m.c), what: `CC ${m.data[0]} = ${m.data[1]} on first move, not verified`, raw: "", ch: m.c}); touched.add(m.c); }
     }
     draw();
   }
@@ -1352,7 +1546,7 @@ const UI = (() => {
     if (!D) return;
     const bk = banks()[b], per = M.per_page, n = pagesOf(b);
     $("bank").value = b;
-    $("pinfo").textContent = `bank ${b + 1}, page ${page + 1} of ${n}${g(bk, "pageLimit", 0) ? "" : " (no page limit set)"}`;
+    $("pinfo").textContent = `bank ${b + 1}, page ${page + 1} of ${n}${g(bk, "pageLimit", 0) ? "" : " (no page limit set)"}`; $("pgwrap").hidden = n < 2;
     const ent = C.active(g(bk, "bankMsgArray", []));
     $("enter").textContent = ent.length ? "Bank messages: " + ent.map(m => `${C.bankWhen(m)}: ${withPlain(m, true)}`).join(" | ") : "";
     const k0 = expInputs()[0], expTxt = k0 === undefined ? "EXP –" : `EXP${k0 + 1}: ${Math.round(100 * (expPos[k0] || 0) / 127)}%`;
@@ -1375,10 +1569,10 @@ const UI = (() => {
     drawAuxLabels();
     for (const k of expInputs()) {
       const t = $("ext" + k); if (!t) continue;
-      const sl = expSlots(k); t.innerHTML = sl.length ? sl.map(x => `slot ${x.j + 1}: ${esc(expDesc(x.m))}`).join("<br>") : "nothing assigned in this bank";
+      const sl = expSlots(k); t.innerHTML = sl.length ? sl.map(x => esc(expDesc(x.m))).join("<br>") : "nothing assigned in this bank";
       $("exv" + k).textContent = Math.round(100 * (expPos[k] || 0) / 127) + "%";
     }
-    drawRig(); drawColors();
+    drawRig(); drawNow(); drawLights();
   }
   function drawRig() {
     const by = {};
@@ -1390,17 +1584,19 @@ const UI = (() => {
   const chipName = (c, n, v) => { const x = plain({t: n < 0 ? 1 : 2, c, data: n < 0 ? [v] : [n, v]}, false); return x ? `<b>${esc(x.text.replace(/^[^:]*: /, ""))}</b> ` : ""; };
   function drawColors() {
     const grid = $("colGrid"), lab = $("colSel");
-    if (selSlot === null) { grid.innerHTML = ""; lab.textContent = "Click a name on the screens to pick that switch."; return; }
-    const i = page * M.per_page + selSlot, s0 = preset(b, i); if (!s0) { selSlot = null; return drawColors(); }
-    const key = `${b + 1}/${C.SWITCHES[i]}`, o = colorStore[key] || {};
+    const {bi, i} = colAt, s0 = preset(bi, i); $("colBank").value = bi;
+    $("colSw").innerHTML = banks()[bi].presetArray.map((p, k) => `<option value="${k}">${C.SWITCHES[k]}: ${esc(disp(p.shortName || "(no name)"))}</option>`).join(""); $("colSw").value = i;
+    const key = `${bi + 1}/${C.SWITCHES[i]}`, o = colorStore[key] || {};
     const cur = {off: {text: o.off?.text ?? s0.nameColor, bg: o.off?.bg ?? s0.backgroundColor, strip: o.off?.strip ?? s0.ledColor},
       on: {text: o.on?.text ?? s0.nameToggleColor, bg: o.on?.bg ?? s0.toggleBackgroundColor, strip: o.on?.strip ?? s0.ledToggleColor}};
-    lab.textContent = `Bank ${b + 1} switch ${C.SWITCHES[i]} (${s0.shortName || "no name"}). Off = Pos 1 colors, On = toggled (Pos 2) colors. This only changes this page, not your file or controller.`;
+    lab.textContent = "Off is the switch in position 1. On is the switch toggled, position 2.";
+    $("colShow").innerHTML = [["off", s0.shortName, "Off"], ["on", s0.toggleName || s0.shortName, "On"]].map(([p, n, w]) => `<span><small class="dim">${w}</small><div style="color:${C.colorCss(cur[p].text)};background:${C.colorCss(cur[p].bg)};--led:${C.colorCss(cur[p].strip)}">${esc(disp(n || "(no name)"))}</div></span>`).join("");
     const opt = v => C.PALETTE.map((n, k) => n ? `<option value="${k}"${k === v ? " selected" : ""}>${k} ${esc(C.colorName(k))}</option>` : "").join("") + (C.colorKnown(v) ? "" : `<option value="${v}" selected>${v} ${esc(C.colorName(v))}*</option>`);
     const K = [["text", "Text"], ["bg", "Background"], ["strip", "Strip"]];
     grid.innerHTML = `<span></span>${K.map(k => `<span class="hd">${k[1]}</span>`).join("")}` +
       ["off", "on"].map(p => `<span class="hd">${p === "off" ? "Off" : "On"}</span>` + K.map(k => `<select data-p="${p}" data-k="${k[0]}" aria-label="${p} ${k[1]}">${opt(cur[p][k[0]])}</select>`).join("")).join("");
   }
+  let colAt = {bi: 0, i: 0};
   function saveColors() { if (sample) return; try { localStorage.setItem("msColors", JSON.stringify(colorStore)); } catch (e) {} }
 
   /* ---------- start ---------- */
@@ -1410,7 +1606,7 @@ const UI = (() => {
     try { const v = d.data.controller_settings.data.controller_settings.data.longPressTime; longMs = v > 0 ? v * 100 : 600; } catch (e) { longMs = 600; }
     try { colorStore = sample ? {} : JSON.parse(localStorage.getItem("msColors") || "{}"); } catch (e) { colorStore = {}; }
     const verified = C.DECODE_VERIFIED.has(d.deviceModel);
-    $("simwarn").textContent = verified ? "" : "Message names use rules proven on the MC6 Pro only. Compare with the Editor.";
+    $("simwarn").hidden = verified; $("simwarn").textContent = "Message names use rules proven on the MC6 Pro only. Compare them with the Editor.";
     const inUse = (x, i) => x.presetArray.some(p => C.active(p.msgArray).length) || C.active(g(x, "bankMsgArray", [])).length;
     $("bank").innerHTML = banks().map((x, i) => `<option value="${i}">${i + 1}: ${esc(x.bankName)}${inUse(x, i) ? "" : " (empty)"}</option>`).join("");
     const usedB = banks().map((x, i) => [x, i]).filter(([x, i]) => inUse(x, i));
@@ -1419,10 +1615,11 @@ const UI = (() => {
     $("sheetnote").textContent = verified ? "Every message on every switch, decoded. Use it to check what's on your controller, or hand it to Claude."
       : "Message names here use rules proven on the MC6 Pro only. Compare bank 1 with the Editor before trusting this sheet.";
     $("rules").innerHTML = SIM.RULES.map(r => `<li>${esc(r)}</li>`).join("");
-    $("log").innerHTML = ""; loadRigs();
+    $("log").innerHTML = ""; loadRigs(); act = look = null; lastSaid = {}; nowHTML = lightsHTML = ""; findChannels(); $("q").value = ""; colAt = {bi: 0, i: 0};
     buildController(); buildExp();
     $("app").hidden = false;
-    note(`Power on · ${M.name}`); gotoBank(0, 0);
+    note(`Power on · ${M.name}`); gotoBank(0, 0); touched = new Set(); draw();
+    $("colBank").innerHTML = $("bank").innerHTML; drawColors();
     drawSheet(); drawChecks(); prompt(); drawCompare(); loadSet(); drawSearch(); drawPedals(); $("stage").innerHTML = ""; if (stageOn()) drawStage();
   }
 
@@ -1504,7 +1701,12 @@ el.innerHTML = stagePage(bk, i);
   const pedDb = () => (sample ? SAMPLE_DB : PEDAL_DB);
   const chOnly = c => chName(c).replace(/^ch \d+ ?/, "");
   const onChannel = (t, isBank) => t === 1 || t === 2 || (!isBank && (t === 32 || t === 33));
-  function plain(m, isBank) { const r = rigs[m.c]; return r && r.pedal && onChannel(m.t, isBank) ? PEDALS.explain(pedDb().find(p => p.id === r.pedal), m, r, isBank) : null; }
+  function plain(m, isBank) { const r = rigs[m.c], x = r && r.pedal && onChannel(m.t, isBank) ? PEDALS.explain(pedDb().find(p => p.id === r.pedal), m, r, isBank) : null; return x ? {...x, text: tidy(x.text)} : null; }
+  // "Delay: Delay, on" reads "Delay: On", and "ML5: Loop B, Engage" reads "ML5: Loop B engaged"
+  function tidy(t) {
+    const k = t.indexOf(": "), who = t.slice(0, k), what = t.slice(k + 2), own = what.toLowerCase().startsWith(who.toLowerCase() + ", ") ? what.slice(who.length + 2) : what;
+    return who + ": " + capital(own.replace(/, (engage|bypass|on|off)(?= \(likely\)$|$)/i, (_, w) => " " + ({engage: "engaged", bypass: "bypassed"}[w.toLowerCase()] || w.toLowerCase())));
+  }
   const withPlain = (m, isBank) => { const p = plain(m, isBank), raw = isBank ? C.decodeBank(m) : C.decode(m); return p ? `${p.text} · ${raw}` : raw; };
   const plainHTML = (m, isBank) => { const p = plain(m, isBank), raw = esc(isBank ? C.decodeBank(m) : C.decode(m)); return p ? `<b class="pl">${esc(p.text)}</b> <span class="dim">${raw}</span>` : raw; };
   function loadRigs() {
@@ -1542,15 +1744,23 @@ el.innerHTML = stagePage(bk, i);
   function pedChanged(e) {
     const t = e.target, c = +t.dataset.c, f = t.dataset.f; if (!f) return;
     if (f === "pedal") rigs[c] = {pedal: t.value, mode: "", labels: {}, assigned: {}}; else if (f === "mode") rigs[c].mode = t.value; else if (t.value.trim()) rigs[c][f][t.dataset.n] = t.value.trim(); else delete rigs[c][f][t.dataset.n];
-    rigFrom[c] = "saved"; saveRigs(); if (f === "pedal" || f === "mode") drawPedals();
+    rigFrom[c] = "saved"; saveRigs(); act = look = null; touched = new Set(); lastSaid = {}; if (f === "pedal" || f === "mode") drawPedals();
     $("log").innerHTML = ""; drawSheet(); drawChecks(); drawCompare(); drawSearch(); $("stage").innerHTML = ""; draw();
   }
 
   /* ---------- search ---------- */
-  const goTab = t => document.querySelector(`#tabs [data-t="${t}"]`).click();
-  function openSwitch(bi, i) { goTab("sim"); gotoBank(bi, i === undefined ? 0 : Math.floor(i / M.per_page)); if (i !== undefined) { selSlot = i % M.per_page; flash(bi, i); } draw(); $("bank").scrollIntoView({block: "start"}); }
+  const GROUP_AT = {};
+  function goTab(t) {
+    const s = document.querySelector(`#subs [data-t="${t}"]`), gr = s.dataset.g; GROUP_AT[gr] = t;
+    document.querySelectorAll("#tabs button").forEach(x => { const on = x.dataset.g === gr; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+    document.querySelectorAll("#subs button").forEach(x => { x.hidden = x.dataset.g !== gr; x.classList.toggle("on", x === s); if (x === s) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+    $("subs").hidden = gr === "play"; document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t));
+    document.body.classList.toggle("printstage", t === "stage"); if (t === "stage") drawStage(); if (t === "sim" && D) draw(); // text is measured on screen, so draw again once it shows
+  }
+  function openLook(k) { const i = page * M.per_page + k; selSlot = k; look = {bi: b, i}; draw(); }
+  function openSwitch(bi, i) { goTab("sim"); $("q").value = ""; drawSearch(); $("q").blur(); visit(bi, "Opened from the page", i === undefined ? 0 : Math.floor(i / M.per_page)); if (i !== undefined) { selSlot = i % M.per_page; look = {bi, i}; flash(bi, i); } draw(); scrollTo(0, 0); }
   function drawSearch() {
-    const q = $("q").value.trim(), host = $("found"); if (!q) { host.innerHTML = ""; $("foundn").textContent = ""; return; }
+    const q = $("q").value.trim(), host = $("found"); $("foundbox").hidden = !q; if (!q) { host.innerHTML = ""; $("foundn").textContent = ""; return; }
     const names = c => chName(c).replace(/^ch \d+ ?/, ""), l = C.search(D, q, names, (m, isBank) => (plain(m, isBank) || {}).text), MAXR = 200;
     $("foundn").textContent = l.length ? `${l.length} match${l.length === 1 ? "" : "es"}${l.length > MAXR ? `, showing the first ${MAXR}` : ""}` : "No matches in this file.";
     host.innerHTML = l.slice(0, MAXR).map(r => `<button type="button" class="hit" data-b="${r.bank}" data-i="${r.i ?? ""}"><b>${r.bank + 1} ${esc(disp(banks()[r.bank].bankName))} · ${esc(disp(r.who))}</b><span>${esc([r.when, r.msg].filter(Boolean).join(": "))}</span></button>`).join("");
@@ -1562,13 +1772,16 @@ el.innerHTML = stagePage(bk, i);
   function drawGig() {
     gig = C.gigCheck(D, warns, m => { const p = plain(m); return p && p.danger ? p.text : ""; });
     let h = "", lv = 0; const n1 = gig.filter(x => x.level === 1).length;
-    h += `<div class="box ${gig.length ? (n1 ? "bad" : "warn") : "ok"}"><b>${n1 ? `${n1} kind${n1 === 1 ? "" : "s"} of problem to fix before the gig.` : gig.length ? "Nothing urgent found." : "No problems found."}</b> <span class="small">Worst first. This reads your file. It can't check cables, power or your pedals, so still run through the set on the controller.</span>${gig.length ? `<div class="btns gigbtn"><button type="button" class="small" data-g="all">Copy a prompt to fix ${n1 ? "the urgent ones" : "these"}</button><span class="small dim" id="gigCopied"></span></div>` : ""}</div>`;
+    const n2 = gig.filter(x => x.level === 2).length, sure = C.DECODE_VERIFIED.has(D.deviceModel);
+    $("badge").hidden = !n1 && !(sure && !n1); $("badge").className = "badge" + (n1 ? "" : " good"); $("badge").textContent = n1 || "✓"; $("badge").setAttribute("aria-label", n1 ? `${n1} to fix` : "nothing urgent");
+    h += `<div class="verdict ${n1 ? "bad" : sure ? "ok" : "warn"}"><b class="v">${n1 ? `Fix ${n1} thing${n1 === 1 ? "" : "s"} first` : sure ? "Ready to gig" : "Compare bank 1 first"}</b><p>${n1 ? "Worst first below." : sure ? (n2 ? `Nothing urgent in this file. ${n2} thing${n2 === 1 ? " is" : "s are"} worth a look.` : "No problems found in this file.") : `Nothing urgent found, but message names are proven on the MC6 Pro only.`} <span class="small">This can't check cables, power or your pedals, so still run through the set on the controller.</span></p>${n1 + n2 ? `<div class="btns gigbtn"><button type="button" class="small" data-g="all">Copy a prompt to fix ${n1 ? "the urgent ones" : "these"}</button><span class="small dim" id="gigCopied"></span></div>` : ""}</div>`;
     gig.forEach((x, k) => {
-      if (x.level !== lv) { lv = x.level; h += `<h3>${LEVEL[lv][0]}</h3>`; }
+      if (x.level !== lv) { lv = x.level; h += lv === 3 ? `<details class="fine"><summary>${LEVEL[lv][0]} (${gig.filter(z => z.level === 3).length})</summary>` : `<h3>${LEVEL[lv][0]}</h3>`; }
       const li = p => `<li>${p.bank === undefined ? "" : `<button type="button" class="lnk" data-b="${p.bank}" data-i="${p.i ?? ""}">${esc(disp(p.where))}</button>`}${p.detail ? `${p.bank === undefined ? "" : ": "}${esc(p.detail)}` : ""}</li>`;
       const few = x.places.slice(0, 5), more = x.places.slice(5);
       h += `<div class="box ${LEVEL[lv][1]}"><b>${esc(x.title)}</b>${x.places.length > 1 ? ` <span class="dim small">${x.places.length} places</span>` : ""}<div class="small">${esc(x.why)}</div><ul class="small">${few.map(li).join("")}</ul>${more.length ? `<details class="fold small"><summary>${more.length} more</summary><ul>${more.map(li).join("")}</ul></details>` : ""}<div class="small"><b>Fix:</b> ${esc(x.fix)}</div><div class="btns gigbtn"><button type="button" class="small" data-g="${k}">Copy prompt for Claude</button></div></div>`;
     });
+    if (lv === 3) h += `</details>`;
     return h;
   }
 
@@ -1590,16 +1803,29 @@ el.innerHTML = stagePage(bk, i);
     $("setlist").innerHTML = set.map((x, k) => `<li><span>${esc(bankLabel(x))}</span><button type="button" class="small" data-m="-1" data-k="${k}" aria-label="Move ${esc(bankLabel(x))} up"${k ? "" : " disabled"}>▲</button><button type="button" class="small" data-m="1" data-k="${k}" aria-label="Move ${esc(bankLabel(x))} down"${k < set.length - 1 ? "" : " disabled"}>▼</button><button type="button" class="small" data-m="0" data-k="${k}" aria-label="Remove ${esc(bankLabel(x))}">✕</button></li>`).join("") || `<li class="dim">Empty. Add a bank below.</li>`;
     $("btnPlay").disabled = !set.length;
   }
+  let lock = null;
+  async function awake(on) { // not every browser has this, and some refuse it. Rehearsal works either way
+    try { if (on && playing && !lock && navigator.wakeLock) { const l = await navigator.wakeLock.request("screen"); if (!playing) { l.release(); return; } lock = l; l.addEventListener("release", () => { if (lock === l) lock = null; }); } else if (!on && lock) { const l = lock; lock = null; await l.release(); } } catch (e) {}
+  }
   function play() {
-    if (!set.length) return; playing = true; setAt = 0; const per = M.per_page, half = per / 2, host = $("rhgrid"); host.innerHTML = "";
+    if (!set.length) return; playing = true; act = look = null; awake(true); setAt = 0; const per = M.per_page, half = per / 2, host = $("rhgrid"); host.innerHTML = "";
     host.style.gridTemplateColumns = `repeat(${half},minmax(0,1fr))`;
     for (const k of [...Array(per).keys()].map(x => (x + half) % per)) { const el = document.createElement("div"); el.className = "rhcell"; el.innerHTML = `<button type="button" class="rhsw" id="rh${k}"></button><div class="holdbar"><i></i></div>`; host.appendChild(el);
       bindSwitch(el.firstChild, el.querySelector(".holdbar i"), () => page * per + k, "R" + C.SWITCHES[k], null, false); }
     $("rh").hidden = false; document.body.classList.add("rhon"); gotoBank(set[0], 0); $("rhNext").focus();
     const f = $("rh").requestFullscreen; if (f) try { const r = f.call($("rh")); if (r && r.catch) r.catch(() => {}); } catch (e) {}
   }
-  function stopPlay() { if (!playing) return; playing = false; Object.keys(cancelers).filter(k => /^R[A-X]$/.test(k)).forEach(k => { cancelers[k](); delete cancelers[k]; }); $("rh").hidden = true; document.body.classList.remove("rhon"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); draw(); }
-  function step(dl) { const to = setAt + dl; if (to < 0 || to >= set.length) return; setAt = to; gotoBank(set[to], 0); }
+  function stopPlay() { if (!playing) return; playing = false; awake(false); Object.keys(cancelers).filter(k => /^R[A-X]$/.test(k)).forEach(k => { cancelers[k](); delete cancelers[k]; }); $("rh").hidden = true; document.body.classList.remove("rhon"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); act = look = null; draw(); $("btnPlay").focus(); }
+  function step(dl) { const to = setAt + dl; if (to < 0 || to >= set.length) return; setAt = to; visit(set[to], "Your set"); }
+  // Rehearsal is read from the floor, so a name too dark for its background turns white or black. Its own color stays on the border
+  const shade = {};
+  function light(css) {
+    if (shade[css] !== undefined) return shade[css];
+    const x = document.createElement("canvas").getContext("2d"); x.fillStyle = css; x.fillRect(0, 0, 1, 1);
+    const [r, g2, b2] = [...x.getImageData(0, 0, 1, 1).data].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+    return shade[css] = .2126 * r + .7152 * g2 + .0722 * b2;
+  }
+  function readable(tx, bg) { const t = light(C.colorCss(tx)), k = light(C.colorCss(bg)); return (Math.max(t, k) + .05) / (Math.min(t, k) + .05) >= 4.5 ? C.colorCss(tx) : k > .18 ? "#000" : "#fff"; }
   function drawPlay() {
     if (!playing) return;
     if (set[setAt] !== b) { const near = set.map((x, k) => [x, k]).filter(z => z[0] === b).sort((x, y) => Math.abs(x[1] - setAt) - Math.abs(y[1] - setAt))[0]; if (near) setAt = near[1]; } // a switch jumped to another bank in the set
@@ -1609,8 +1835,8 @@ el.innerHTML = stagePage(bk, i);
     $("rhnext").textContent = !on ? `Back to the set: ${bankLabel(set[setAt])}${way(set[setAt])}` : nx === undefined ? "Last one in the set" : `Next: ${bankLabel(nx)}${way(nx)}`;
     $("rhPrev").disabled = pv === undefined; $("rhNext").disabled = on && nx === undefined; $("rhPage").hidden = n < 2;
     for (let k = 0; k < M.per_page; k++) { const i = page * M.per_page + k, el = $("rh" + k), s = shown(b, i), live = s && C.stageUsed(s.p); el.classList.toggle("none", !live); el.classList.toggle("lit", !!live && s.on);
-      el.style.cssText = live ? `color:${C.colorCss(s.tx)};background:${C.colorCss(s.bg)};--led:${C.colorCss(s.st)}` : ""; el.innerHTML = `<small>${C.SWITCHES[k]}</small><span>${live ? esc(disp(s.name || "(no name)")) : ""}</span>`; el.setAttribute("aria-label", `Switch ${C.SWITCHES[k]} ${live ? s.name : "empty"}`); }
-    const last = [...$("log").children].slice(0, 12).filter(r => !r.classList.contains("int")).slice(0, 3); $("rhlog").textContent = last.length ? "Sent: " + last.reverse().map(r => { if (r.dataset.pl) return r.dataset.pl; const t = r.children[3].textContent, c = /\(ch (\d+)\)/.exec(t), n = c ? chShort(+c[1]) : ""; return n && !/^ch \d+$/.test(n) ? `${t} ${n}` : t; }).join(" · ") : "";
+      el.style.cssText = live ? `color:${readable(s.tx, s.bg)};background:${C.colorCss(s.bg)};--led:${C.colorCss(s.st)}` : ""; el.innerHTML = `<small>${C.SWITCHES[k]}</small><span>${live ? esc(disp(s.name || "(no name)")) : ""}</span>`; el.setAttribute("aria-label", `Switch ${C.SWITCHES[k]} ${live ? s.name : "empty"}`); }
+    const said = act ? act.lines.filter(l => l.ch).map(l => `${l.who}: ${l.what}`) : []; $("rhlog").textContent = said.length ? said.slice(0, 4).join(" · ") + (said.length > 4 ? ` · ${said.length - 4} more` : "") : act && act.done && !act.at ? "No pedal messages sent" : "";
   }
 
   /* ---------- sheet, checks, prompt (unchanged from the draft) ---------- */
@@ -1635,7 +1861,7 @@ el.innerHTML = stagePage(bk, i);
     const c = C.checks(D), verified = C.DECODE_VERIFIED.has(D.deviceModel);
     let h = "";
     if (!verified) h += `<div class="box warn"><b>Do this first on the ${esc(M.name)}: compare bank 1</b><ol>
-      <li>In the Editor, open bank 1.</li><li>Here, open the Programming sheet tab and pick bank 1.</li>
+      <li>In the Editor, open bank 1.</li><li>Here, open Setup, then Programming sheet, and pick bank 1.</li>
       <li>Check every switch: name, toggle mode, and every message (type, number, value, channel, action).</li>
       <li>All match? The sheet and simulator can be trusted for this file. Anything different? Stop using them and tell Claude what differs.</li>
       <li>Bank 1 empty? Program switch A in the Editor with one CC message (CC 1, value 127, channel 1, Press), save, back up again and compare.</li></ol></div>`;
@@ -1652,16 +1878,30 @@ el.innerHTML = stagePage(bk, i);
 
   function init() {
     const drop = $("drop"), file = $("file");
+    $("btnLoad").onclick = () => showLoader(true); $("loadClose").onclick = () => showLoader(false); $("loader").addEventListener("click", e => { if (e.target === $("loader")) showLoader(false); }); $("loader").addEventListener("close", () => { $("loaderr").hidden = true; });
+    $("btnFile").onclick = () => fileOpen($("status").hidden); $("btnSheet").onclick = () => { copy(sheetText()); const x = $("btnSheet"); x.textContent = "Copied"; setTimeout(() => { x.textContent = "Copy sheet as text"; }, 2500); };
+    const midi = on => { document.body.classList.toggle("midi", on); $("midi").hidden = !on; $("btnMidi").setAttribute("aria-expanded", String(on)); $("btnMidi").textContent = on ? "Hide MIDI" : "Show MIDI"; try { localStorage.setItem("msMidi", on ? "1" : ""); } catch (e) {} };
+    $("btnMidi").onclick = () => midi($("midi").hidden); try { if (localStorage.getItem("msMidi")) midi(true); } catch (e) {}
+    $("now").onclick = e => { const x = e.target.closest("[data-look]"); if (!x) return; const k = x.dataset.look; if (k === "x") { look = null; selSlot = null; } else if (k === "s") look = {bi: act.bi, i: act.i}; else { colAt = {bi: look.bi, i: look.i}; goTab("colors"); drawColors(); scrollTo(0, 0); return; } draw(); };
+    $("lights").onclick = e => { const x = e.target.closest("[data-c]"); if (x) { $("q").value = `ch ${x.dataset.c}`; drawSearch(); $("foundbox").scrollIntoView({block: "nearest"}); } };
+    $("qClear").onclick = () => { $("q").value = ""; drawSearch(); }; $("q").onkeydown = e => { if (e.key === "Escape") { $("q").value = ""; drawSearch(); } };
+    $("keyhelp").onclick = e => { if (e.target.id === "addAux") goTab("aux"); };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) awake(true); });
     drop.onclick = () => file.click();
     drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
     file.onchange = () => { load(file.files[0]); file.value = ""; };
-    $("btnSample").onclick = () => { const d = C.sampleRig(false); open(JSON.stringify(d), "Sample rig", true); };
+    const demo = () => open(JSON.stringify(C.sampleRig(false)), "Sample rig", true);
+    $("btnSample").onclick = demo;
     ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
     ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-    drop.addEventListener("drop", e => load(e.dataTransfer.files[0]));
-    window.addEventListener("dragover", e => e.preventDefault()); window.addEventListener("drop", e => e.preventDefault());
-    $("bank").onchange = () => { page = 0; gotoBank(+$("bank").value, 0); };
-    $("pgUp").onclick = () => setPage(1, "page button"); $("pgDn").onclick = () => setPage(-1, "page button");
+    // Drop a file anywhere. On the compare tab, a drop on one of the two boxes fills that box
+    const side = e => e.target.closest && e.target.closest("[data-side]"), files = e => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files"); let deep = 0;
+    const over = on => document.body.classList.toggle("over", on && !$("loader").open && !$("preload"));
+    window.addEventListener("dragenter", e => { if (files(e)) { deep++; over(!side(e)); } }); window.addEventListener("dragleave", e => { if (files(e) && --deep <= 0) { deep = 0; over(false); } });
+    window.addEventListener("dragover", e => e.preventDefault());
+    window.addEventListener("drop", e => { e.preventDefault(); deep = 0; over(false); const f = e.dataTransfer && e.dataTransfer.files[0], s = side(e); if (!f) return; if (s) pickCompare(s.dataset.side, f); else if (!$("preload")) load(f); });
+    $("bank").onchange = () => visit(+$("bank").value, "Picked from the list");
+    $("pgUp").onclick = () => pageBtn(1); $("pgDn").onclick = () => pageBtn(-1);
     $("cmbUp").onclick = () => combo(1); $("cmbDn").onclick = () => combo(-1);
     $("btnPower").onclick = () => start(D);
     $("btnClear").onclick = () => { $("log").innerHTML = ""; };
@@ -1677,32 +1917,31 @@ el.innerHTML = stagePage(bk, i);
     $("setlist").onclick = e => { const x = e.target.closest("[data-k]"); if (!x) return; const k = +x.dataset.k, m = +x.dataset.m; if (m) [set[k], set[k + m]] = [set[k + m], set[k]]; else set.splice(k, 1); saveSet(); drawSet(); };
     $("btnAdd").onclick = () => { if ($("setadd").value === "") return; set.push(+$("setadd").value); saveSet(); drawSet(); };
     $("btnAll").onclick = () => { set = banks().map((x, i) => i).filter(inUseB); saveSet(); drawSet(); };
-    $("btnPlay").onclick = play; $("rhExit").onclick = stopPlay; $("rhPrev").onclick = () => step(-1); $("rhNext").onclick = () => { if (set[setAt] !== b) gotoBank(set[setAt], 0); else step(1); }; $("rhPage").onclick = () => setPage(1, "page button");
+    $("btnPlay").onclick = play; $("rhExit").onclick = stopPlay; $("rhPrev").onclick = () => step(-1); $("rhNext").onclick = () => { if (set[setAt] !== b) visit(set[setAt], "Your set"); else step(1); }; $("rhPage").onclick = () => pageBtn(1);
     document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stopPlay(); });
     document.addEventListener("keydown", e => { if (!playing) return; if (e.key === "Escape") return stopPlay(); const f = {ArrowRight: "rhNext", ArrowDown: "rhNext", PageDown: "rhNext", ArrowLeft: "rhPrev", ArrowUp: "rhPrev", PageUp: "rhPrev"}[e.key]; if (f) { e.preventDefault(); if (!$(f).disabled) $(f).click(); } });
     $("cmpSwap").onclick = () => { cmp = {old: cmp.new, new: cmp.old}; drawCompare(); };
     $("cmpCopy").onclick = () => { copy(cmpText); $("cmpCopied").textContent = "Copied."; setTimeout(() => $("cmpCopied").textContent = "", 2500); };
     ["auxModel", "auxConn", "auxCount", "auxSide"].forEach(id => $(id).addEventListener("change", () => { if (D) auxChanged(); }));
-    $("colGrid").addEventListener("change", e => { const s = e.target; if (selSlot === null) return; const k = `${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`;
-      colorStore[k] = colorStore[k] || {}; colorStore[k][s.dataset.p] = colorStore[k][s.dataset.p] || {}; colorStore[k][s.dataset.p][s.dataset.k] = +s.value; saveColors(); draw(); });
-    $("colReset").onclick = () => { if (selSlot === null) return; delete colorStore[`${b + 1}/${C.SWITCHES[page * M.per_page + selSlot]}`]; saveColors(); draw(); };
+    $("colBank").onchange = () => { colAt = {bi: +$("colBank").value, i: 0}; drawColors(); }; $("colSw").onchange = () => { colAt.i = +$("colSw").value; drawColors(); };
+    $("colGrid").addEventListener("change", e => { const s = e.target, k = `${colAt.bi + 1}/${C.SWITCHES[colAt.i]}`;
+      colorStore[k] = colorStore[k] || {}; colorStore[k][s.dataset.p] = colorStore[k][s.dataset.p] || {}; colorStore[k][s.dataset.p][s.dataset.k] = +s.value; saveColors(); draw(); drawColors(); });
+    $("colReset").onclick = () => { delete colorStore[`${colAt.bi + 1}/${C.SWITCHES[colAt.i]}`]; saveColors(); draw(); drawColors(); };
     $("colCopy").onclick = () => { const ta = $("colOut"); const names = {text: "name color", bg: "background", strip: "LED/strip"};
       const lines = Object.keys(colorStore).sort().flatMap(k => ["off", "on"].flatMap(p => Object.entries((colorStore[k] || {})[p] || {}).map(([x, v]) => `Bank ${k.split("/")[0]} switch ${k.split("/")[1]}, ${p === "off" ? "Pos 1" : "toggled"} ${names[x]}: ${v} ${C.colorName(v)}`)));
       ta.hidden = false; ta.value = lines.join("\n") || "No color changes yet."; copy(ta.value); };
-    document.querySelectorAll("#tabs button").forEach(t => t.onclick = () => {
-      document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === t));
-      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "t-" + t.dataset.t));
-      document.body.classList.toggle("printstage", t.dataset.t === "stage"); if (t.dataset.t === "stage") drawStage();
-    });
-    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (playing || !$("t-sim").classList.contains("on")) return; const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
+    document.querySelectorAll("#tabs button").forEach(t => t.onclick = () => { goTab(GROUP_AT[t.dataset.g] || document.querySelector(`#subs [data-g="${t.dataset.g}"]`).dataset.t); scrollTo(0, 0); });
+    document.querySelectorAll("#subs button").forEach(t => t.onclick = () => { goTab(t.dataset.t); t.scrollIntoView({block: "nearest", inline: "nearest"}); });
+    goTab("sim");
+    document.addEventListener("keydown", e => { if (!D || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (playing || $("loader").open || !$("t-sim").classList.contains("on")) return; if (e.key === "Escape" && look) { look = null; selSlot = null; draw(); return; } const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.down(); } });
     document.addEventListener("keyup", e => { const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); k.up(); } });
     const pre = document.getElementById("preload");
     if (pre) {
-      try { const x = JSON.parse(pre.textContent); $("howto").hidden = true;
-        $("preloadnote").innerHTML = `<div class="box ${x.preview ? "warn" : ""}"><b>${esc(x.label)}</b><br><span class="small">Made by the rig builder skill from ${esc(x.name)}. Opens on its own, nothing to load.</span></div>`;
-        open(JSON.stringify(x.backup), x.name); if (x.bank) gotoBank(x.bank - 1, 0);
-      } catch (e) { status("The built-in backup in this page couldn't be read.", "bad"); }
-    }
+      try { const x = JSON.parse(pre.textContent); $("btnLoad").hidden = true;
+        $("preloadnote").innerHTML = `<div class="box ${x.preview ? "warn" : ""}"><b>${esc(x.label)}</b> <span class="small">Made by the rig builder skill from ${esc(x.name)}.</span></div>`;
+        open(JSON.stringify(x.backup), x.name); if (x.bank) { gotoBank(x.bank - 1, 0); touched = new Set(); draw(); }
+      } catch (e) { status("The built-in backup in this page couldn't be read.", "bad"); fileOpen(true); }
+    } else demo();
   }
   return {init, copy, sheetText, prompt};
 })();
